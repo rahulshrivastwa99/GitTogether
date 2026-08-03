@@ -10,7 +10,6 @@
 ### 🔗 Quick Links
 - **Live Demo:** [https://gittogether-epg7.onrender.com](https://gittogether-epg7.onrender.com)
 - **GitHub Repository:** [rahulshrivastwa99/GitTogether](https://github.com/rahulshrivastwa99/GitTogether)
-- **Video Demo:** *(Add your YouTube/Drive link here)*
 
 ---
 
