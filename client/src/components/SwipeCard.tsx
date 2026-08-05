@@ -14,6 +14,8 @@ import {
   Info,
   Globe,
   MapPin,
+  User as UserIcon,
+  Activity,
 } from "lucide-react";
 import {
   Dialog,
@@ -205,6 +207,7 @@ export const SwipeCard = forwardRef<HTMLDivElement, SwipeCardProps>(
                   style={{ background: user.avatarGradient }}
                 />
 
+                {/* 🔥 UPDATED DIALOG / MODAL 🔥 */}
                 <Dialog>
                   <DialogTrigger asChild>
                     <div className="relative w-32 h-32 rounded-full p-1 bg-zinc-950 border-2 border-white/10 shadow-2xl hover:scale-105 transition-transform duration-300">
@@ -216,22 +219,142 @@ export const SwipeCard = forwardRef<HTMLDivElement, SwipeCardProps>(
                     </div>
                   </DialogTrigger>
 
-                  <DialogContent className="sm:max-w-2xl bg-zinc-950 border-zinc-800 text-white">
-                    <DialogHeader>
-                      <DialogTitle className="text-2xl font-bold flex items-center gap-3">
-                        {user.name}
-                      </DialogTitle>
-                      <div className="text-zinc-400 text-sm">{user.bio}</div>
-                    </DialogHeader>
-                    <ScrollArea className="h-[400px]">
-                      <div className="p-4 space-y-4">
-                        <div>
-                          <h4 className="font-bold text-zinc-300">
-                            Tech Stack
-                          </h4>
-                          <div className="flex gap-2 mt-2 flex-wrap">
+                  <DialogContent className="sm:max-w-xl bg-zinc-950 border-zinc-800 text-white p-0 overflow-hidden shadow-2xl rounded-2xl">
+                    {/* We wrap everything inside the ScrollArea so the banner and avatar scroll together seamlessly */}
+                    <ScrollArea className="max-h-[80vh] w-full">
+                      {/* Hero Banner inside Modal */}
+                      <div
+                        className="h-32 w-full relative shrink-0"
+                        style={{ background: user.avatarGradient }}
+                      >
+                        <div className="absolute inset-0 bg-black/20 backdrop-blur-[2px]" />
+                      </div>
+
+                      <div className="px-6 pb-8 relative">
+                        {/* Floating Avatar inside Modal - Now correctly overlapping because it's inside the scroll context */}
+                        <div className="absolute -top-16 left-6 w-28 h-28 rounded-full border-4 border-zinc-950 bg-zinc-900 flex items-center justify-center shadow-xl z-10">
+                          <span className="text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-br from-white to-white/50">
+                            {user.name[0]}
+                          </span>
+                        </div>
+
+                        {/* Social Links / Action Bar - Shifted right so it aligns perfectly next to the avatar space */}
+                        <div className="flex justify-end pt-4 gap-3 relative z-20">
+                          {user.github && (
+                            <button
+                              onClick={(e) => openLink(e, user.github)}
+                              className="p-2 bg-zinc-900 border border-zinc-800 rounded-full hover:bg-zinc-800 transition-colors"
+                            >
+                              <Github className="w-5 h-5 text-zinc-300" />
+                            </button>
+                          )}
+                          {user.linkedin && (
+                            <button
+                              onClick={(e) => openLink(e, user.linkedin)}
+                              className="p-2 bg-zinc-900 border border-zinc-800 rounded-full hover:bg-zinc-800 transition-colors"
+                            >
+                              <Linkedin className="w-5 h-5 text-zinc-300" />
+                            </button>
+                          )}
+                          {user.portfolio && (
+                            <button
+                              onClick={(e) => openLink(e, user.portfolio)}
+                              className="p-2 bg-zinc-900 border border-zinc-800 rounded-full hover:bg-zinc-800 transition-colors"
+                            >
+                              <Globe className="w-5 h-5 text-zinc-300" />
+                            </button>
+                          )}
+                          {user.resume && (
+                            <button
+                              onClick={(e) => openLink(e, user.resume)}
+                              className="p-2 bg-zinc-900 border border-zinc-800 rounded-full hover:bg-zinc-800 transition-colors"
+                            >
+                              <Code2 className="w-5 h-5 text-zinc-300" />
+                            </button>
+                          )}
+                        </div>
+
+                        {/* Main Info */}
+                        <div className="mt-4 space-y-1">
+                          <DialogTitle className="text-3xl font-black tracking-tight flex items-center gap-2">
+                            {user.name}
+                          </DialogTitle>
+                          <div className="flex flex-col gap-1 text-zinc-400 text-sm font-medium">
+                            <div className="flex items-center gap-2">
+                              <GraduationCap className="w-4 h-4 text-indigo-400" />
+                              <span>{user.college}</span>
+                            </div>
+                            {distanceInKm && (
+                              <div className="flex items-center gap-2">
+                                <MapPin className="w-4 h-4 text-primary" />
+                                <span>{distanceInKm} km away</span>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Badges Overview */}
+                        <div className="flex flex-wrap gap-2 mt-5 pb-4 border-b border-zinc-800/50">
+                          <Badge
+                            variant="outline"
+                            className="border-white/10 bg-zinc-900 text-white/80 uppercase"
+                          >
+                            {user.role}
+                          </Badge>
+                          <Badge className="bg-indigo-500/20 text-indigo-300 border-indigo-500/30">
+                            {user.mode} Mode
+                          </Badge>
+                          <Badge
+                            className={`border ${
+                              (user.karmaScore ?? 100) >= 90
+                                ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/30"
+                                : (user.karmaScore ?? 100) >= 70
+                                  ? "bg-yellow-500/20 text-yellow-300 border-yellow-500/30"
+                                  : "bg-red-500/20 text-red-300 border-red-500/30"
+                            }`}
+                          >
+                            ⚡ {user.karmaScore ?? 100} Karma
+                          </Badge>
+                          {user.stats && (
+                            <Badge
+                              variant="outline"
+                              className="border-white/10 bg-zinc-900 text-white/80"
+                            >
+                              <Activity className="w-3 h-3 mr-1 text-emerald-400" />
+                              {user.stats.activityLevel} Activity
+                            </Badge>
+                          )}
+                        </div>
+
+                        {/* About / Bio Section */}
+                        <div className="mt-6 bg-white/5 rounded-xl p-5 border border-white/5 backdrop-blur-sm shadow-inner">
+                          <div className="flex items-center gap-2 mb-3">
+                            <UserIcon className="w-4 h-4 text-zinc-400" />
+                            <h4 className="font-bold text-zinc-200">
+                              About {user.name.split(" ")[0]}
+                            </h4>
+                          </div>
+                          <p className="text-zinc-300 text-sm leading-relaxed whitespace-pre-wrap">
+                            {user.bio ||
+                              "This user prefers to let their code do the talking. 🚀"}
+                          </p>
+                        </div>
+
+                        {/* Tech Stack */}
+                        <div className="mt-8">
+                          <div className="flex items-center gap-2 mb-4">
+                            <Code2 className="w-4 h-4 text-zinc-400" />
+                            <h4 className="font-bold text-zinc-200">
+                              Tech Stack
+                            </h4>
+                          </div>
+                          <div className="flex gap-2 flex-wrap">
                             {user.techStack.map((t) => (
-                              <Badge key={t} variant="secondary">
+                              <Badge
+                                key={t}
+                                variant="secondary"
+                                className="px-3 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 transition-colors"
+                              >
                                 {t}
                               </Badge>
                             ))}
