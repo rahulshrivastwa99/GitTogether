@@ -1,6 +1,6 @@
 const express = require("express");
 const mongoose = require("mongoose");
-const pdf = require('pdf-parse');
+const pdf = require("pdf-parse");
 const cors = require("cors");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
@@ -23,7 +23,7 @@ const { findHackathons } = require("./services/findHack"); // <-- Add this line
 // const { generateHackathonIdeas } = require("./services/aiService");
 const Calendar = require("./models/calendar");
 const Agreement = require("./models/agreement");
-const { extractSkillsFromPDF } = require('./services/geminiService');
+const { extractSkillsFromPDF } = require("./services/geminiService");
 
 // -------------------- GITHUB HELPERS --------------------
 function slugifyRepoName(input) {
@@ -49,28 +49,30 @@ const allowedOrigins = [
   "http://localhost:8080",
   "http://localhost:5173", // For local testing
   "https://git-together-one.vercel.app", // 🔥 ADD YOUR VERCEL URL HERE
-  "https://gittogether-epg7.onrender.com" // 🔥 ADD YOUR VERCEL URL HERE
+  "https://gittogether-epg7.onrender.com", // 🔥 ADD YOUR VERCEL URL HERE
 ];
 
 app.use(express.json());
-app.use(cors({
-  origin: allowedOrigins,
-  credentials: true
-}));
+app.use(
+  cors({
+    origin: allowedOrigins,
+    credentials: true,
+  }),
+);
 
 app.use((req, res, next) => {
   console.log(`📢 Incoming Request: ${req.method} ${req.url}`);
   next();
 });
 //---------- SOCKET.IO SETUP --------------------
-const server = http.createServer(app); 
+const server = http.createServer(app);
 const io = new Server(server, {
   cors: {
-    // ❌ OLD (Wrong): origin: "allowedOrigins", 
+    // ❌ OLD (Wrong): origin: "allowedOrigins",
     // ✅ NEW (Correct): Remove the quotes to use your array variable
-    origin: allowedOrigins, 
+    origin: allowedOrigins,
     methods: ["GET", "POST"],
-    credentials: true
+    credentials: true,
   },
 });
 
@@ -92,18 +94,19 @@ const userSchema = new mongoose.Schema({
   college: { type: String },
   location: {
     type: { type: String, default: "Point" },
-    coordinates: { type: [Number], index: "2dsphere" }, 
+    coordinates: { type: [Number], index: "2dsphere" },
   },
   role: { type: String },
   skills: [String],
   bio: { type: String },
   linkedin: { type: String, default: "" },
-  github: { type: String, default: "" }, 
+  github: { type: String, default: "" },
   portfolio: { type: String, default: "" },
-   resume: { type: String, default: "" },
+  resume: { type: String, default: "" },
   mode: { type: String, default: "Chill" },
   isOnboarded: { type: Boolean, default: false },
   avatarGradient: { type: String },
+  karmaScore: { type: Number, default: 100 }, // 🔥 ADDED KARMA SCORE
   swipedRight: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
   matches: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
 });
@@ -253,7 +256,6 @@ const verifyToken = (req, res, next) => {
   }
 };
 
-
 // -------------------- ROUTES --------------------
 
 // 1. SIGNUP
@@ -262,18 +264,18 @@ app.post("/api/signup", async (req, res) => {
     const { email, password, name } = req.body;
     const existingUser = await User.findOne({ email });
     if (existingUser) return res.status(400).json({ message: "User exists" });
-    
+
     const hashedPassword = await bcrypt.hash(password, 12);
-    
+
     // 🔥 FIX: Added default name and random gradient
     const newUser = new User({
       email,
       password: hashedPassword,
       name: name || "User",
       avatarGradient: `linear-gradient(135deg, #${Math.floor(
-        Math.random() * 16777215
+        Math.random() * 16777215,
       ).toString(16)} 0%, #${Math.floor(Math.random() * 16777215).toString(
-        16
+        16,
       )} 100%)`,
     });
 
@@ -299,7 +301,7 @@ app.post("/api/login", async (req, res) => {
     const token = jwt.sign(
       { email: user.email, id: user._id },
       process.env.JWT_SECRET,
-      { expiresIn: "24h" }
+      { expiresIn: "24h" },
     );
 
     res.status(200).json({
@@ -314,6 +316,7 @@ app.post("/api/login", async (req, res) => {
         bio: user.bio,
         // 🔥 FIX: Return avatarGradient
         avatarGradient: user.avatarGradient,
+        karmaScore: user.karmaScore, // 🔥 ADDED KARMA TO LOGIN RESPONSE
       },
       message: "Login successful",
     });
@@ -326,7 +329,7 @@ app.post("/api/login", async (req, res) => {
 app.post("/api/google-login", async (req, res) => {
   try {
     const { email, name, avatar } = req.body;
-    
+
     let user = await User.findOne({ email });
 
     if (!user) {
@@ -335,8 +338,9 @@ app.post("/api/google-login", async (req, res) => {
         email,
         name,
         password: "google_login_" + Date.now(), // Secure dummy password
-        avatarGradient: avatar || "linear-gradient(to right, #6a11cb 0%, #2575fc 100%)",
-        isOnboarded: false
+        avatarGradient:
+          avatar || "linear-gradient(to right, #6a11cb 0%, #2575fc 100%)",
+        isOnboarded: false,
       });
       await user.save();
     }
@@ -344,7 +348,7 @@ app.post("/api/google-login", async (req, res) => {
     const token = jwt.sign(
       { email: user.email, id: user._id },
       process.env.JWT_SECRET,
-      { expiresIn: "24h" }
+      { expiresIn: "24h" },
     );
 
     res.status(200).json({ token, user, message: "Google Login successful" });
@@ -356,16 +360,14 @@ app.post("/api/google-login", async (req, res) => {
 
 // 1. Configure how files are stored
 // ADD THIS
-const upload = multer({ 
+const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024 } // 5MB limit to keep your DB healthy
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit to keep your DB healthy
 });
-
 
 app.use("/uploads", express.static("uploads"));
 // 3. ONBOARDING
 // 2. Update the Onboarding Route
-
 
 // Add 'upload.single("resume")' as middleware to this specific route
 // const pdf = require('pdf-parse');
@@ -374,127 +376,159 @@ app.use("/uploads", express.static("uploads"));
 // Initialize Gemini
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
-app.post("/api/onboarding", verifyToken, upload.single("resume"), async (req, res) => {
-  try {
-    // 1. Extract all fields from req.body (Matches your Onboarding.tsx fields)
-    const { name, college, role, skills, bio, github, linkedin, portfolio, mode, avatarGradient } = req.body;
+app.post(
+  "/api/onboarding",
+  verifyToken,
+  upload.single("resume"),
+  async (req, res) => {
+    try {
+      // 1. Extract all fields from req.body (Matches your Onboarding.tsx fields)
+      const {
+        name,
+        college,
+        role,
+        skills,
+        bio,
+        github,
+        linkedin,
+        portfolio,
+        mode,
+        avatarGradient,
+      } = req.body;
 
-    const { lat, lng } = req.body; // Sent from the frontend state
+      const { lat, lng } = req.body; // Sent from the frontend state
 
-    
-    let resumeData = "";
-    let aiSuggestedSkills = [];
+      let resumeData = "";
+      let aiSuggestedSkills = [];
 
-    // 2. Convert PDF buffer to Base64 String if file exists
-    if (req.file) {
-      // --- AI EXTRACTION START ---
-      try {
-        const parsePdf = typeof pdf === 'function' ? pdf : pdf.default;
-        const data = await pdf(req.file.buffer);
-        const model = genAI.getGenerativeModel({ model: "gemini-flash-latest" });
-        const prompt = `Analyze this resume text and return ONLY a JSON array of technical skills (languages, frameworks, tools). Text: ${data.text}`;
-        
-        const result = await model.generateContent(prompt);
-        const response = await result.response;
-        const cleanedText = response.text().replace(/```json|```/g, "").trim();
-        aiSuggestedSkills = JSON.parse(cleanedText);
-        console.log("AI Suggested Skills:", aiSuggestedSkills);
-      } catch (aiErr) {
-        console.error("AI Skill Extraction failed, but continuing with save:", aiErr);
+      // 2. Convert PDF buffer to Base64 String if file exists
+      if (req.file) {
+        // --- AI EXTRACTION START ---
+        try {
+          const parsePdf = typeof pdf === "function" ? pdf : pdf.default;
+          const data = await pdf(req.file.buffer);
+          const model = genAI.getGenerativeModel({
+            model: "gemini-flash-latest",
+          });
+          const prompt = `Analyze this resume text and return ONLY a JSON array of technical skills (languages, frameworks, tools). Text: ${data.text}`;
+
+          const result = await model.generateContent(prompt);
+          const response = await result.response;
+          const cleanedText = response
+            .text()
+            .replace(/```json|```/g, "")
+            .trim();
+          aiSuggestedSkills = JSON.parse(cleanedText);
+          console.log("AI Suggested Skills:", aiSuggestedSkills);
+        } catch (aiErr) {
+          console.error(
+            "AI Skill Extraction failed, but continuing with save:",
+            aiErr,
+          );
+        }
+        // --- AI EXTRACTION END ---
+
+        // Create a "Data URL" (e.g., data:application/pdf;base64,JVBERi...)
+        const b64 = Buffer.from(req.file.buffer).toString("base64");
+        resumeData = `data:${req.file.mimetype};base64,${b64}`;
       }
-      // --- AI EXTRACTION END ---
 
-      // Create a "Data URL" (e.g., data:application/pdf;base64,JVBERi...)
-      const b64 = Buffer.from(req.file.buffer).toString("base64");
-      resumeData = `data:${req.file.mimetype};base64,${b64}`;
-    }
+      // 3. Parse skills back into an array
+      const parsedSkills =
+        typeof skills === "string" ? JSON.parse(skills) : skills;
 
-    // 3. Parse skills back into an array
-    const parsedSkills = typeof skills === "string" ? JSON.parse(skills) : skills;
+      // 4. Prepare the update object
+      const updateData = {
+        name,
+        college,
+        role,
+        bio,
+        github,
+        linkedin,
+        portfolio,
+        mode,
+        // Merge AI skills with user selected skills if desired, or keep as is
+        skills: parsedSkills,
+        isOnboarded: true,
+      };
 
-    // 4. Prepare the update object
-    const updateData = {
-      name,
-      college,
-      role,
-      bio,
-      github,
-      linkedin,
-      portfolio,
-      mode,
-      // Merge AI skills with user selected skills if desired, or keep as is
-      skills: parsedSkills, 
-      isOnboarded: true
-    };
-
-    // 🎨 Add avatarGradient if provided (premium cyberpunk/hacker theme)
-    if (avatarGradient) {
-      updateData.avatarGradient = avatarGradient;
-    }
-
-    // Only set location coordinates if valid lat/lng are provided
-    if (lat !== undefined && lng !== undefined) {
-      const parsedLat = parseFloat(lat);
-      const parsedLng = parseFloat(lng);
-      
-      // Validate that both are valid numbers and within valid coordinate ranges
-      if (!isNaN(parsedLat) && !isNaN(parsedLng) && 
-          parsedLat >= -90 && parsedLat <= 90 && 
-          parsedLng >= -180 && parsedLng <= 180) {
-        updateData.location = {
-          type: "Point",
-          coordinates: [parsedLng, parsedLat] // MongoDB GeoJSON format: [longitude, latitude]
-        };
+      // 🎨 Add avatarGradient if provided (premium cyberpunk/hacker theme)
+      if (avatarGradient) {
+        updateData.avatarGradient = avatarGradient;
       }
+
+      // Only set location coordinates if valid lat/lng are provided
+      if (lat !== undefined && lng !== undefined) {
+        const parsedLat = parseFloat(lat);
+        const parsedLng = parseFloat(lng);
+
+        // Validate that both are valid numbers and within valid coordinate ranges
+        if (
+          !isNaN(parsedLat) &&
+          !isNaN(parsedLng) &&
+          parsedLat >= -90 &&
+          parsedLat <= 90 &&
+          parsedLng >= -180 &&
+          parsedLng <= 180
+        ) {
+          updateData.location = {
+            type: "Point",
+            coordinates: [parsedLng, parsedLat], // MongoDB GeoJSON format: [longitude, latitude]
+          };
+        }
+      }
+
+      // 5. Add resume data only if a file was actually uploaded
+      if (resumeData) {
+        updateData.resume = resumeData;
+      }
+
+      // 6. Save to MongoDB
+      const user = await User.findByIdAndUpdate(req.user.id, updateData, {
+        new: true,
+      });
+
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Returning suggested skills so your frontend can show "AI suggested these tags"
+      res.status(200).json({
+        message: "Profile updated successfully 🚀",
+        user,
+        aiSuggestedSkills,
+      });
+    } catch (error) {
+      console.error("Onboarding Update Error:", error);
+      res.status(500).json({ message: "Update failed", error: error.message });
     }
-
-    // 5. Add resume data only if a file was actually uploaded
-    if (resumeData) {
-      updateData.resume = resumeData;
-    }
-    
-    // 6. Save to MongoDB
-    const user = await User.findByIdAndUpdate(req.user.id, updateData, { new: true });
-
-    if (!user) {
-      return res.status(404).json({ message: "User not found" });
-    }
-
-    // Returning suggested skills so your frontend can show "AI suggested these tags"
-    res.status(200).json({ 
-      message: "Profile updated successfully 🚀", 
-      user,
-      aiSuggestedSkills 
-    });
-
-  } catch (error) {
-    console.error("Onboarding Update Error:", error);
-    res.status(500).json({ message: "Update failed", error: error.message });
-  }
-});
-
+  },
+);
 
 app.get("/api/test-ai", async (req, res) => {
   try {
     // Sample text to simulate what pdf-parse would extract
-    const sampleText = "John Doe. Skills: React, Node.js, MongoDB, Python, Docker.";
-    
+    const sampleText =
+      "John Doe. Skills: React, Node.js, MongoDB, Python, Docker.";
+
     const model = genAI.getGenerativeModel({ model: "gemini-flash-latest" });
     const prompt = `Analyze this text and return ONLY a JSON array of technical skills: ${sampleText}`;
-    
+
     const result = await model.generateContent(prompt);
     const response = await result.response;
-    const cleanedText = response.text().replace(/```json|```/g, "").trim();
+    const cleanedText = response
+      .text()
+      .replace(/```json|```/g, "")
+      .trim();
     console.log("AI Testing oF resume parsing Successfull...🎉");
-    res.json({ 
-      status: "AI is working!", 
-      foundSkills: JSON.parse(cleanedText) 
+    res.json({
+      status: "AI is working!",
+      foundSkills: JSON.parse(cleanedText),
     });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 });
-
 
 app.get("/nearby", verifyToken, async (req, res) => {
   try {
@@ -529,17 +563,16 @@ app.get("/nearby", verifyToken, async (req, res) => {
 app.get("/api/debug/set-location", verifyToken, async (req, res) => {
   try {
     const testLat = 28.6139; // Delhi Lat
-    const testLng = 77.2090; // Delhi Lng
-    
+    const testLng = 77.209; // Delhi Lng
+
     await User.findByIdAndUpdate(req.user.id, {
       location: {
         type: "Point",
-        coordinates: [testLng, testLat]
-      }
+        coordinates: [testLng, testLat],
+      },
     });
     // console.log("Working good the testing");
     res.send("Location set to Delhi! Now try /api/users/nearby");
-    
   } catch (err) {
     res.status(500).send(err.message);
   }
@@ -607,6 +640,7 @@ app.post("/api/swipe", verifyToken, async (req, res) => {
         college: currentUser.college,
         bio: currentUser.bio,
         skills: currentUser.skills,
+        karmaScore: currentUser.karmaScore, // 🔥 ADDED KARMA
       });
 
       res.json({ match: true });
@@ -623,7 +657,7 @@ app.get("/api/matches", verifyToken, async (req, res) => {
   try {
     const currentUser = await User.findById(req.user.id).populate(
       "matches",
-      "name college role bio skills avatarGradient"
+      "name college role bio skills avatarGradient karmaScore", // 🔥 ADDED KARMA SCORE
     );
 
     if (!currentUser) {
@@ -664,24 +698,24 @@ app.post("/api/idea-spark", async (req, res) => {
     // Note: 'skills' is now an Array ["React", "AI"], 'teamSize' is a number
     const { skills, theme, teamSize, mySkills } = req.body;
 
-    console.log(`🤖 AI Generating Request: ${teamSize} Units | Theme: ${theme || "General"}`);
-    
+    console.log(
+      `🤖 AI Generating Request: ${teamSize} Units | Theme: ${theme || "General"}`,
+    );
+
     // 2. Fallback logic (Safety Net)
     // If 'skills' array is missing, fall back to the old 'mySkills' string
-    const techStack = (skills && skills.length > 0) ? skills : (mySkills || "General Tech");
-    
+    const techStack =
+      skills && skills.length > 0 ? skills : mySkills || "General Tech";
+
     // 3. Call the UPGRADED service function
     // Pass the 3 specific parameters needed for the new prompt logic
     const ideas = await generateHackathonIdeas(techStack, theme, teamSize);
-    
+
     console.log(`🤖 AI Generated Ideas Successfully...🎉`);
     res.status(200).json({ ideas });
-
   } catch (error) {
     console.error("❌ Controller Error:", error.message);
-    res
-      .status(500)
-      .json({ message: "AI Core Unreachable. Systems offline." });
+    res.status(500).json({ message: "AI Core Unreachable. Systems offline." });
   }
 });
 
@@ -701,15 +735,18 @@ app.get("/api/live-hackathons", async (req, res) => {
     }
 
     // 3. Success Response
-    console.log(`✅ Scan Complete. Detected ${hackathons.length} live signals.`);
+    console.log(
+      `✅ Scan Complete. Detected ${hackathons.length} live signals.`,
+    );
     res.status(200).json(hackathons);
-
   } catch (error) {
     console.error("❌ Radar Offline:", error.message);
-    
+
     // 4. Clean Error Response
     // The frontend checks (!response.ok), so 500 triggers the fallback UI
-    res.status(500).json({ message: "Unable to establish uplink with event servers." });
+    res
+      .status(500)
+      .json({ message: "Unable to establish uplink with event servers." });
   }
 });
 
@@ -798,6 +835,7 @@ app.post("/api/events", verifyToken, async (req, res) => {
 });
 
 // 14. DELETE EVENT
+
 app.delete("/api/events/:id", verifyToken, async (req, res) => {
   try {
     await Event.findOneAndDelete({ _id: req.params.id, userId: req.user.id });
@@ -862,18 +900,22 @@ app.post("/api/team/:teamId/github-repo", verifyToken, async (req, res) => {
       .lean();
 
     if (!team) {
-      return res.status(404).json({ message: "Team not found or access denied" });
+      return res
+        .status(404)
+        .json({ message: "Team not found or access denied" });
     }
 
     if (team?.agreement?.status !== "Signed") {
-      return res
-        .status(400)
-        .json({ message: "Repo can be created only after the contract is Signed." });
+      return res.status(400).json({
+        message: "Repo can be created only after the contract is Signed.",
+      });
     }
 
     const githubToken = process.env.GITHUB_TOKEN;
     const githubOwner = process.env.GITHUB_OWNER; // e.g. "my-org" or "my-username"
-    const githubOwnerType = (process.env.GITHUB_OWNER_TYPE || "org").toLowerCase(); // "org" | "user"
+    const githubOwnerType = (
+      process.env.GITHUB_OWNER_TYPE || "org"
+    ).toLowerCase(); // "org" | "user"
 
     if (!githubToken || !githubOwner) {
       return res.status(500).json({
@@ -883,7 +925,8 @@ app.post("/api/team/:teamId/github-repo", verifyToken, async (req, res) => {
     }
 
     const baseName = slugifyRepoName(`${team.teamName}-${team.hackathonName}`);
-    const repoName = baseName || slugifyRepoName(team.teamName) || `team-${teamId.slice(-6)}`;
+    const repoName =
+      baseName || slugifyRepoName(team.teamName) || `team-${teamId.slice(-6)}`;
 
     // Create repo
     const createRepoUrl =
@@ -933,7 +976,7 @@ app.post("/api/team/:teamId/github-repo", verifyToken, async (req, res) => {
               "X-GitHub-Api-Version": "2022-11-28",
               "User-Agent": "GitTogether",
             },
-          }
+          },
         );
         inviteResults.push({ username, invited: true });
       } catch (e) {
@@ -952,7 +995,11 @@ app.post("/api/team/:teamId/github-repo", verifyToken, async (req, res) => {
       error?.response?.data?.message ||
       error?.response?.data?.errors?.[0]?.message ||
       null;
-    console.error("GitHub repo creation error:", status, ghMessage || error?.message);
+    console.error(
+      "GitHub repo creation error:",
+      status,
+      ghMessage || error?.message,
+    );
     return res.status(500).json({
       message: ghMessage || "Failed to create GitHub repo",
     });
@@ -978,9 +1025,9 @@ app.post("/api/team/create", verifyToken, async (req, res) => {
       members: req.user.id,
     });
     if (existingTeamForCreator) {
-      return res
-        .status(400)
-        .json({ message: "You are already in a team. Leave your current team first." });
+      return res.status(400).json({
+        message: "You are already in a team. Leave your current team first.",
+      });
     }
 
     // Check if any selected member is already in a team
@@ -989,9 +1036,9 @@ app.post("/api/team/create", verifyToken, async (req, res) => {
         members: memberId,
       });
       if (existingTeamForMember) {
-        return res
-          .status(400)
-          .json({ message: "One or more selected members are already in a team." });
+        return res.status(400).json({
+          message: "One or more selected members are already in a team.",
+        });
       }
     }
 
@@ -1008,7 +1055,7 @@ app.post("/api/team/create", verifyToken, async (req, res) => {
 
     // Deduplicate members
     const allMembers = Array.from(
-      new Set([req.user.id, ...memberIds.map((id) => id.toString())])
+      new Set([req.user.id, ...memberIds.map((id) => id.toString())]),
     );
     const finalMembers = allMembers.filter((id) => id !== req.user.id);
 
@@ -1042,7 +1089,7 @@ app.post("/api/team/create", verifyToken, async (req, res) => {
         role: "",
         hours: "",
         responsibility: "",
-      })
+      }),
     );
 
     console.log("✅ Team created:", {
@@ -1094,7 +1141,7 @@ app.put("/api/team/:teamId/contract", verifyToken, async (req, res) => {
           "agreement.status": "Draft", // Reset if editing
         },
       },
-      { new: true }
+      { new: true },
     )
       .populate("members", "name email role")
       .populate("agreement.memberDetails.userId", "name");
@@ -1124,7 +1171,7 @@ app.put("/api/team/:teamId/contract", verifyToken, async (req, res) => {
       .populate("members", "name email role")
       .populate("agreement.memberDetails.userId", "name")
       .lean();
-    
+
     if (populatedTeam) {
       io.to(`team_${teamId}`).emit("contract_updated", populatedTeam);
     }
@@ -1182,16 +1229,16 @@ app.post("/api/team/:teamId/sign", verifyToken, async (req, res) => {
           role: "",
           hours: "",
           responsibility: "",
-        })
+        }),
       );
     }
 
     // 🔔 EMIT REAL-TIME NOTIFICATION TO OTHER TEAM MEMBERS
     // Notify all other members that someone signed
     const signedUser = updatedTeam.members.find(
-      (m) => m._id.toString() === userId.toString()
+      (m) => m._id.toString() === userId.toString(),
     );
-    
+
     updatedTeam.members.forEach((member) => {
       if (member._id.toString() !== userId.toString()) {
         io.to(member._id.toString()).emit("member_signed", {
@@ -1224,15 +1271,26 @@ app.delete("/api/team/leave", verifyToken, async (req, res) => {
       return res.status(404).json({ message: "No team found" });
     }
 
+    // 🔥 KARMA PENALTY LOGIC 🔥
+    if (team.agreement && team.agreement.status === "Signed") {
+      const user = await User.findById(userId);
+      if (user) {
+        // Deduct 20 points, but don't let it go below 0
+        user.karmaScore = Math.max(0, (user.karmaScore || 100) - 20);
+        await user.save();
+        console.log(`⚠️ PENALTY: 20 Karma deducted from ${user.email}`);
+      }
+    }
+
     // Remove from all arrays using consistent string comparison
     team.members = team.members.filter((id) => id.toString() !== userId);
 
     team.agreement.memberDetails = team.agreement.memberDetails.filter(
-      (detail) => detail.userId?.toString() !== userId
+      (detail) => detail.userId?.toString() !== userId,
     );
 
     team.agreement.signedMembers = team.agreement.signedMembers.filter(
-      (id) => id.toString() !== userId
+      (id) => id.toString() !== userId,
     );
 
     // Delete if empty or creator leaving
@@ -1280,7 +1338,7 @@ app.post("/api/agreement", verifyToken, async (req, res) => {
         status: signed ? "Signed" : "Draft",
         signedAt: signed ? new Date() : null,
       },
-      { new: true, upsert: true }
+      { new: true, upsert: true },
     );
 
     res.json({ message: "Agreement saved", agreement });
@@ -1320,7 +1378,7 @@ app.put("/api/user/update", verifyToken, async (req, res) => {
     const user = await User.findByIdAndUpdate(
       req.user.id,
       { $set: allowedUpdates },
-      { new: true, runValidators: true }
+      { new: true, runValidators: true },
     ).select("-password");
 
     res.json({ message: "Profile updated successfully", user });
@@ -1343,7 +1401,7 @@ app.delete("/api/matches/:partnerId", verifyToken, async (req, res) => {
         {
           $pull: { matches: partnerId, swipedRight: partnerId },
         },
-        { new: true }
+        { new: true },
       ),
 
       User.findByIdAndUpdate(
@@ -1351,7 +1409,7 @@ app.delete("/api/matches/:partnerId", verifyToken, async (req, res) => {
         {
           $pull: { matches: myId, swipedRight: myId },
         },
-        { new: true }
+        { new: true },
       ),
     ]);
 

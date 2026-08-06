@@ -45,6 +45,7 @@ export default function Settings() {
     github: "",
     mode: "Chill",
     skills: [] as string[],
+    karmaScore: 100, // 🔥 ADDED KARMA STATE
   });
 
   const [newSkill, setNewSkill] = useState("");
@@ -68,7 +69,7 @@ export default function Settings() {
 
   // 2. Handle Input Change
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
     setFormData({ ...formData, [e.target.id]: e.target.value });
   };
@@ -106,13 +107,9 @@ export default function Settings() {
   const handleSave = async () => {
     setSaving(true);
     try {
-      const res = await axios.put(
-        `${API_BASE_URL}/api/user/update`,
-        formData,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
+      const res = await axios.put(`${API_BASE_URL}/api/user/update`, formData, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
 
       // Update local storage so Dashboard reflects changes immediately
       localStorage.setItem("userName", res.data.user.name);
@@ -180,9 +177,22 @@ export default function Settings() {
                 <p className="text-sm text-muted-foreground">
                   {formData.role} • {formData.college}
                 </p>
-                <div className="mt-2 flex gap-2">
+                <div className="mt-2 flex flex-wrap gap-2">
                   <Badge variant="outline" className="capitalize">
                     {formData.mode} Mode
+                  </Badge>
+
+                  {/* 🔥 KARMA SCORE BADGE 🔥 */}
+                  <Badge
+                    className={`capitalize border ${
+                      (formData.karmaScore ?? 100) >= 90
+                        ? "text-emerald-500 bg-emerald-500/10 border-emerald-500/20"
+                        : (formData.karmaScore ?? 100) >= 70
+                          ? "text-yellow-500 bg-yellow-500/10 border-yellow-500/20"
+                          : "text-red-500 bg-red-500/10 border-red-500/20"
+                    }`}
+                  >
+                    ⚡ Karma: {formData.karmaScore ?? 100}/100
                   </Badge>
                 </div>
               </div>
