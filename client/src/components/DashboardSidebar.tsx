@@ -10,7 +10,7 @@ import {
   FileText,
   BarChart3,
   LogOut,
-  Presentation, // ✅ ADDED THIS ICON
+  //Presentation, // ✅ ADDED THIS ICON
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { cn } from "@/lib/utils";
@@ -28,7 +28,7 @@ const navItems = [
   { icon: Lightbulb, label: "Idea Spark", path: "/dashboard/ideas" },
   { icon: BarChart3, label: "Team Balance", path: "/dashboard/team-analysis" },
   { icon: FileText, label: "Team Contract", path: "/dashboard/contract" },
-  { icon: Presentation, label: "Pitch Deck", path: "/dashboard/presentation" }, // ✅ ADDED THIS ROUTE
+  // { icon: Presentation, label: "Pitch Deck", path: "/dashboard/presentation" }, // ✅ ADDED THIS ROUTE
   { icon: Settings, label: "Settings", path: "/dashboard/settings" },
 ];
 
