@@ -16,7 +16,8 @@ import NotFound from "./pages/NotFound";
 import HackathonPage from "./pages/HackathonPage";
 import TeamAnalysis from "./pages/TeamAnalysis";
 import TeamAgreement from "./pages/TeamAgreement";
-import MyCalendar from "./pages/MyCalendar"; // ✅ ADDED
+import MyCalendar from "./pages/MyCalendar";
+import PresentationDashboard from "./components/presentation/PresentationDashboard"; // ✅ ADDED PRESENTATION IMPORT
 
 // console.log("API BASE URL:", import.meta.env.VITE_API_BASE_URL);
 
@@ -37,10 +38,12 @@ const App = () => (
       <TooltipProvider>
         <Toaster />
         <Sonner />
-        <BrowserRouter  future={{
-    v7_startTransition: true,
-    v7_relativeSplatPath: true,
-  }}>
+        <BrowserRouter
+          future={{
+            v7_startTransition: true,
+            v7_relativeSplatPath: true,
+          }}
+        >
           <Routes>
             <Route path="/" element={<Landing />} />
 
@@ -86,6 +89,16 @@ const App = () => (
               }
             />
 
+            {/* ✅ NEW PITCH DECK ROUTE */}
+            <Route
+              path="/dashboard/presentation"
+              element={
+                <ProtectedRoute>
+                  <PresentationDashboard />
+                </ProtectedRoute>
+              }
+            />
+
             <Route
               path="/dashboard/hackathons"
               element={
@@ -95,7 +108,7 @@ const App = () => (
               }
             />
 
-            {/* ✅ MY CALENDAR ROUTE (ONLY ADDITION) */}
+            {/* ✅ MY CALENDAR ROUTE */}
             <Route
               path="/dashboard/calendar"
               element={
