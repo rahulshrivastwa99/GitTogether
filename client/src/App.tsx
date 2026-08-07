@@ -17,7 +17,7 @@ import HackathonPage from "./pages/HackathonPage";
 import TeamAnalysis from "./pages/TeamAnalysis";
 import TeamAgreement from "./pages/TeamAgreement";
 import MyCalendar from "./pages/MyCalendar";
-import PresentationDashboard from "./components/presentation/PresentationDashboard"; // ✅ ADDED PRESENTATION IMPORT
+//import PresentationDashboard from "./components/presentation/PresentationDashboard"; // ✅ ADDED PRESENTATION IMPORT
 
 // console.log("API BASE URL:", import.meta.env.VITE_API_BASE_URL);
 
@@ -90,6 +90,7 @@ const App = () => (
             />
 
             {/* ✅ NEW PITCH DECK ROUTE */}
+            {/*
             <Route
               path="/dashboard/presentation"
               element={
@@ -98,7 +99,7 @@ const App = () => (
                 </ProtectedRoute>
               }
             />
-
+            */}
             <Route
               path="/dashboard/hackathons"
               element={
