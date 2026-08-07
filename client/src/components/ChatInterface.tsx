@@ -8,6 +8,10 @@ import {
   ShieldCheck,
   Sparkles,
   MessageSquare,
+  Paperclip,
+  Download,
+  FileText,
+  File,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
@@ -45,12 +49,15 @@ export function ChatInterface({ partner, isOpen, onClose }: ChatProps) {
   const [newMessage, setNewMessage] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const socketRef = useRef<Socket | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const partnerId = partner?.id || partner?._id;
   const partnerName = partner?.name || "Hacker";
+  const FILE_SHARE_URL = import.meta.env.VITE_FILESHARE_BASE_URL || "http://localhost:3000";
 
   const myId = useMemo(() => {
     if (!token) return null;
@@ -125,6 +132,110 @@ export function ChatInterface({ partner, isOpen, onClose }: ChatProps) {
   }, [messages, isOpen]);
 
   // --- ACTIONS ---
+  const uploadToFileShare = async (file: File): Promise<string> => {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const res = await axios.post(
+      `${FILE_SHARE_URL}/api/external-upload`,
+      formData,
+      {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      }
+    );
+
+    return res.data.url;
+  };
+
+  const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploading(true);
+    try {
+      const url = await uploadToFileShare(file);
+      const content = `[FILE]:${url}`;
+
+      const msgData = {
+        senderId: myId,
+        receiverId: partnerId,
+        content,
+      };
+
+      const tempMsg: Message = {
+        sender: myId,
+        receiver: partnerId,
+        content,
+        timestamp: new Date().toISOString(),
+      };
+
+      setMessages((prev) => [...prev, tempMsg]);
+      socketRef.current?.emit("send_message", msgData);
+    } catch (err) {
+      console.error("File upload failed:", err);
+      setError("File upload failed. Please try again.");
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    }
+  };
+
+  const renderMessageContent = (content: string, isMe: boolean) => {
+    if (content.startsWith("[FILE]:")) {
+      const url = content.slice(7);
+      const isImage = /\.(jpg|jpeg|png|gif|webp|svg|bmp)$/i.test(url);
+
+      if (isImage) {
+        return (
+          <img
+            src={url}
+            alt="Shared file"
+            className="rounded-lg max-w-[250px] max-h-[200px] object-cover cursor-pointer"
+            onClick={() => window.open(url, "_blank")}
+          />
+        );
+      }
+
+      const getFileName = () => {
+        try {
+          return decodeURIComponent(url.split("/").pop() || "File");
+        } catch {
+          return "File";
+        }
+      };
+
+      const getIcon = () => {
+        if (url.endsWith(".pdf")) return <FileText className="w-5 h-5" />;
+        if (url.match(/\.(zip|rar|7z|tar|gz)$/i)) return <Archive className="w-5 h-5" />;
+        return <File className="w-5 h-5" />;
+      };
+
+      return (
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`flex items-center gap-3 p-3 rounded-xl transition-colors no-underline ${
+            isMe ? "bg-white/10 hover:bg-white/20" : "bg-zinc-200/60 dark:bg-zinc-700/60 hover:bg-zinc-300/60 dark:hover:bg-zinc-600/60"
+          }`}
+        >
+          <div className="shrink-0">{getIcon()}</div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-medium truncate">{getFileName()}</p>
+            <p className="text-xs opacity-70">Click to download</p>
+          </div>
+          <Download className="w-4 h-4 shrink-0" />
+        </a>
+      );
+    }
+
+    return content;
+  };
+
   const handleSend = async () => {
     if (!newMessage.trim() || !myId || !partnerId || !socketRef.current) return;
 
@@ -303,7 +414,7 @@ export function ChatInterface({ partner, isOpen, onClose }: ChatProps) {
                             : "bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-100 border-zinc-200 dark:border-zinc-700 rounded-bl-none font-medium"
                         }`}
                       >
-                        {msg.content}
+                        {renderMessageContent(msg.content, isMe)}
                       </div>
                     </motion.div>
                   );
@@ -322,6 +433,25 @@ export function ChatInterface({ partner, isOpen, onClose }: ChatProps) {
                 placeholder="Type your message..."
                 className="flex-1 bg-transparent border-none focus-visible:ring-0 shadow-none text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 font-medium h-10"
               />
+              <input
+                ref={fileInputRef}
+                type="file"
+                className="hidden"
+                onChange={handleFileSelect}
+              />
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-10 w-10 rounded-xl text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={uploading}
+              >
+                {uploading ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Paperclip className="w-4 h-4" />
+                )}
+              </Button>
               <Button
                 size="icon"
                 className={`h-10 w-10 rounded-xl transition-all shadow-md active:scale-95 ${

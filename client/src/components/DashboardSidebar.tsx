@@ -10,6 +10,7 @@ import {
   FileText,
   BarChart3,
   LogOut,
+  //Presentation, // ✅ ADDED THIS ICON
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { cn } from "@/lib/utils";
@@ -27,6 +28,7 @@ const navItems = [
   { icon: Lightbulb, label: "Idea Spark", path: "/dashboard/ideas" },
   { icon: BarChart3, label: "Team Balance", path: "/dashboard/team-analysis" },
   { icon: FileText, label: "Team Contract", path: "/dashboard/contract" },
+  // { icon: Presentation, label: "Pitch Deck", path: "/dashboard/presentation" }, // ✅ ADDED THIS ROUTE
   { icon: Settings, label: "Settings", path: "/dashboard/settings" },
 ];
 
@@ -39,7 +41,7 @@ export const DashboardSidebar = ({
 
   const itemClasses = cn(
     "flex items-center gap-3 px-3 py-3 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all group w-full text-left",
-    collapsed && "justify-center"
+    collapsed && "justify-center",
   );
 
   return (
@@ -48,7 +50,7 @@ export const DashboardSidebar = ({
       animate={{ x: 0, opacity: 1 }}
       className={cn(
         "h-screen glass border-r flex flex-col transition-all duration-300",
-        collapsed ? "w-16" : "w-64"
+        collapsed ? "w-16" : "w-64",
       )}
     >
       {/* HEADER */}
@@ -112,7 +114,7 @@ export const DashboardSidebar = ({
           onClick={logout}
           className={cn(
             itemClasses,
-            "hover:bg-destructive/10 hover:text-destructive text-muted-foreground/80"
+            "hover:bg-destructive/10 hover:text-destructive text-muted-foreground/80",
           )}
         >
           <LogOut className="w-5 h-5 flex-shrink-0 transition-colors" />

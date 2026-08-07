@@ -1,7 +1,19 @@
+# Dependencies
 node_modules/
+
+# Environment Variables (Ignore all .env files everywhere)
 .env
+.env.*
+**/.env
+!.env.example
+
+# Build Outputs
 dist/
-.DS_Store
+build/
+
+# Testing
 coverage/
 
-./server/.env
+# OS Files
+.DS_Store
+Thumbs.db
