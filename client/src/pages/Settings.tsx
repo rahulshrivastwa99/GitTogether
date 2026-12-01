@@ -11,12 +11,14 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { toast } from "sonner";
 import {
   Loader2,
   Save,
   User,
   Github,
-  Briefcase,
+  Linkedin,
+  Globe,
   GraduationCap,
   X,
 } from "lucide-react";
@@ -40,15 +42,24 @@ export default function Settings() {
   const [formData, setFormData] = useState({
     name: "",
     college: "",
-    role: "",
+    role: "FullStack",
     bio: "",
     github: "",
+    linkedin: "",
+    portfolio: "",
     mode: "Chill",
     skills: [] as string[],
-    karmaScore: 100, // 🔥 ADDED KARMA STATE
+    karmaScore: 100,
   });
 
   const [newSkill, setNewSkill] = useState("");
+
+  const normalizeMode = (m?: string) => {
+    const lower = String(m || "Chill").toLowerCase();
+    if (lower === "beast") return "Beast";
+    if (lower === "newbie") return "Newbie";
+    return "Chill";
+  };
 
   // 1. Fetch Current Data
   useEffect(() => {
@@ -57,9 +68,21 @@ export default function Settings() {
         const res = await axios.get(`${API_BASE_URL}/api/user/me`, {
           headers: { Authorization: `Bearer ${token}` },
         });
-        setFormData(res.data);
-      } catch (error) {
-        console.error("Failed to load profile", error);
+        const u = res.data || {};
+        setFormData({
+          name: u.name || "",
+          college: u.college || "",
+          role: u.role || "FullStack",
+          bio: u.bio || "",
+          github: u.github || "",
+          linkedin: u.linkedin || "",
+          portfolio: u.portfolio || "",
+          mode: normalizeMode(u.mode),
+          skills: Array.isArray(u.skills) ? u.skills : [],
+          karmaScore: u.karmaScore ?? 100,
+        });
+      } catch {
+        toast.error("Failed to load profile");
       } finally {
         setLoading(false);
       }
@@ -107,19 +130,28 @@ export default function Settings() {
   const handleSave = async () => {
     setSaving(true);
     try {
-      const res = await axios.put(`${API_BASE_URL}/api/user/update`, formData, {
+      const payload = {
+        name: formData.name,
+        college: formData.college,
+        role: formData.role,
+        bio: formData.bio,
+        github: formData.github,
+        linkedin: formData.linkedin,
+        portfolio: formData.portfolio,
+        mode: formData.mode,
+        skills: formData.skills,
+      };
+      const res = await axios.put(`${API_BASE_URL}/api/user/update`, payload, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
-      // Update local storage so Dashboard reflects changes immediately
-      localStorage.setItem("userName", res.data.user.name);
-      localStorage.setItem("userRole", res.data.user.role);
-      localStorage.setItem("userCollege", res.data.user.college);
+      localStorage.setItem("userName", res.data.user.name || "");
+      localStorage.setItem("userRole", res.data.user.role || "");
+      localStorage.setItem("userCollege", res.data.user.college || "");
 
-      alert("Profile updated successfully!");
-    } catch (error) {
-      console.error("Update failed", error);
-      alert("Failed to update profile.");
+      toast.success("Profile updated successfully!");
+    } catch {
+      toast.error("Failed to update profile.");
     } finally {
       setSaving(false);
     }
@@ -241,6 +273,10 @@ export default function Settings() {
                       <SelectItem value="Backend">Backend Dev</SelectItem>
                       <SelectItem value="FullStack">Full Stack</SelectItem>
                       <SelectItem value="AI/ML">AI / ML Engineer</SelectItem>
+                      <SelectItem value="Data">Data Engineer</SelectItem>
+                      <SelectItem value="Cybersecurity">Cybersecurity</SelectItem>
+                      <SelectItem value="Mobile">Mobile Dev</SelectItem>
+                      <SelectItem value="DevOps">DevOps Engineer</SelectItem>
                       <SelectItem value="Design">UI/UX Designer</SelectItem>
                     </SelectContent>
                   </Select>
@@ -277,17 +313,45 @@ export default function Settings() {
                 />
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="github">GitHub Profile (Optional)</Label>
-                <div className="relative">
-                  <Github className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    id="github"
-                    value={formData.github}
-                    onChange={handleChange}
-                    className="pl-9"
-                    placeholder="https://github.com/..."
-                  />
+              <div className="grid md:grid-cols-3 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="github">GitHub Profile</Label>
+                  <div className="relative">
+                    <Github className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      id="github"
+                      value={formData.github}
+                      onChange={handleChange}
+                      className="pl-9"
+                      placeholder="https://github.com/..."
+                    />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="linkedin">LinkedIn</Label>
+                  <div className="relative">
+                    <Linkedin className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      id="linkedin"
+                      value={formData.linkedin}
+                      onChange={handleChange}
+                      className="pl-9"
+                      placeholder="linkedin.com/in/..."
+                    />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="portfolio">Portfolio</Label>
+                  <div className="relative">
+                    <Globe className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      id="portfolio"
+                      value={formData.portfolio}
+                      onChange={handleChange}
+                      className="pl-9"
+                      placeholder="https://mywebsite.com"
+                    />
+                  </div>
                 </div>
               </div>
 

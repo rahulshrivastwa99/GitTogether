@@ -1,6 +1,18 @@
+import { useMemo } from "react";
 import { motion } from "framer-motion";
 
 export const HeroBackground = () => {
+  const particles = useMemo(
+    () =>
+      Array.from({ length: 20 }, () => ({
+        left: `${Math.random() * 100}%`,
+        top: `${Math.random() * 100}%`,
+        duration: 3 + Math.random() * 4,
+        delay: Math.random() * 2,
+      })),
+    []
+  );
+
   return (
     <div className="absolute inset-0 overflow-hidden">
       {/* Main gradient orbs */}
@@ -48,22 +60,22 @@ export const HeroBackground = () => {
       />
 
       {/* Floating particles */}
-      {[...Array(20)].map((_, i) => (
+      {particles.map((p, i) => (
         <motion.div
           key={i}
           className="absolute w-1 h-1 rounded-full bg-primary/50"
           style={{
-            left: `${Math.random() * 100}%`,
-            top: `${Math.random() * 100}%`,
+            left: p.left,
+            top: p.top,
           }}
           animate={{
             y: [-20, 20, -20],
             opacity: [0.2, 0.8, 0.2],
           }}
           transition={{
-            duration: 3 + Math.random() * 4,
+            duration: p.duration,
             repeat: Infinity,
-            delay: Math.random() * 2,
+            delay: p.delay,
             ease: "easeInOut",
           }}
         />

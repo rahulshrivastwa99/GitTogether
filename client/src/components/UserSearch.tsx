@@ -11,6 +11,7 @@ import {
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -42,6 +43,9 @@ export function UserSearch({
       <DialogContent className="p-0 overflow-hidden shadow-2xl sm:max-w-3xl top-[20%] translate-y-0 border-slate-800 bg-slate-950">
         <DialogHeader className="sr-only">
           <DialogTitle>Search Developers</DialogTitle>
+          <DialogDescription>
+            Search developers by name, role, or skills
+          </DialogDescription>
         </DialogHeader>
 
         <Command className="w-full bg-slate-950 h-[500px] flex flex-col">

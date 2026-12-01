@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
@@ -17,11 +17,11 @@ import {
   Loader2,
   AlertCircle,
   Lock,
+  User,
 } from "lucide-react";
 
 export default function AuthPage() {
-  // 🔥 STRATEGY: Default to Login.
-  const [isLogin, setIsLogin] = useState(true); 
+  const [isLogin, setIsLogin] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -34,39 +34,61 @@ export default function AuthPage() {
     name: "",
   });
 
+  const particles = useMemo(
+    () =>
+      Array.from({ length: 24 }, () => ({
+        y: Math.random() * 100,
+        x: Math.random() * 50 - 25,
+        duration: Math.random() * 5 + 5,
+        delay: Math.random() * 5,
+        top: `${Math.random() * 100}%`,
+        left: `${Math.random() * 100}%`,
+      })),
+    []
+  );
+
+  const persistUserAndNavigate = (token: string, userObj: any) => {
+    login(token, userObj.email, Boolean(userObj.isOnboarded));
+    localStorage.setItem("userName", userObj.name || "");
+    localStorage.setItem("userCollege", userObj.college || "");
+    localStorage.setItem("userRole", userObj.role || "");
+    if (userObj.avatarGradient) {
+      localStorage.setItem("userAvatar", userObj.avatarGradient);
+    }
+
+    if (userObj.isOnboarded) {
+      navigate("/dashboard");
+    } else {
+      navigate("/onboarding");
+    }
+  };
+
   // --- GOOGLE LOGIN HANDLER ---
   const handleGoogleLogin = async () => {
+    setError("");
+    setIsLoading(true);
     try {
       const result = await signInWithPopup(auth, googleProvider);
       const user = result.user;
-
-      console.log("Google User:", user); 
-
       const cleanBaseUrl = API_BASE_URL.replace(/\/+$/, "");
-      
+
       const res = await axios.post(`${cleanBaseUrl}/api/google-login`, {
         email: user.email,
         name: user.displayName,
-        avatar: user.photoURL
+        avatar: user.photoURL,
       });
 
-      login(res.data.token, res.data.user);
       toast.success("System Access Granted. Welcome! 🚀");
-      
-      if (res.data.user.isOnboarded) {
-        navigate("/dashboard");
-      } else {
-        navigate("/onboarding");
-      }
-
-    } catch (error) {
-      console.error("Google Login Error:", error);
-      toast.error("Auth Protocol Cancelled.");
+      persistUserAndNavigate(res.data.token, res.data.user);
+    } catch {
+      toast.error("Google Sign-In was cancelled or failed.");
+    } finally {
+      setIsLoading(false);
     }
   };
 
   // --- EMAIL/PASSWORD HANDLER ---
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     setIsLoading(true);
@@ -74,59 +96,48 @@ export default function AuthPage() {
     const cleanBaseUrl = API_BASE_URL.replace(/\/+$/, "");
     const API_URL = `${cleanBaseUrl}/api`;
 
-    console.log("🚀 Attempting to connect to:", API_URL);
-
     try {
       if (isLogin) {
-        // --- LOGIN LOGIC ---
         const response = await axios.post(`${API_URL}/login`, {
           email: formData.identifier,
           password: formData.password,
         });
 
         const data = response.data;
-
         if (!data?.user || !data?.token) {
           throw new Error(data?.message || "Invalid login credentials");
         }
 
-        login(data.token, data.user.email, data.user.isOnboarded);
-
-        // Save basics to local storage
-        localStorage.setItem("userName", data.user.name || "");
-        localStorage.setItem("userCollege", data.user.college || "");
-        localStorage.setItem("userRole", data.user.role || "");
-        if (data.user.avatarGradient) {
-          localStorage.setItem("userAvatar", data.user.avatarGradient);
-        }
-
         toast.success("Identity Verified. Welcome back! 👋");
-
-        if (data.user.isOnboarded) {
-          navigate("/dashboard");
-        } else {
-          navigate("/onboarding");
-        }
+        persistUserAndNavigate(data.token, data.user);
       } else {
-        // --- MANUAL SIGNUP BLOCKED ---
-        toast.info("Manual signup is paused. 🛑 Please use Google Login!");
+        if (!formData.name.trim()) {
+          setError("Please enter your full name to register.");
+          setIsLoading(false);
+          return;
+        }
+        const response = await axios.post(`${API_URL}/signup`, {
+          name: formData.name.trim(),
+          email: formData.identifier,
+          password: formData.password,
+        });
+
+        const data = response.data;
+        if (!data?.user || !data?.token) {
+          throw new Error(data?.message || "Signup failed");
+        }
+
+        toast.success("Account initialized! Let's build your profile 🚀");
+        persistUserAndNavigate(data.token, data.user);
       }
-    } catch (err) {
-      console.error("Auth Error:", err);
-      
-      // 🔥 GENUINE COOL ERROR HANDLING 🔥
+    } catch (err: any) {
       let displayMessage = "Connection interrupted. Retry handshake.";
-      
-      // 1. Check for 404 (User Not Found)
       if (err.response?.status === 404) {
-        displayMessage = "User object not found! 🌟 Use Google to initialize.";
-      } 
-      // 2. Check for 400 (Invalid Credentials)
-      else if (err.response?.status === 400) {
-        displayMessage = "Access Denied: Invalid key/password. 🔑";
-      }
-      // 3. Fallback to server message if available
-      else if (err.response?.data?.message) {
+        displayMessage = "Account not found. Switch to Sign Up or use Google.";
+      } else if (err.response?.status === 400) {
+        displayMessage =
+          err.response?.data?.message || "Invalid credentials or existing account.";
+      } else if (err.response?.data?.message) {
         displayMessage = err.response.data.message;
       }
 
@@ -185,24 +196,24 @@ export default function AuthPage() {
 
       {/* 3. Floating Particles */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {[...Array(30)].map((_, i) => (
+        {particles.map((p, i) => (
           <motion.div
             key={i}
-            initial={{ opacity: 0, y: Math.random() * 100 }}
+            initial={{ opacity: 0, y: p.y }}
             animate={{
               opacity: [0, 1, 0],
               y: -100,
-              x: Math.random() * 50 - 25,
+              x: p.x,
             }}
             transition={{
-              duration: Math.random() * 5 + 5,
+              duration: p.duration,
               repeat: Infinity,
-              delay: Math.random() * 5,
+              delay: p.delay,
             }}
             className="absolute w-1 h-1 bg-white rounded-full blur-[1px]"
             style={{
-              top: `${Math.random() * 100}%`,
-              left: `${Math.random() * 100}%`,
+              top: p.top,
+              left: p.left,
             }}
           />
         ))}
@@ -243,14 +254,14 @@ export default function AuthPage() {
           <div className="relative h-9 overflow-hidden mb-2">
             <AnimatePresence mode="wait">
               <motion.h1
-                key="login"
+                key={isLogin ? "login" : "signup"}
                 initial={{ y: 20, opacity: 0, filter: "blur(4px)" }}
                 animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
                 exit={{ y: -20, opacity: 0, filter: "blur(4px)" }}
                 transition={{ duration: 0.3 }}
                 className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-br from-white via-white to-white/50 absolute w-full tracking-tight"
               >
-                Ready to Commit?
+                {isLogin ? "Ready to Commit?" : "Initialize Hacker ID"}
               </motion.h1>
             </AnimatePresence>
           </div>
@@ -259,8 +270,38 @@ export default function AuthPage() {
             layout
             className="text-muted-foreground text-xs max-w-[90%] mx-auto"
           >
-            Initialize session to merge with the best teams.
+            {isLogin
+              ? "Initialize session to merge with the best teams."
+              : "Create your account and let AI parse your resume."}
           </motion.p>
+        </div>
+
+        {/* --- MODE TABS --- */}
+        <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-white/5 border border-white/10 mb-4">
+          <button
+            type="button"
+            onClick={() => {
+              setIsLogin(true);
+              setError("");
+            }}
+            className={`py-1.5 text-xs font-semibold rounded-lg transition-all ${
+              isLogin ? "bg-primary text-white shadow" : "text-muted-foreground hover:text-white"
+            }`}
+          >
+            Sign In
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setIsLogin(false);
+              setError("");
+            }}
+            className={`py-1.5 text-xs font-semibold rounded-lg transition-all ${
+              !isLogin ? "bg-primary text-white shadow" : "text-muted-foreground hover:text-white"
+            }`}
+          >
+            Create Account
+          </button>
         </div>
 
         {/* --- GOOGLE BUTTON --- */}
@@ -290,8 +331,32 @@ export default function AuthPage() {
           </div>
         </div>
 
-        {/* --- MANUAL LOGIN FORM --- */}
+        {/* --- MANUAL LOGIN / SIGNUP FORM --- */}
         <form onSubmit={handleSubmit} className="space-y-4">
+          {!isLogin && (
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="name"
+                className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/70 ml-1"
+              >
+                Full Name
+              </Label>
+              <div className="relative group">
+                <User className="w-4 h-4 absolute left-3 top-3 text-muted-foreground group-focus-within:text-primary transition-colors duration-300" />
+                <Input
+                  id="name"
+                  type="text"
+                  placeholder="Aarav Sharma"
+                  className="bg-white/5 border-white/10 pl-9 h-10 focus:bg-white/10 focus:border-primary/50 focus:ring-4 focus:ring-primary/10 transition-all duration-300 rounded-xl placeholder:text-muted-foreground/40 text-sm"
+                  value={formData.name}
+                  onChange={(e) =>
+                    setFormData({ ...formData, name: e.target.value })
+                  }
+                  required={!isLogin}
+                />
+              </div>
+            </div>
+          )}
           <div className="space-y-1.5">
             <Label
               htmlFor="identifier"
@@ -365,7 +430,11 @@ export default function AuthPage() {
                 <ArrowRight className="w-4 h-4 mr-2 group-hover/btn:translate-x-0.5 transition-transform" />
               )}
               <span>
-                {isLoading ? "Connecting..." : ">> Authenticate"}
+                {isLoading
+                  ? "Connecting..."
+                  : isLogin
+                  ? ">> Authenticate"
+                  : ">> Initialize Account"}
               </span>
             </div>
           </Button>

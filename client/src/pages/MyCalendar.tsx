@@ -51,6 +51,18 @@ export default function MyCalendar() {
   const [newEventType, setNewEventType] = useState<string>("Deadline");
   const [isAdding, setIsAdding] = useState(false);
 
+  const safeParseDate = (value?: string): Date | null => {
+    if (!value) return null;
+    try {
+      const parsed = parseISO(value);
+      if (!isNaN(parsed.getTime())) return parsed;
+      const fallback = new Date(value);
+      return isNaN(fallback.getTime()) ? null : fallback;
+    } catch {
+      return null;
+    }
+  };
+
   // --- 1. FETCH EVENTS ---
   useEffect(() => {
     if (token) fetchEvents();
@@ -61,10 +73,8 @@ export default function MyCalendar() {
       const res = await axios.get(`${API_BASE_URL}/api/events`, {
         headers: { Authorization: `Bearer ${token}` },
       });
-      console.log("📅 Loaded Events:", res.data); // Debugging Log
       setEvents(res.data);
-    } catch (error) {
-      console.error("Fetch error", error);
+    } catch {
       toast.error("Could not load events");
     } finally {
       setLoading(false);
@@ -118,9 +128,10 @@ export default function MyCalendar() {
   };
 
   // --- 4. FILTER LOGIC ---
-  const selectedDateEvents = events.filter(
-    (e) => date && isSameDay(parseISO(e.date), date)
-  );
+  const selectedDateEvents = events.filter((e) => {
+    const parsed = safeParseDate(e.date);
+    return Boolean(date && parsed && isSameDay(parsed, date));
+  });
 
   const getEventIcon = (type: string) => {
     switch (type) {
@@ -166,7 +177,10 @@ export default function MyCalendar() {
                   // 🔥 HIGHLIGHT DAYS WITH EVENTS
                   modifiers={{
                     hasEvent: (day) =>
-                      events.some((e) => isSameDay(parseISO(e.date), day)),
+                      events.some((e) => {
+                        const parsed = safeParseDate(e.date);
+                        return Boolean(parsed && isSameDay(parsed, day));
+                      }),
                   }}
                   modifiersStyles={{
                     hasEvent: {
@@ -283,7 +297,10 @@ export default function MyCalendar() {
                                 {event.type}
                               </span>
                               <span className="text-[10px] text-muted-foreground">
-                                {format(parseISO(event.date), "PPP")}
+                                {(() => {
+                                  const parsed = safeParseDate(event.date);
+                                  return parsed ? format(parsed, "PPP") : event.date;
+                                })()}
                               </span>
                             </div>
                           </div>

@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { motion } from "framer-motion";
 import {
   Sparkles,
@@ -52,8 +53,8 @@ const features = [
   },
   {
     icon: Zap,
-    title: "Idea Spark",
-    description: "Track contributions and ensure fair equity.",
+    title: "Idea Forge & Contracts",
+    description: "Generate AI MVP blueprints & lock digital team agreements.",
     color: "from-orange-500 to-red-500",
   },
 ];
@@ -77,6 +78,19 @@ const itemVariants = {
 };
 
 const Landing = () => {
+  const particles = useMemo(
+    () =>
+      Array.from({ length: 28 }, () => ({
+        y: Math.random() * 100,
+        x: Math.random() * 50 - 25,
+        duration: Math.random() * 10 + 10,
+        delay: Math.random() * 10,
+        top: `${Math.random() * 100}%`,
+        left: `${Math.random() * 100}%`,
+      })),
+    []
+  );
+
   return (
     <div className="min-h-screen bg-[#050505] text-foreground relative overflow-hidden selection:bg-primary/30">
       {/* =========================================
@@ -125,26 +139,26 @@ const Landing = () => {
         />
       </div>
 
-      {/* 3. Floating Particles / Stars (INCREASED COUNT) */}
+      {/* 3. Floating Particles / Stars */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
-        {[...Array(35)].map((_, i) => (
+        {particles.map((p, i) => (
           <motion.div
             key={i}
-            initial={{ opacity: 0, y: Math.random() * 100 }}
+            initial={{ opacity: 0, y: p.y }}
             animate={{
               opacity: [0, 1, 0],
               y: -100,
-              x: Math.random() * 50 - 25,
+              x: p.x,
             }}
             transition={{
-              duration: Math.random() * 10 + 10,
+              duration: p.duration,
               repeat: Infinity,
-              delay: Math.random() * 10,
+              delay: p.delay,
             }}
             className="absolute w-1 h-1 bg-white rounded-full blur-[1px]"
             style={{
-              top: `${Math.random() * 100}%`,
-              left: `${Math.random() * 100}%`,
+              top: p.top,
+              left: p.left,
             }}
           />
         ))}

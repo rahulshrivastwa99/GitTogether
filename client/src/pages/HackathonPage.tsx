@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogFooter,
@@ -90,7 +91,6 @@ export default function HackathonPage() {
       if (cachedData && cachedTime) {
         const age = now - parseInt(cachedTime);
         if (age < CACHE_DURATION) {
-          console.log("⚡ Cache Valid. Restoring data.");
           setHackathons(JSON.parse(cachedData));
           setIsScanned(true);
           setLoading(false);
@@ -98,8 +98,6 @@ export default function HackathonPage() {
           return;
         }
       }
-
-      console.log("📡 Initializing AI Scan...");
 
       // 2. ACTUAL API CALL
       const response = await fetch(`${API_BASE_URL}/api/live-hackathons`, {
@@ -123,9 +121,8 @@ export default function HackathonPage() {
       
       toast.success("Scan Complete. Live events found.");
 
-    } catch (err) {
-      console.error("Scan Failed:", err);
-      toast.error("Scan Failed. AI Systems Offline.");
+    } catch {
+      toast.error("Scan Failed. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -150,6 +147,7 @@ export default function HackathonPage() {
         body: JSON.stringify({
           title: hack.title,
           date: hack.dates,
+          startDate: hack.startDate,
           host: hack.host,
           location: hack.location,
           prize: hack.prize,
@@ -274,7 +272,7 @@ export default function HackathonPage() {
               {/* Controls */}
               <div className="max-w-5xl mx-auto flex flex-col md:flex-row gap-4 mb-8 sticky top-0 bg-background/95 backdrop-blur-sm z-20 py-4 border-b border-white/5">
                 <div className="flex bg-muted/50 p-1 rounded-xl self-start">
-                  {["All", "Live", "Upcoming"].map((tab) => (
+                  {["All", "Live", "Open", "Upcoming"].map((tab) => (
                     <button
                       key={tab}
                       onClick={() => setActiveTab(tab)}
@@ -419,6 +417,9 @@ export default function HackathonPage() {
                 <DialogTitle className="text-2xl font-bold bg-gradient-to-br from-white to-white/60 bg-clip-text text-transparent">
                   {selectedHackathon.title}
                 </DialogTitle>
+                <DialogDescription className="sr-only">
+                  Details for {selectedHackathon.title}
+                </DialogDescription>
                 <div className="mt-4 p-4 rounded-xl bg-white/5 border border-white/5 text-sm text-gray-300 leading-relaxed">
                   {selectedHackathon.description}
                 </div>

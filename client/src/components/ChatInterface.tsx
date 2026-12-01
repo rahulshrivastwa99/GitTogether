@@ -12,6 +12,7 @@ import {
   Download,
   FileText,
   File,
+  Archive,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
@@ -57,7 +58,6 @@ export function ChatInterface({ partner, isOpen, onClose }: ChatProps) {
 
   const partnerId = partner?.id || partner?._id;
   const partnerName = partner?.name || "Hacker";
-  const FILE_SHARE_URL = import.meta.env.VITE_FILESHARE_BASE_URL || "http://localhost:3000";
 
   const myId = useMemo(() => {
     if (!token) return null;
@@ -98,6 +98,8 @@ export function ChatInterface({ partner, isOpen, onClose }: ChatProps) {
 
     return () => {
       socket.off("receive_message", handleReceiveMessage);
+      socket.disconnect();
+      socketRef.current = null;
     };
   }, [myId, partnerId, token]);
 
@@ -137,10 +139,11 @@ export function ChatInterface({ partner, isOpen, onClose }: ChatProps) {
     formData.append("file", file);
 
     const res = await axios.post(
-      `${FILE_SHARE_URL}/api/external-upload`,
+      `${API_BASE_URL}/api/upload-chat-file`,
       formData,
       {
         headers: {
+          Authorization: `Bearer ${token}`,
           "Content-Type": "multipart/form-data",
         },
       }
@@ -173,8 +176,7 @@ export function ChatInterface({ partner, isOpen, onClose }: ChatProps) {
 
       setMessages((prev) => [...prev, tempMsg]);
       socketRef.current?.emit("send_message", msgData);
-    } catch (err) {
-      console.error("File upload failed:", err);
+    } catch {
       setError("File upload failed. Please try again.");
     } finally {
       setUploading(false);

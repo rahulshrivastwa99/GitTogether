@@ -1,5 +1,6 @@
+const path = require("path");
 const { GoogleGenerativeAI } = require("@google/generative-ai");
-require("dotenv").config();
+require("dotenv").config({ path: path.resolve(__dirname, "../.env") });
 
 // Initialize Gemini with the Flash model for speed (if key is present)
 let model = null;
@@ -116,7 +117,14 @@ const generateHackathonIdeas = async (skills, theme, teamSize) => {
       ]
     `;
 
-    const result = await model.generateContent(prompt);
+    const timeoutPromise = new Promise((_, reject) =>
+      setTimeout(() => reject(new Error("Gemini Idea Forge timeout")), 7000)
+    );
+
+    const result = await Promise.race([
+      model.generateContent(prompt),
+      timeoutPromise,
+    ]);
 
     // With JSON mode, we just parse directly. No regex cleaning required.
     const ideas = JSON.parse(result.response.text());

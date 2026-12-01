@@ -20,6 +20,7 @@ import {
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -31,7 +32,11 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { UserProfile } from "@/pages/Dashboard";
 
 interface SwipeCardProps {
-  user: UserProfile & { karmaScore?: number }; // 🔥 Ensure type accepts karmaScore
+  user: UserProfile & {
+    karmaScore?: number;
+    squadScore?: number;
+    complementSkills?: string[];
+  };
   onSwipe: (direction: "left" | "right") => void;
   isTop: boolean;
   exitDirection: "left" | "right";
@@ -63,15 +68,31 @@ export const SwipeCard = forwardRef<HTMLDivElement, SwipeCardProps>(
       ? ((user as any).dist.calculated / 1000).toFixed(1)
       : null;
 
-    // --- FUNCTIONALITY: LINK HANDLER ---
+    // --- FUNCTIONALITY: LINK HANDLER (Supports http(s) and base64 PDF Data URLs) ---
     const openLink = (e: React.MouseEvent, url?: string) => {
-      // CRITICAL FIX: Stops the drag gesture and prevents default button behavior
       e.preventDefault();
       e.stopPropagation();
 
       if (!url) return;
 
-      // Ensure the URL is absolute so it doesn't try to open as a local route
+      if (url.startsWith("data:")) {
+        try {
+          const [header, b64] = url.split(",");
+          const mime = header.match(/data:(.*?);base64/)?.[1] || "application/pdf";
+          const binary = atob(b64);
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i++) {
+            bytes[i] = binary.charCodeAt(i);
+          }
+          const blob = new Blob([bytes], { type: mime });
+          const blobUrl = URL.createObjectURL(blob);
+          window.open(blobUrl, "_blank", "noopener,noreferrer");
+        } catch {
+          // Ignore malformed data URLs
+        }
+        return;
+      }
+
       const link = url.startsWith("http") ? url : `https://${url}`;
       window.open(link, "_blank", "noopener,noreferrer");
     };
@@ -174,7 +195,14 @@ export const SwipeCard = forwardRef<HTMLDivElement, SwipeCardProps>(
                   </Badge>
                 </div>
               </div>
-              {user.stats && (
+              {typeof user.squadScore === "number" ? (
+                <div className="flex items-center gap-1.5 bg-primary/20 backdrop-blur-md px-2.5 py-1 rounded-full border border-primary/30">
+                  <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+                  <span className="text-[10px] text-primary-foreground font-bold">
+                    {user.squadScore}% Squad Fit
+                  </span>
+                </div>
+              ) : user.stats ? (
                 <div className="flex items-center gap-2 bg-black/30 backdrop-blur-md px-2 py-1 rounded-full border border-white/10">
                   <div
                     className={`w-2 h-2 rounded-full ${
@@ -187,7 +215,7 @@ export const SwipeCard = forwardRef<HTMLDivElement, SwipeCardProps>(
                     {user.stats.activityLevel} Activity
                   </span>
                 </div>
-              )}
+              ) : null}
             </div>
             {/* Distance Badge - Only show if distance is available */}
             {distanceInKm && (
@@ -213,13 +241,16 @@ export const SwipeCard = forwardRef<HTMLDivElement, SwipeCardProps>(
                     <div className="relative w-32 h-32 rounded-full p-1 bg-zinc-950 border-2 border-white/10 shadow-2xl hover:scale-105 transition-transform duration-300">
                       <div className="w-full h-full rounded-full bg-zinc-900 flex items-center justify-center overflow-hidden">
                         <span className="text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-br from-white to-white/50">
-                          {user.name[0]}
+                          {(user.name?.[0] || "H").toUpperCase()}
                         </span>
                       </div>
                     </div>
                   </DialogTrigger>
 
                   <DialogContent className="sm:max-w-xl bg-zinc-950 border-zinc-800 text-white p-0 overflow-hidden shadow-2xl rounded-2xl">
+                    <DialogDescription className="sr-only">
+                      Developer profile details for {user.name}
+                    </DialogDescription>
                     {/* We wrap everything inside the ScrollArea so the banner and avatar scroll together seamlessly */}
                     <ScrollArea className="max-h-[80vh] w-full">
                       {/* Hero Banner inside Modal */}
@@ -234,7 +265,7 @@ export const SwipeCard = forwardRef<HTMLDivElement, SwipeCardProps>(
                         {/* Floating Avatar inside Modal - Now correctly overlapping because it's inside the scroll context */}
                         <div className="absolute -top-16 left-6 w-28 h-28 rounded-full border-4 border-zinc-950 bg-zinc-900 flex items-center justify-center shadow-xl z-10">
                           <span className="text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-br from-white to-white/50">
-                            {user.name[0]}
+                            {(user.name?.[0] || "H").toUpperCase()}
                           </span>
                         </div>
 

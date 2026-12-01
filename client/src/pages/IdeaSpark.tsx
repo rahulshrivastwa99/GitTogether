@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
+import axios from "axios";
+import { useAuth } from "@/context/AuthContext";
 import {
   Sparkles,
   Lightbulb,
@@ -77,6 +79,7 @@ const MOCK_IDEAS: ProjectIdea[] = [
 ];
 
 const IdeaSpark = () => {
+  const { token } = useAuth();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [loading, setLoading] = useState(false);
   const [ideas, setIdeas] = useState<ProjectIdea[]>([]);
@@ -85,8 +88,43 @@ const IdeaSpark = () => {
   // --- NEW FORM STATE ---
   const [currentSkill, setCurrentSkill] = useState("");
   const [skills, setSkills] = useState<string[]>([]);
-  const [theme, setTheme] = useState("");
+  const [theme, setTheme] = useState("Open");
   const [teamSize, setTeamSize] = useState(4);
+
+  // Auto-load user + matched squad skills so Idea Forge is ready out of the box
+  useEffect(() => {
+    if (!token) return;
+    let mounted = true;
+    const loadSquadSkills = async () => {
+      try {
+        const [meRes, matchesRes] = await Promise.all([
+          axios.get(`${API_BASE_URL}/api/user/me`, {
+            headers: { Authorization: `Bearer ${token}` },
+          }),
+          axios.get(`${API_BASE_URL}/api/matches`, {
+            headers: { Authorization: `Bearer ${token}` },
+          }),
+        ]);
+        if (!mounted) return;
+        const combined = new Set<string>();
+        (meRes.data?.skills || []).forEach((s: string) => combined.add(s));
+        (matchesRes.data || []).forEach((m: any) =>
+          (m.skills || []).forEach((s: string) => combined.add(s))
+        );
+        const list = Array.from(combined).slice(0, 12);
+        if (list.length > 0) {
+          setSkills((prev) => (prev.length === 0 ? list : prev));
+          setTeamSize(Math.min(6, Math.max(1, 1 + (matchesRes.data?.length || 0))));
+        }
+      } catch {
+        // Silent fallback
+      }
+    };
+    loadSquadSkills();
+    return () => {
+      mounted = false;
+    };
+  }, [token]);
 
   // --- HANDLERS ---
   const addSkill = () => {
@@ -139,10 +177,8 @@ const IdeaSpark = () => {
       const data = await response.json();
       setIdeas(data.ideas);
       toast.success("Mission Objectives Acquired! 🚀");
-    } catch (err) {
-      console.error("Using Fallback:", err);
-      toast.warning("AI Link Unstable. Loading Tactical Simulations.");
-      await new Promise((r) => setTimeout(r, 1500)); // Fake delay for realism
+    } catch {
+      toast.warning("Using Tactical Idea Simulations.");
       setIdeas(MOCK_IDEAS);
     } finally {
       setLoading(false);
@@ -449,7 +485,23 @@ const IdeaSpark = () => {
               {/* Footer */}
               <div className="p-6 border-t border-white/10 bg-black/20 flex justify-end gap-3">
                  <Button variant="ghost" onClick={() => setSelectedIdea(null)}>Close Blueprint</Button>
-                 <Button className="bg-white text-black hover:bg-gray-200 font-bold">
+                 <Button
+                   className="bg-white text-black hover:bg-gray-200 font-bold"
+                   onClick={() => {
+                     const repoSlug = selectedIdea.title
+                       .toLowerCase()
+                       .replace(/[^a-z0-9]+/g, "-")
+                       .replace(/^-+|-+$/g, "");
+                     const summary = `# ${selectedIdea.title}\n${selectedIdea.desc}\n\nTech Stack: ${selectedIdea.stack.join(", ")}\nFeatures:\n${selectedIdea.features.map((f) => `- ${f}`).join("\n")}`;
+                     navigator.clipboard?.writeText(summary).catch(() => {});
+                     toast.success("Blueprint copied! Opening GitHub New Repo...");
+                     window.open(
+                       `https://github.com/new?name=${encodeURIComponent(repoSlug)}&description=${encodeURIComponent(selectedIdea.desc)}`,
+                       "_blank",
+                       "noopener,noreferrer"
+                     );
+                   }}
+                 >
                    Initialize Repository
                  </Button>
               </div>
