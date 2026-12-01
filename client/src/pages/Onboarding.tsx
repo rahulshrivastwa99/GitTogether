@@ -110,6 +110,11 @@ const Onboarding = () => {
   const [analyzing, setAnalyzing] = useState(false);
   const [resumeParsed, setResumeParsed] = useState(false);
   const [extractedSummary, setExtractedSummary] = useState<string | null>(null);
+  const [extractedPreview, setExtractedPreview] = useState<{
+    role?: string;
+    skills: string[];
+    linksDetected: number;
+  } | null>(null);
   const [terminalLogs, setTerminalLogs] = useState<string[]>([]);
 
   const [selectedMode, setSelectedMode] = useState<string | null>("Chill");
@@ -252,6 +257,11 @@ const Onboarding = () => {
         `Detected ${skills.length} skills via ${modeLabel} (${elapsedSec}s).`,
       ]);
       setResumeParsed(true);
+      setExtractedPreview({
+        role: extracted.role,
+        skills: skills.slice(0, 8),
+        linksDetected: [extracted.github, extracted.linkedin, extracted.portfolio].filter(Boolean).length,
+      });
       setExtractedSummary(
         skills.length > 0
           ? `Extracted ${skills.length} skills${extracted.role ? ` • Role: ${extracted.role}` : ""} in ${elapsedSec}s`
@@ -271,6 +281,23 @@ const Onboarding = () => {
     } finally {
       setAnalyzing(false);
     }
+  };
+
+  const handleSampleResume = () => {
+    const content =
+      "BT /F1 12 Tf 72 720 Td (Aarav Sharma - FullStack & AI Engineer) Tj 0 -20 Td (Skills: React, TypeScript, Node.js, MongoDB, Docker, Python, Tailwind CSS, AWS) Tj 0 -20 Td (GitHub: https://github.com/aarav-dev) Tj 0 -20 Td (LinkedIn: https://linkedin.com/in/aarav-dev) Tj ET";
+    const obj1 = "1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n";
+    const obj2 = "2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n";
+    const obj3 =
+      "3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj\n";
+    const obj4 = `4 0 obj << /Length ${content.length} >> stream\n${content}\nendstream endobj\n`;
+    const obj5 = "5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\n";
+    const pdfStr = `%PDF-1.4\n${obj1}${obj2}${obj3}${obj4}${obj5}trailer << /Root 1 0 R >>\n%%EOF`;
+    const sampleFile = new File([pdfStr], "Sample_Developer_Resume.pdf", {
+      type: "application/pdf",
+    });
+    setResumeFile(sampleFile);
+    analyzeResume(sampleFile);
   };
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -744,37 +771,48 @@ const Onboarding = () => {
                           </div>
 
                           {!resumeFile ? (
-                            <motion.div
-                              whileHover={{ scale: 1.01 }}
-                              onDragOver={(e) => {
-                                e.preventDefault();
-                                setIsDragging(true);
-                              }}
-                              onDragLeave={() => setIsDragging(false)}
-                              onDrop={handleDrop}
-                              onClick={() => fileInputRef.current?.click()}
-                              className={cn(
-                                "border-2 border-dashed rounded-3xl p-8 text-center cursor-pointer transition-all",
-                                isDragging
-                                  ? "border-primary bg-primary/10"
-                                  : "border-white/10 hover:border-white/20 hover:bg-white/5"
-                              )}
-                            >
-                              <input
-                                type="file"
-                                ref={fileInputRef}
-                                className="hidden"
-                                accept=".pdf,application/pdf"
-                                onChange={handleFileSelect}
-                              />
-                              <Upload className="w-8 h-8 text-primary mx-auto mb-3" />
-                              <h3 className="text-sm font-semibold">
-                                Drop PDF resume or click to upload
-                              </h3>
-                              <p className="text-xs text-muted-foreground mt-1">
-                                Automatically extracts skills, links & role (max 5MB)
-                              </p>
-                            </motion.div>
+                            <div className="space-y-2.5">
+                              <motion.div
+                                whileHover={{ scale: 1.01 }}
+                                onDragOver={(e) => {
+                                  e.preventDefault();
+                                  setIsDragging(true);
+                                }}
+                                onDragLeave={() => setIsDragging(false)}
+                                onDrop={handleDrop}
+                                onClick={() => fileInputRef.current?.click()}
+                                className={cn(
+                                  "border-2 border-dashed rounded-3xl p-7 text-center cursor-pointer transition-all",
+                                  isDragging
+                                    ? "border-primary bg-primary/10"
+                                    : "border-white/10 hover:border-white/20 hover:bg-white/5"
+                                )}
+                              >
+                                <input
+                                  type="file"
+                                  ref={fileInputRef}
+                                  className="hidden"
+                                  accept=".pdf,application/pdf"
+                                  onChange={handleFileSelect}
+                                />
+                                <Upload className="w-8 h-8 text-primary mx-auto mb-3" />
+                                <h3 className="text-sm font-semibold">
+                                  Drop PDF resume or click to upload
+                                </h3>
+                                <p className="text-xs text-muted-foreground mt-1">
+                                  Automatically extracts skills, links & role (max 5MB)
+                                </p>
+                              </motion.div>
+                              <div className="flex justify-center">
+                                <button
+                                  type="button"
+                                  onClick={handleSampleResume}
+                                  className="text-xs text-primary/90 hover:text-primary underline underline-offset-4 flex items-center gap-1.5 transition-colors"
+                                >
+                                  <Sparkles className="w-3 h-3" /> No PDF handy? Test live extraction with Sample Resume
+                                </button>
+                              </div>
+                            </div>
                           ) : (
                             <div className="space-y-3">
                               <div className="flex items-center justify-between p-4 border border-primary/20 bg-primary/5 rounded-2xl">
@@ -800,6 +838,7 @@ const Onboarding = () => {
                                     setResumeFile(null);
                                     setResumeParsed(false);
                                     setExtractedSummary(null);
+                                    setExtractedPreview(null);
                                     setTerminalLogs([]);
                                   }}
                                   className="h-8 w-8 hover:bg-red-500/10 text-muted-foreground hover:text-red-500"
@@ -820,6 +859,39 @@ const Onboarding = () => {
                                       &gt; {log}
                                     </div>
                                   ))}
+                                </div>
+                              )}
+
+                              {/* Extracted Preview Chips */}
+                              {!analyzing && extractedPreview && (
+                                <div className="p-3.5 rounded-2xl bg-emerald-500/5 border border-emerald-500/20 space-y-2">
+                                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-emerald-300 font-medium">
+                                    <span>AI Extracted Profile Preview</span>
+                                    <div className="flex items-center gap-2">
+                                      {extractedPreview.role && (
+                                        <span className="px-2 py-0.5 rounded-full bg-primary/20 text-primary-foreground border border-primary/30">
+                                          Role: {extractedPreview.role}
+                                        </span>
+                                      )}
+                                      {extractedPreview.linksDetected > 0 && (
+                                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">
+                                          {extractedPreview.linksDetected} Link(s) Auto-Filled
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
+                                  {extractedPreview.skills.length > 0 && (
+                                    <div className="flex flex-wrap gap-1.5">
+                                      {extractedPreview.skills.map((skill) => (
+                                        <span
+                                          key={skill}
+                                          className="px-2 py-0.5 rounded-md bg-white/10 text-white text-[11px]"
+                                        >
+                                          {skill}
+                                        </span>
+                                      ))}
+                                    </div>
+                                  )}
                                 </div>
                               )}
                             </div>

@@ -370,6 +370,47 @@ export default function TeamAnalysis() {
                       </li>
                     )}
                   </ul>
+
+                  {/* Domain Coverage Pills */}
+                  <div className="mt-5 pt-4 border-t border-border/50">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-2.5">
+                      Domain Coverage
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {chartData.map((d) => (
+                        <Badge
+                          key={d.subject}
+                          variant="outline"
+                          className={
+                            d.A >= 40
+                              ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30 text-[11px]"
+                              : "bg-muted/40 text-muted-foreground border-border text-[11px]"
+                          }
+                        >
+                          {d.subject}: {d.A}%
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Quick Next Step CTAs */}
+                  <div className="mt-5 grid grid-cols-2 gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="text-xs"
+                      onClick={() => navigate("/dashboard/ideas")}
+                    >
+                      Idea Forge →
+                    </Button>
+                    <Button
+                      size="sm"
+                      className="text-xs"
+                      onClick={() => navigate("/dashboard/contract")}
+                    >
+                      Team Contract →
+                    </Button>
+                  </div>
                 </Card>
               </motion.div>
             </div>

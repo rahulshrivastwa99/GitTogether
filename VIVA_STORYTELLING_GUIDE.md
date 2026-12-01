@@ -1,182 +1,189 @@
-# GitTogether — End-to-End Storytelling & Viva Presentation Guide
+# GitTogether — Complete Viva Storytelling, Architecture & Tech Stack Guide
 
 > **Tagline:** *"From 'I Want to Participate' to 'We Are Ready to Build' — An AI-Assisted, Consent-Based Hackathon Team Formation & Collaboration Platform."*
 
-Use this guide to explain **GitTogether** to your external examiner in a crisp, confident, **storytelling way** — starting from how a student signs in and parses their resume during onboarding, all the way to forming a balanced squad, signing a digital contract, and shipping a hackathon project.
+This guide prepares you to explain **GitTogether** to your external examiner in a **confident storytelling flow** — starting from onboarding & AI resume parsing, moving through every product feature, and finishing with a crystal-clear **System Architecture & Tech Stack** breakdown.
 
 ---
 
-## 1. The Opening Hook (How to Start Your Viva in 30 Seconds)
+## 1. The 30-Second Opening Hook (Start Like a Product Founder)
 
-> *"Sir/Ma'am, every college student wants to participate in hackathons, but the hardest part isn't writing code — it's finding the right team. Today, students spam random WhatsApp and Discord groups like 'Frontend dev here, anyone needs a member?' Half the time, 3 designers end up together with zero backend developers, or teammates ghost mid-hackathon, or fight over project ownership.*
+> *"Sir/Ma'am, every college student wants to participate in hackathons, but the biggest bottleneck isn't coding — it's **team formation**. Today, students spam WhatsApp and Discord groups like 'Frontend dev here, anyone need a member?' Half the time, 3 designers team up with zero backend developers, teammates ghost mid-hackathon, or teams argue over IP and project ownership.*
 >
-> *We built **GitTogether** to turn that chaos into a structured, end-to-end pipeline: **AI Resume Onboarding → Smart Skill-Gap Matching → Real-Time Chat → Team Balance Analytics → Live Digital Team Contract → AI Idea Forge & Hackathon Radar.**"*
+> *We built **GitTogether** to solve this end-to-end: **AI Resume Onboarding → Squad-Fit Matching → Real-Time Chat → Hackathon Radar & Calendar Sync → Team Balance Analytics → Live Digital Team Contract → AI Idea Forge.***"
 
 ---
 
-## 2. The End-to-End Story (Follow "Aarav's Journey" Page by Page)
-
-Tell the examiner the entire product as one continuous story of **Aarav**, a 2nd-year CS student preparing for Smart India Hackathon:
+## 2. The End-to-End Storytelling Walkthrough (Follow "Aarav's Journey")
 
 ### Chapter 1: Frictionless Entry (`Landing` → `AuthPage`)
-* **Route:** `/` → `/auth`
-* **What happens:** Aarav clicks **"Start Matching"**. He can either do **1-click Google Sign-In** (powered by Firebase Auth + backend JWT verification) or **Create Account / Sign In** with email & password (`bcryptjs` hashing + 24-hour signed JWT stored in `AuthContext`).
-* **Why it's solid:** Expired or invalid JWT tokens are automatically cleared by `AuthContext`, and new users are automatically routed straight to `/onboarding` (`isOnboarded: false`), while returning users go directly to `/dashboard`.
+* **Routes:** `/` → `/auth`
+* **Story:** Aarav clicks **"Start Matching"**. He can sign in with **1-Click Google Auth** (Firebase OAuth → backend `/api/google-login`) or **Create Account / Sign In** via Email + Password (`/api/signup`, `/api/login` using `bcryptjs` + 24h JWT).
+* **Technical Polish:** `AuthContext` decodes and checks JWT `exp` on load, automatically clearing expired tokens so users never see broken 403 states. New accounts route straight to `/onboarding` (`isOnboarded: false`), while onboarded users go to `/dashboard`.
 
 ---
 
-### Chapter 2: The Magic Moment — AI Resume Parsing & Fast Onboarding (`/onboarding`)
-*(Examiners love this part — explain it clearly!)*
+### Chapter 2: The Magic Moment — AI Resume Parsing & Onboarding (`/onboarding`)
+*(Highlight this first if the examiner asks what makes onboarding fast & smart!)*
 
-Normally, students hate filling out long 15-field profile forms. On GitTogether's **4-step Onboarding Wizard**, Aarav simply drops his **PDF Resume** in Step 2, and our **3-Layer Hybrid Extraction Pipeline** (`POST /api/resume/parse`) fills out his profile in under 1 second:
+Instead of forcing students through tedious forms, Step 2 accepts a **PDF Resume** (or 1-click **"Test live extraction with Sample Resume"** for instant demos) and runs our **3-Layer Hybrid Extraction Pipeline** (`POST /api/resume/parse`):
 
 1. **In-Memory Upload (`multer.memoryStorage`, 5 MB limit):**
-   * The PDF stays in RAM (`req.file.buffer`) — zero temporary files cluttering the server disk.
+   * The PDF stays in RAM (`req.file.buffer`) — no temporary disk files.
 2. **Layer 1 — Text Extraction (`pdf-parse`):**
-   * Extracts the raw text layer from the PDF buffer.
+   * Extracts raw text from the PDF buffer.
 3. **Layer 2 — Instant Deterministic Heuristic Extractor (`< 10 ms`):**
-   * Scans the text against 80+ curated technologies (`React`, `Node.js`, `Python`, `Docker`, `MongoDB`, etc.), extracts GitHub & LinkedIn URLs via regex, and infers the primary role (`Frontend`, `Backend`, `AI/ML`, `FullStack`, etc.).
+   * Scans 80+ curated tech keywords (`React`, `TypeScript`, `Node.js`, `Python`, `MongoDB`, `Docker`, etc.), extracts `GitHub` and `LinkedIn` URLs via regex, and infers the primary role (`Frontend`, `Backend`, `AI/ML`, `FullStack`, etc.).
 4. **Layer 3 — Google Gemini Flash Enrichment + Native PDF Fallback:**
-   * Sends the text to **Google Gemini Flash** (with `responseMimeType: "application/json"` and a strict 4.5-second timeout) to extract structured `{ name, college, role, bio, github, linkedin, portfolio, skills }` and merges them cleanly with the heuristic results.
-   * **Fault Tolerance:** Even if the student uploads a Canva-exported or scanned PDF where `pdf-parse` throws an XRef error, our backend automatically falls back to `parseResumeFromPdfBuffer` (Gemini's native PDF reader + raw PDF operator text scanner).
-5. **Instant Final Save (`POST /api/onboarding`):**
-   * Aarav reviews his pre-filled identity, selects his college via **OpenStreetMap Nominatim** (saving GeoJSON `[longitude, latitude]` coordinates with a MongoDB `2dsphere` index), picks his **Hackathon Mode** (`Beast` 🔥 / `Chill` ☕ / `Newbie` 🎓), confirms his tech tags, and clicks **"Start Matching"**.
-   * Because the resume was already parsed in Step 2, Step 4 passes `skipAiParsing: "true"` and saves to MongoDB in **~100 ms** — zero double-parsing delay!
+   * Calls **Google Gemini Flash** (`responseMimeType: "application/json"`, `4.5 s` timeout) to extract `{ name, college, role, bio, github, linkedin, portfolio, skills }` and merges cleanly with heuristic results.
+   * **Fault Tolerance:** If `pdf-parse` fails on a Canva-exported or scanned PDF (`bad XRef entry` / <25 chars), `parseResumeFromPdfBuffer` falls back to Gemini's native PDF reader + raw PDF operator text scanner.
+5. **Fast Final Save (`POST /api/onboarding`):**
+   * Step 1 captures Name, College (with **OpenStreetMap Nominatim** geocoding to `[lng, lat]` GeoJSON coordinates), Role, and Bio.
+   * Step 2 shows the **AI Extracted Profile Preview** (Role badge, auto-filled links, and skill pills) right away.
+   * Step 3 sets **Hackathon Mode** (`Beast` 🔥 / `Chill` ☕ / `Newbie` 🎓).
+   * Step 4 lets Aarav refine his skill tags and passes `skipAiParsing: "true"` to `/api/onboarding`, saving to MongoDB in **~100 ms** without re-parsing!
 
 ---
 
-### Chapter 3: Smart Discovery, Squad Score & Real-Time Chat (`/dashboard`)
-* **What happens:** Aarav lands on the **Swipe Arena**.
-* **How candidates are ranked (`Squad Score`):**
-  * Instead of showing random profiles, GitTogether calculates a **Squad Score (%)** between Aarav's stack and each candidate's stack using **set-theoretic skill-gap complementarity** ($C \setminus U$, i.e., skills the candidate brings that Aarav *lacks*, plus a role-diversity bonus).
-  * If Aarav is a React frontend dev, a Node.js/MongoDB backend dev gets a higher **Squad Fit %** than another React-only dev!
-* **Filtering & Search:**
-  * Aarav can filter by role (`All`, `Frontend`, `Backend`, `FullStack`, `AI/ML`, `Design`), toggle **Same Campus**, or press **Search** (`UserSearch` command palette) from any sidebar page.
-* **Mutual Consent Matching & Socket.io:**
-  * Swiping left records `swipedLeft` (and can be restored anytime via **Restore Deck**).
-  * Swiping right calls `POST /api/swipe`. Only when **both** students swipe right on each other does MongoDB record a mutual match and Socket.io emits a real-time `match_found` event — triggering the **"IT'S A MATCH!"** confetti celebration!
-  * From **Connections** (`MatchesSidebar`), Aarav can view **Matches**, **Received Requests**, and **Sent Requests**, accept/decline requests, and open **1-on-1 Real-Time Chat** (`ChatInterface`) with persistent MongoDB history and file attachments (`/api/upload-chat-file`).
+### Chapter 3: Smart Discovery, Squad Fit & Real-Time Chat (`/dashboard`)
+* **Discovery & Ranking (`Squad Score`):**
+  * Candidates are scored against Aarav's stack using **set-theoretic skill-gap complementarity** ($C \setminus U$ — skills the candidate brings that Aarav lacks + role-diversity bonus).
+  * Each card displays **`XX% Squad Fit`** and **`Fills gap: Node.js, Docker`** (plus a full **"Why You Match"** breakdown inside the profile modal).
+* **Filtering, Shortcuts & Search:**
+  * Role filter pills (`All`, `Frontend`, `Backend`, `FullStack`, `AI/ML`, `Design`), **Same Campus** filter (with MongoDB GeoJSON `2dsphere` `/api/users/nearby` support), **Keyboard Shortcuts** (`←` Pass, `→` Connect), **Restore Deck** (`POST /api/users/reset-swipes`), and global **Search** (`UserSearch`) accessible from any sidebar page.
+* **Mutual Consent Swipe & Socket.io:**
+  * Swipes hit `POST /api/swipe`. Left swipes store `swipedLeft`. Right swipes store `swipedRight`; only when **both** users swipe right does MongoDB record a mutual match and Socket.io emits `match_found` — triggering the **"IT'S A MATCH!"** confetti celebration!
+  * **Connections Drawer (`MatchesSidebar`)** shows searchable **Matches**, **Received Requests**, and **Sent Requests** (`GET /api/requests`), and opens **Real-Time 1-on-1 Chat** (`ChatInterface`) with MongoDB message history and file attachments (`POST /api/upload-chat-file`).
 
 ---
 
-### Chapter 4: Hackathon Radar & Synced Personal Calendar (`/dashboard/hackathons` & `/dashboard/calendar`)
-* **What happens:** Once Aarav has matches, they need an event to compete in.
-* **Hackathon Radar:** Calls `GET /api/live-hackathons` (`findHack.js` powered by Gemini Flash + curated India hackathon fallback) with **24-hour local caching** so repeated page visits cost zero API calls.
-* **One-Click Calendar Sync:** Clicking **"Save"** on any hackathon posts to `POST /api/calendar`, which saves the hackathon AND automatically creates a dated `Event` in MongoDB so it immediately appears highlighted on **My Calendar** (`/dashboard/calendar`), alongside custom team meetings and deadlines.
+### Chapter 4: Hackathon Radar & Synced Schedule (`/dashboard/hackathons` & `/dashboard/calendar`)
+* **Hackathon Radar:** Calls `GET /api/live-hackathons` (`findHack.js` powered by Gemini Flash + curated India hackathon fallback) with **24-hour localStorage caching** and status filters (`All`, `Live`, `Open`, `Upcoming`).
+* **One-Click Calendar Sync:** Clicking **"Save"** on a hackathon calls `POST /api/calendar`, which also creates a dated `Event` in MongoDB so it appears immediately in **My Calendar**.
+* **My Calendar Features:** Interactive date picker with highlighted event days, **Countdown Badges** (`Today`, `Tomorrow`, `In Xd`), type filter pills (`All`, `Hackathon`, `Meeting`, `Deadline`), notes support, and **1-Click `.ICS` Calendar Export** (opens in Google Calendar / Outlook / Apple Calendar!).
 
 ---
 
-### Chapter 5: Squad Balance Analytics (`/dashboard/team-analysis`)
-* **What happens:** Before locking in the team, Aarav opens **Team Balance**.
-* **How it works:** Combines **Aarav's own profile + his matched teammates** and plots a 6-axis **Recharts Radar Chart** across **Frontend, Backend, Design, DevOps, AI, and Communication**, giving a live **Squad Score / 100** and dynamic gap insights (e.g., *"Backend gap detected"* or *"Strong AI/ML capability"*).
+### Chapter 5: Team Balance Analytics (`/dashboard/team-analysis`)
+* Combines **your own profile** (`/api/user/me`) + **your matched squad** (`/api/matches`) to plot a 6-axis **Recharts Radar Chart** (`Frontend`, `Backend`, `Design`, `DevOps`, `AI`, `Communication`).
+* Displays **Squad Score / 100**, **Domain Coverage** pills (`Backend: 50%`, etc.), actionable gap insights, and 1-click navigation buttons (**`Idea Forge →`** and **`Team Contract →`**).
 
 ---
 
 ### Chapter 6: Real-Time Digital Team Contract & Karma Score (`/dashboard/contract`)
-* **What happens:** To prevent mid-hackathon dropouts, ghosting, and IP fights, Aarav forms an official squad with his matches (`POST /api/team/create`).
-* **Real-Time Collaboration:** All teammates join a dedicated Socket.io room (`team_<teamId>`).
-  * They assign each member's **Role & Primary Responsibilities** (Article I).
-  * They choose **IP Ownership** (`Open Source`, `Joint Ownership`, `Leader Owned`) and **Decision Making** (`Majority Vote`, `Leader Decides`, `Unanimous`) (Article II).
-  * Clicking **Save & Broadcast** (`PUT /api/team/:teamId/contract`) updates every teammate's screen live via `contract_updated`.
-  * Each member clicks **"I Agree & Sign Contract"** (`POST /api/team/:teamId/sign`). Once every member signs, the contract locks (`status: "Signed"`), unlocks **PDF Print/Export** (`window.print()` A4 layout) and **One-Click GitHub Repo** creation.
-* **Karma Score Accountability:** Every user starts with **100 Karma**. If a member abandons a **Signed** team (`DELETE /api/team/leave`), the backend automatically deducts **-20 Karma** (`karmaScore`), visible on their profile card and Settings!
+* **Team Formation:** Turn matches into an official team (`POST /api/team/create`), notifying teammates via Socket.io (`team_formed`).
+* **Live Co-Editing:** Teammates join Socket.io room `team_<teamId>`. Edits to **Article I (Roles & Responsibilities)** and **Article II (IP Ownership & Decision Rules)** broadcast instantly (`PUT /api/team/:teamId/contract` → `contract_updated`).
+* **Digital Signing & Lock:** **Article III** tracks a **Live Signature Progress Bar** (`Signed: X / Y`). Once all members sign (`POST /api/team/:teamId/sign`), the contract locks (`status: "Signed"`), unlocking **A4 PDF Print/Export** and **One-Click GitHub Repo** creation (`POST /api/team/:teamId/github-repo` with GitHub New Repo template fallback).
+* **Karma Score Accountability:** Every user starts at **100 Karma**. Leaving a `Signed` team (`DELETE /api/team/leave`) deducts **-20 Karma** server-side.
 
 ---
 
 ### Chapter 7: The Idea Forge (`/dashboard/ideas`)
-* **What happens:** Now the squad is formed and aligned — what should they build?
-* **How it works:** **Idea Spark** automatically pre-loads Aarav and his matched teammates' combined tech stack. He picks a sector (`Fintech`, `Health`, `EdTech`, `Web3`, `AI`, `Open`), adjusts Squad Size (`1–6`), and clicks **"Initialize Forge"**.
-* **Dynamic Prompt Engineering:** `aiService.js` adapts the AI architecture recommendation to squad size (low-code/high-impact for 1–2 devs, multi-service ecosystems for 4+ devs) using Gemini Flash JSON mode (with curated server-side fallback ideas). Clicking **"Initialize Repository"** copies the MVP blueprint and opens GitHub New Repo pre-filled!
+* Auto-loads **your skills + matched teammates' skills** and adapts team size (`1–6`).
+* `aiService.js` adjusts Gemini Flash prompt architecture based on squad size (low-code/API mashups for 1–2 devs vs multi-platform ecosystems for 4+ devs).
+* Each Blueprint modal includes Executive Summary, Core Features, Tech Stack, **Add Milestone to Calendar** (syncs straight to `MyCalendar`), and **Initialize Repository** (copies Markdown blueprint & opens GitHub New Repo pre-filled).
 
 ---
 
-## 3. High-Level System Architecture
+## 3. Complete System Architecture
 
 ```
-+-------------------------------------------------------------------------+
-|                        FRONTEND (React 18 + Vite + TS)                  |
-|  Landing | Auth | 4-Step Onboarding | Swipe Dashboard | Chat | Calendar |
-|  Hackathon Radar | Team Balance (Recharts) | Digital Contract | Ideas   |
-|  State: AuthContext (JWT) + Socket.io Client + Tailwind / Framer Motion |
-+------------------------------------+------------------------------------+
-                                     | HTTPS REST + WebSockets (Socket.io)
-                                     v
-+-------------------------------------------------------------------------+
-|                    BACKEND API (Node.js + Express 5 + Socket.io)        |
-|  Auth Middleware (JWT)  |  Multer (Memory PDF Upload & Chat Files)      |
-|  /api/resume/parse      |  /api/onboarding  |  /api/users & /nearby     |
-|  /api/swipe & /requests |  /api/team/*      |  /api/idea-spark & /live  |
-+------------------+----------------------------+-------------------------+
-                   |                            |
-                   v                            v
-+----------------------------------+  +-----------------------------------+
-|      MONGODB ATLAS (Mongoose)    |  |     EXTERNAL AI & GEO SERVICES    |
-|  • users (GeoJSON 2dsphere idx)  |  |  • Google Gemini Flash API        |
-|  • teams (embedded agreements)   |  |    (Resume, Ideas, Hackathons)    |
-|  • messages, events, calendars   |  |  • Firebase Auth (Google OAuth)   |
-|                                  |  |  • OpenStreetMap Nominatim Geo    |
-+----------------------------------+  +-----------------------------------+
++-----------------------------------------------------------------------------+
+|                     CLIENT LAYER (React 18 + Vite + TS)                     |
+|  Pages: Landing, AuthPage, Onboarding, Dashboard, HackathonPage,            |
+|         MyCalendar, IdeaSpark, TeamAnalysis, TeamAgreement, Settings        |
+|  State: AuthContext (JWT validation), React Router v6, Socket.io Client     |
+|  UI:    Tailwind CSS, shadcn/ui (Radix), Framer Motion, Recharts, Sonner    |
++--------------------------------------+--------------------------------------+
+                                       |
+                        HTTPS REST + WebSocket (Socket.io)
+                                       |
++--------------------------------------v--------------------------------------+
+|                   API & REAL-TIME LAYER (Node.js + Express 5)               |
+|  • Middleware: CORS allowlist, express.json, verifyToken (JWT)              |
+|  • Upload:     Multer memoryStorage (5 MB PDF & chat attachments)           |
+|  • Socket.io:  Personal rooms (userId) + Team rooms (team_<teamId>)         |
+|  • Routes:                                                                  |
+|      Auth:       POST /api/signup, /api/login, /api/google-login            |
+|      Onboarding: POST /api/resume/parse, POST /api/onboarding               |
+|      Matching:   GET /api/users, /api/users/nearby, /api/requests,          |
+|                  POST /api/swipe, POST /api/users/reset-swipes,             |
+|                  GET /api/matches, DELETE /api/matches/:partnerId           |
+|      Collab:     GET /api/messages/:partnerId, POST /api/upload-chat-file,  |
+|                  GET /api/team, POST /api/team/create,                      |
+|                  PUT /api/team/:id/contract, POST /api/team/:id/sign,       |
+|                  POST /api/team/:id/github-repo, DELETE /api/team/leave     |
+|      AI & Plan:  POST /api/idea-spark, GET /api/live-hackathons,            |
+|                  POST /api/calendar, GET/POST/DELETE /api/events            |
++------------------+-----------------------------------+----------------------+
+                   |                                   |
+                   v                                   v
++--------------------------------------+  +-----------------------------------+
+|      DATABASE LAYER (MongoDB)        |  |   EXTERNAL AI & GEO SERVICES      |
+|  Collections (Mongoose):             |  |  • Google Gemini Flash API        |
+|  • users (GeoJSON 2dsphere index,    |  |    - Resume JSON & PDF vision     |
+|    skills[], swipedRight/Left,       |  |    - Hackathon Radar discovery    |
+|    matches[], karmaScore, resume)    |  |    - Idea Forge blueprints        |
+|  • teams (members[], embedded        |  |  • Firebase Auth (Google OAuth)   |
+|    agreement w/ signedMembers[])     |  |  • OpenStreetMap Nominatim        |
+|  • messages (sender, receiver, ts)   |  |    (College geocoding lat/lng)    |
+|  • events & calendars (userId, date) |  |  • GitHub REST API (optional)     |
++--------------------------------------+  +-----------------------------------+
 ```
-
-### Tech Stack Summary Table
-| Layer | Technologies Used | Why We Chose It |
-|---|---|---|
-| **Frontend** | React 18, TypeScript, Vite, Tailwind CSS, shadcn/ui, Framer Motion, Recharts | Fast SPA builds, type safety, smooth swipe physics & radar visualizations. |
-| **Backend** | Node.js, Express 5, Socket.io, Multer, `pdf-parse` | Non-blocking I/O for concurrent REST APIs, real-time WebSocket rooms, and in-memory PDF parsing. |
-| **Database** | MongoDB + Mongoose (`2dsphere` GeoJSON index) | Flexible schema for skill arrays & embedded team agreements, plus native geospatial `$near` queries. |
-| **AI Engine** | Google Gemini Flash (`@google/generative-ai`) + Heuristic Parser | Structured JSON mode for resume extraction, hackathon discovery, and MVP ideation, backed by instant deterministic fallbacks. |
-| **Auth** | Firebase Google OAuth + JWT (`jsonwebtoken`) + `bcryptjs` | Seamless 1-click Google sign-in alongside standard email/password authentication. |
 
 ---
 
-## 4. Top 12 Viva Questions & Crisp Answers
+## 4. Detailed Tech Stack & "Why We Chose It" (Examiner Q&A Ready)
 
-1. **Q: How does resume parsing work on your onboarding page, and how do you handle slow AI or bad PDFs?**
-   * **A:** When a user drops a PDF on Step 2, it hits `POST /api/resume/parse` using `multer` memory storage. First, `pdf-parse` extracts the text layer. Then a fast heuristic extractor (<10 ms) scans 80+ tech keywords and GitHub/LinkedIn links, while Gemini Flash (4.5 s timeout, JSON mode) enriches role, bio, college, and skills. If `pdf-parse` fails on a scanned/Canva PDF, `parseResumeFromPdfBuffer` falls back to Gemini's native PDF reader + buffer scanner. On Step 4 final submit, `skipAiParsing: "true"` avoids re-parsing, saving in ~100 ms.
+| Layer | Technology | Purpose in GitTogether | Why This Choice? |
+|---|---|---|---|
+| **Frontend Framework** | **React 18 + TypeScript + Vite** | Modular component UI, type-safe API payloads, instant HMR & production bundling (`esbuild` strips `console`/`debugger` in prod). | Faster dev/build than CRA; TypeScript prevents runtime shape mismatches across pages. |
+| **Styling & Motion** | **Tailwind CSS + shadcn/ui (Radix) + Framer Motion** | Dark cyberpunk glassmorphism, accessible modals/selects, spring swipe card physics & `useMotionValue` drag gestures. | Full ownership of accessible UI primitives + 60fps gesture-driven swipe cards. |
+| **Data Visualization** | **Recharts (`RadarChart`)** | 6-axis squad technical balance visualization on `TeamAnalysis`. | Declarative React SVG charts that resize responsively out of the box. |
+| **Backend Runtime** | **Node.js + Express 5** | RESTful API server handling auth, matching, team contracts, AI orchestration, and static `/uploads`. | Unified JS/TS ecosystem with non-blocking async I/O ideal for concurrent WebSocket + AI calls. |
+| **Real-Time Engine** | **Socket.io v4** | Instant match popups (`match_found`), 1-on-1 chat (`send_message` / `receive_message`), and live team contract sync (`contract_updated`, `member_signed`, `team_formed`). | Automatic room management (`join_room`, `join_team`) and reconnection support without manual WS framing. |
+| **Database** | **MongoDB + Mongoose (`2dsphere`)** | Stores user profiles, skill arrays, swipe graphs, embedded team agreements, chat logs, and calendar events. | Document model maps naturally to nested `agreement.memberDetails` & `skills[]`, and `2dsphere` supports native `$near` geospatial queries. |
+| **Resume & AI Engine** | **`pdf-parse` + `multer` + `@google/generative-ai` (Gemini Flash)** | Extracts PDF text in memory, runs <10 ms heuristic skill/URL scan, enriches via Gemini JSON mode (`4.5 s` timeout) with native PDF fallback. | Hybrid AI + deterministic design guarantees sub-second response and 100% uptime even under API latency/rate limits. |
+| **Auth & Security** | **Firebase Google OAuth + `jsonwebtoken` + `bcryptjs`** | Password hashing (12 salt rounds), 24h signed JWTs checked by `verifyToken` middleware, and Google popup login. | Combines effortless Google onboarding with stateless API authorization. |
+| **Geolocation** | **OpenStreetMap Nominatim API** | Autocompletes colleges and resolves `[longitude, latitude]` without requiring a paid Google Maps billing key. | Free, open-data geocoding integrated directly with MongoDB GeoJSON. |
 
-2. **Q: Why did you build a Swipe interface instead of auto-assigning teams?**
-   * **A:** Research shows forced team assignment causes dissatisfaction and dropouts. GitTogether uses **algorithmic recommendation + human consent**: we rank cards by **Squad Score**, but a match only happens when both students mutually swipe right.
+---
 
-3. **Q: How is Squad Score calculated?**
-   * **A:** It uses set-theoretic **skill-gap complementarity** ($C \setminus U$ — counting skills the candidate brings that the current user lacks) combined with a role-diversity bonus (e.g., Frontend + Backend) and light shared-stack synergy.
+## 5. Top 10 Quick-Fire Viva Q&A
 
+1. **Q: How does resume parsing work and why is there zero delay now?**
+   * **A:** Step 2 calls a dedicated `POST /api/resume/parse` route (instead of running onboarding twice). It extracts PDF text via `pdf-parse`, runs a `<10 ms` regex/dictionary scan over 80+ technologies and URLs, and enriches via Gemini Flash (`4.5 s` timeout, JSON mode) with a `parseResumeFromPdfBuffer` fallback for non-standard PDFs. Step 4 final submit sets `skipAiParsing: "true"` and finishes in ~100 ms.
+2. **Q: How is Squad Score calculated?**
+   * **A:** Set-theoretic skill-gap complementarity ($C \setminus U$: counting skills the candidate brings that the current user lacks) + role-diversity bonus + shared-stack synergy, surfaced right on each `SwipeCard` (`Fills gap: ...`).
+3. **Q: How do you prevent ghosting after team formation?**
+   * **A:** Digital Team Agreements lock roles, IP rules, and decision rules once signed by all members, and leaving a `Signed` team deducts **20 Karma points** server-side.
 4. **Q: How does location-based matching work?**
-   * **A:** During onboarding, OpenStreetMap Nominatim returns the college's latitude and longitude. We store it in MongoDB as GeoJSON `Point` (`[longitude, latitude]`) with a `2dsphere` index, enabling `$near` radius queries on `/nearby` and `/api/users/nearby`.
-
-5. **Q: Why use Socket.io instead of polling?**
-   * **A:** Polling wastes bandwidth and creates lag. Socket.io gives instant bidirectional events using personal rooms (`join_room(userId)` for matches & chat messages) and team rooms (`join_team("team_" + teamId)` for live contract edits and signatures).
-
-6. **Q: What prevents teammates from ghosting after forming a team?**
-   * **A:** Two mechanisms: (1) A **Digital Team Agreement** that locks roles, IP rules, and decision rules once all members sign, and (2) **Karma Score** — every user starts at 100, and leaving a `Signed` team deducts **20 Karma points** server-side.
-
-7. **Q: How do you handle Gemini API rate limits or downtime during a live demo?**
-   * **A:** Every AI touchpoint has a strict timeout (`4.5s–7s`) and graceful fallback: Resume Parsing has the local heuristic extractor, Idea Spark has curated `FALLBACK_IDEAS`, and Hackathon Radar has curated India hackathons + 24-hour local caching.
-
-8. **Q: Why store JWT in AuthContext and validate expiration?**
-   * **A:** Each API route is protected by `verifyToken` middleware. On the client, `AuthContext` decodes the JWT payload, checks `exp`, and clears expired sessions automatically so users never hit broken 403 states.
-
-9. **Q: How does Team Balance (`TeamAnalysis`) work?**
-   * **A:** It fetches both the logged-in user (`/api/user/me`) and their matched squad (`/api/matches`), evaluates skills and roles across 6 dimensions (Frontend, Backend, Design, DevOps, AI, Communication), plots a Recharts Radar Chart, and displays missing-skill warnings.
-
-10. **Q: Why did you store the resume as Base64 in MongoDB instead of local disk?**
-    * **A:** Cloud hosts like Render use ephemeral filesystems where local `uploads/` files disappear on restart. Storing small PDFs (capped at 5 MB) as Data URLs ensures resumes persist reliably, and `SwipeCard` converts them to `Blob` URLs to open safely in browser tabs.
+   * **A:** Nominatim resolves college coordinates into MongoDB GeoJSON `Point` (`[lng, lat]`) indexed with `2dsphere`, queried via `$near`.
+5. **Q: What happens if Gemini API hits a quota limit during a demo?**
+   * **A:** Every AI module has a strict timeout + deterministic fallback: Resume Parsing falls back to the 80-skill heuristic + PDF buffer extractor; Idea Spark uses `FALLBACK_IDEAS`; Hackathon Radar uses curated India hackathons + 24h caching.
+6. **Q: How are real-time updates scoped so messages don't leak?**
+   * **A:** Each socket joins `join_room(userId)` for personal matches/DMs and `join_team("team_" + teamId)` for team contracts, verified by JWT on REST writes.
+7. **Q: How does Hackathon Radar sync with My Calendar?**
+   * **A:** Saving a hackathon (`POST /api/calendar`) writes to both `Calendar` and `Event` (`type: "Hackathon"`) collections, and `MyCalendar` also supports `.ics` export for external calendars.
+8. **Q: How do you ensure browser console cleanliness in production?**
+   * **A:** All debug `console` logs were removed from `client/src`, Radix dialogs include `DialogDescription`, `SwipeCard` converts base64 PDFs to `Blob` URLs safely, and `vite.config.ts` drops `console` and `debugger` in production builds.
+9. **Q: Why store small PDFs as Data URLs instead of local disk?**
+   * **A:** Ephemeral cloud containers wipe local `uploads/` on restart; capping at 5 MB Data URLs guarantees persistence across restarts.
+10. **Q: How does Team Balance help before coding starts?**
+    * **A:** It combines the user's own profile + matched teammates into a 6-axis Recharts Radar Chart, highlights domain gaps (e.g., missing Backend), and links straight to Idea Forge and Team Contract.
 
 ---
 
-## 5. Tomorrow's 5-Minute Live Demo Script (Click-by-Click)
+## 6. 5-Minute Live Demo Script
 
-1. **Open `/` (Landing Page):** Briefly explain the problem ("WhatsApp chaos → structured squad building") and click **Get Started**.
-2. **On `/auth`:** Click **Create Account** (or **Continue with Google**), register a fresh account → automatically enters **`/onboarding`**.
-3. **On `/onboarding`:**
-   * **Step 1:** Enter Name, search College (`DTU` / `IIT Delhi` from dropdown to set GeoJSON coordinates), Role, Bio → **Continue**.
-   * **Step 2:** Drop a sample PDF Resume → show the examiner how **live extraction finishes in ~1 second** and auto-fills skills, role, and GitHub/LinkedIn links! → **Continue**.
-   * **Step 3:** Pick **Beast Mode** → **Continue**.
-   * **Step 4:** Show the pre-selected AI skills, add 1 manual skill, click **Start Matching** (saves in ~100 ms!).
-4. **On `/dashboard`:** Point out **Squad Fit %** badges, filter pills (`Backend`, `AI/ML`, `Same Campus`), swipe right on profiles, open **Connections** & **Chat**, and open **Hacker Overview** drawer.
-5. **Sidebar Tour (30 sec each):**
-   * **Hackathons** → click **Initialize Scan** → open Details → click **Save**.
-   * **My Calendar** → show the saved hackathon synced automatically!
-   * **Idea Spark** → show auto-loaded squad skills → click **Initialize Forge** → open a Blueprint!
-   * **Team Balance** → show the 6-axis Radar Chart & Squad Score.
-   * **Team Contract** → explain Article I/II/III, Socket.io live signing, PDF export, and Karma Score penalty.
-   * **Settings** → show Karma badge (`100/100`) and editable profile.
+1. **Landing (`/`) → Auth (`/auth`):** Explain the WhatsApp-group chaos problem → click **Create Account** (or Google Login) to jump into fresh onboarding.
+2. **Onboarding (`/onboarding`):**
+   * **Step 1:** Type Name, pick College from dropdown (sets GeoJSON coords), Role, Bio.
+   * **Step 2:** Click **"Test live extraction with Sample Resume"** (or drop any PDF) → show **<1s extraction** + **AI Extracted Profile Preview** chips & auto-filled links!
+   * **Step 3:** Select **Beast Mode**.
+   * **Step 4:** Show pre-selected AI skills → click **Start Matching** (~100 ms save!).
+3. **Dashboard (`/dashboard`):** Point out **Squad Fit %**, **`Fills gap:`** chip, Role & Campus filters, keyboard swiping (`←` / `→`), **Connections** drawer, and **Real-Time Chat**.
+4. **Hackathons & Calendar:** Click **Initialize Scan** → Save a hackathon → open **My Calendar** from the sidebar → show synced event, countdown badge, and **Export .ICS**.
+5. **Team Balance (`/dashboard/team-analysis`):** Show 6-axis Radar Chart, Domain Coverage badges, and click **Idea Forge →**.
+6. **Idea Forge (`/dashboard/ideas`):** Show auto-loaded squad skills → **Initialize Forge** → open a Blueprint → show **Add Milestone to Calendar** & **Initialize Repository**.
+7. **Team Contract (`/dashboard/contract`) & Settings (`/dashboard/settings`):** Show Article I/II/III, live signature progress bar, A4 PDF export, and Karma Score (`100/100`).

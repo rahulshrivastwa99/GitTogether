@@ -391,6 +391,27 @@ export const SwipeCard = forwardRef<HTMLDivElement, SwipeCardProps>(
                             ))}
                           </div>
                         </div>
+
+                        {user.complementSkills && user.complementSkills.length > 0 && (
+                          <div className="mt-6 p-4 rounded-xl bg-primary/10 border border-primary/20">
+                            <p className="text-xs font-bold uppercase tracking-wider text-primary mb-2">
+                              Why You Match ({user.squadScore}% Squad Fit)
+                            </p>
+                            <p className="text-xs text-zinc-300 mb-2">
+                              Adds complementary skills missing from your stack:
+                            </p>
+                            <div className="flex flex-wrap gap-1.5">
+                              {user.complementSkills.map((s) => (
+                                <Badge
+                                  key={s}
+                                  className="bg-primary/20 text-primary-foreground border-primary/30 text-[11px]"
+                                >
+                                  + {s}
+                                </Badge>
+                              ))}
+                            </div>
+                          </div>
+                        )}
                       </div>
                     </ScrollArea>
                   </DialogContent>
@@ -410,7 +431,14 @@ export const SwipeCard = forwardRef<HTMLDivElement, SwipeCardProps>(
             </div>
 
             {/* Footer Area */}
-            <div className="mt-auto space-y-4 w-full">
+            <div className="mt-auto space-y-3 w-full">
+              {user.complementSkills && user.complementSkills.length > 0 && (
+                <div className="text-center">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary/15 border border-primary/30 text-[10px] font-medium text-primary-foreground">
+                    Fills gap: {user.complementSkills.slice(0, 2).join(", ")}
+                  </span>
+                </div>
+              )}
               <div className="flex flex-wrap justify-center gap-1.5">
                 {user.techStack.slice(0, 3).map((tech) => (
                   <span

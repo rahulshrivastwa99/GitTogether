@@ -147,6 +147,30 @@ const Dashboard = () => {
     }
   }, [searchParams, setSearchParams]);
 
+  // Keyboard shortcuts for Swipe Arena (← Pass, → Connect)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isTyping =
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable);
+      if (isTyping || searchOpen || matchesSidebarOpen || rightSidebarOpen || showGithubModal || matchPopupOpen || activeChatUser) {
+        return;
+      }
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        handleSwipe("left");
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        handleSwipe("right");
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  });
+
   const mapRawUser = useCallback(
     (u: any, me?: typeof myUser): UserProfile => {
       const skills: string[] = u.skills || [];
@@ -595,6 +619,12 @@ const Dashboard = () => {
               </p>
             </div>
             <div className="flex items-center gap-2.5">
+              <Badge
+                variant="outline"
+                className="hidden sm:inline-flex border-emerald-500/30 bg-emerald-500/10 text-emerald-400 text-xs py-1 px-2.5"
+              >
+                ⚡ {myUser.karmaScore} Karma
+              </Badge>
               <Button
                 variant="outline"
                 size="sm"
@@ -687,6 +717,9 @@ const Dashboard = () => {
                 onPass={() => handleSwipe("left")}
                 onConnect={() => handleSwipe("right")}
               />
+              <p className="text-[11px] text-muted-foreground/70 mt-3">
+                Tip: Use <kbd className="px-1.5 py-0.5 rounded bg-muted border text-[10px]">←</kbd> Pass or <kbd className="px-1.5 py-0.5 rounded bg-muted border text-[10px]">→</kbd> Connect • Click avatar for details
+              </p>
             </div>
           ) : (
             <div className="text-center p-8 max-w-md z-20 border border-dashed border-border rounded-2xl bg-card/40">

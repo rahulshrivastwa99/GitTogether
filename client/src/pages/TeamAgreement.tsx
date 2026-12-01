@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import axios from "axios";
 import {
@@ -47,6 +48,7 @@ import { socket } from "@/lib/socket"; // 🔌 IMPORT SOCKET
 
 export default function TeamAgreement() {
   const { token } = useAuth();
+  const navigate = useNavigate();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [viewState, setViewState] = useState<"SETUP" | "CONTRACT">("SETUP");
@@ -596,9 +598,19 @@ export default function TeamAgreement() {
                           );
                         })
                       ) : (
-                        <p className="text-sm italic text-muted-foreground">
-                          No matches available. Go swipe first!
-                        </p>
+                        <div className="flex items-center justify-between gap-3 py-1">
+                          <p className="text-sm italic text-muted-foreground">
+                            No matches available yet.
+                          </p>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => navigate("/dashboard")}
+                          >
+                            Find Teammates →
+                          </Button>
+                        </div>
                       )}
                     </div>
                   </div>
@@ -877,11 +889,32 @@ export default function TeamAgreement() {
 
                   {/* SIGNATURES */}
                   <div className="space-y-4">
-                    <div className="flex items-center gap-3 mb-4">
-                      <div className="w-1 h-8 bg-primary rounded-full" />
-                      <h3 className="font-bold text-xl text-foreground tracking-tight">
-                        ARTICLE III: SIGNATURES
-                      </h3>
+                    <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                      <div className="flex items-center gap-3">
+                        <div className="w-1 h-8 bg-primary rounded-full" />
+                        <h3 className="font-bold text-xl text-foreground tracking-tight">
+                          ARTICLE III: SIGNATURES
+                        </h3>
+                      </div>
+                      <span className="text-xs font-semibold px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 no-print">
+                        Signed: {teamData.agreement.signedMembers?.length || 0} / {teamData.members?.length || 0}
+                      </span>
+                    </div>
+                    <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden no-print">
+                      <div
+                        className="h-full bg-gradient-to-r from-primary to-emerald-500 transition-all duration-500"
+                        style={{
+                          width: `${
+                            teamData.members?.length
+                              ? Math.round(
+                                  ((teamData.agreement.signedMembers?.length || 0) /
+                                    teamData.members.length) *
+                                    100
+                                )
+                              : 0
+                          }%`,
+                        }}
+                      />
                     </div>
                     <p className="text-sm text-muted-foreground mb-4 print:text-gray-700">
                       By signing below, each member acknowledges that they have
@@ -953,7 +986,7 @@ export default function TeamAgreement() {
                       <Button
                         disabled
                         variant="outline"
-                        className="text-green-600 border-green-200 bg-green-50"
+                        className="text-emerald-400 border-emerald-500/30 bg-emerald-500/10"
                       >
                         <Check className="w-4 h-4 mr-2" /> You Signed
                       </Button>

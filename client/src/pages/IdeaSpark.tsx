@@ -483,8 +483,35 @@ const IdeaSpark = () => {
               </div>
 
               {/* Footer */}
-              <div className="p-6 border-t border-white/10 bg-black/20 flex justify-end gap-3">
+              <div className="p-6 border-t border-white/10 bg-black/20 flex flex-wrap justify-end gap-3">
                  <Button variant="ghost" onClick={() => setSelectedIdea(null)}>Close Blueprint</Button>
+                 <Button
+                   variant="outline"
+                   className="border-white/15 hover:bg-white/10"
+                   onClick={async () => {
+                     if (!token) return;
+                     try {
+                       const d = new Date();
+                       d.setDate(d.getDate() + 2);
+                       d.setHours(12, 0, 0, 0);
+                       await axios.post(
+                         `${BACKEND_URL}/api/events`,
+                         {
+                           title: `MVP Sprint: ${selectedIdea.title}`,
+                           date: d.toISOString(),
+                           type: "Deadline",
+                           description: `${selectedIdea.stack.slice(0, 4).join(", ")} • ${selectedIdea.desc}`,
+                         },
+                         { headers: { Authorization: `Bearer ${token}` } }
+                       );
+                       toast.success("Milestone added to My Calendar!");
+                     } catch {
+                       toast.error("Could not add milestone.");
+                     }
+                   }}
+                 >
+                   Add Milestone to Calendar
+                 </Button>
                  <Button
                    className="bg-white text-black hover:bg-gray-200 font-bold"
                    onClick={() => {
