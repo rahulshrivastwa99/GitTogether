@@ -272,7 +272,7 @@ export function ChatInterface({ partner, isOpen, onClose }: ChatProps) {
           initial={{ opacity: 0, scale: 0.9, y: 50, x: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0, x: 0 }}
           exit={{ opacity: 0, scale: 0.9, y: 50, x: 20 }}
-          className="fixed bottom-6 right-6 w-[360px] md:w-[420px] h-[600px] bg-white dark:bg-zinc-950 border border-purple-200 dark:border-zinc-800 rounded-[2.5rem] shadow-[0_20px_60px_rgba(124,58,237,0.18)] dark:shadow-[0_20px_60px_rgba(0,0,0,0.8)] flex flex-col overflow-hidden z-[9999]"
+          className="fixed bottom-3 right-3 left-3 sm:left-auto sm:bottom-6 sm:right-6 w-auto sm:w-[420px] h-[75vh] sm:h-[600px] max-h-[620px] bg-white dark:bg-zinc-950 border border-purple-200 dark:border-zinc-800 rounded-[2rem] sm:rounded-[2.5rem] shadow-[0_20px_60px_rgba(124,58,237,0.18)] dark:shadow-[0_20px_60px_rgba(0,0,0,0.8)] flex flex-col overflow-hidden z-[9999]"
         >
           {/* HEADER (Unchanged) */}
           <div

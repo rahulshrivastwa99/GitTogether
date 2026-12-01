@@ -632,16 +632,16 @@ const Dashboard = () => {
   );
 
   return (
-    <div className="flex h-screen w-full bg-gradient-to-br from-[#FAF8FF] via-white to-[#F4EEFF] dark:from-[#070709] dark:via-[#0b0a10] dark:to-[#070709] text-slate-900 dark:text-foreground font-sans overflow-hidden transition-colors duration-300">
+    <div className="flex flex-col md:flex-row h-screen w-full bg-gradient-to-br from-[#FAF8FF] via-white to-[#F4EEFF] dark:from-[#070709] dark:via-[#0b0a10] dark:to-[#070709] text-slate-900 dark:text-foreground font-sans overflow-hidden transition-colors duration-300">
       <DashboardSidebar
         collapsed={sidebarCollapsed}
         onToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
         onSearchClick={() => setSearchOpen(true)}
       />
 
-      <main className="flex-1 flex flex-col h-full relative min-w-0">
+      <main className="flex-1 flex flex-col min-h-0 min-w-0 relative overflow-y-auto md:overflow-hidden">
         {/* TOP HEADER & FILTERS */}
-        <div className="px-6 pt-5 pb-2 z-10 flex flex-col gap-3">
+        <div className="px-4 sm:px-6 pt-3 sm:pt-5 pb-2 z-10 flex flex-col gap-2.5 sm:gap-3">
           <div className="flex flex-wrap justify-between items-center gap-3">
             <div>
               <h1 className="text-2xl font-bold flex items-center gap-2 text-foreground">
@@ -726,7 +726,7 @@ const Dashboard = () => {
         </div>
 
         {/* SWIPE ARENA */}
-        <div className="flex-1 flex flex-col items-center justify-center relative p-4 min-h-0">
+        <div className="flex-1 flex flex-col items-center justify-center relative p-3 sm:p-4 min-h-0">
           <UserSearch
             open={searchOpen}
             onOpenChange={setSearchOpen}
@@ -740,7 +740,7 @@ const Dashboard = () => {
             </div>
           ) : users.length > 0 ? (
             <div className="flex flex-col items-center w-full max-w-[340px] z-20">
-              <div className="relative w-full h-[520px] mb-5">
+              <div className="relative w-full h-[460px] sm:h-[520px] mb-4 sm:mb-5">
                 <AnimatePresence mode="popLayout" custom={exitDirection}>
                   {users
                     .slice(0, 3)
@@ -807,7 +807,7 @@ const Dashboard = () => {
                 initial={{ x: "100%" }}
                 animate={{ x: 0 }}
                 exit={{ x: "100%" }}
-                className="fixed right-0 top-0 h-full w-[350px] bg-card border-l border-border z-50 p-6 shadow-2xl overflow-y-auto"
+                className="fixed right-0 top-0 h-full w-full max-w-[350px] bg-card border-l border-border z-50 p-6 shadow-2xl overflow-y-auto"
               >
                 <div className="flex justify-between items-center mb-6">
                   <h2 className="font-bold text-lg">Hacker Overview</h2>

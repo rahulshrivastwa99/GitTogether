@@ -138,14 +138,14 @@ export default function TeamAnalysis() {
   };
 
   return (
-    <div className="flex h-screen bg-background text-foreground font-sans overflow-hidden">
+    <div className="flex flex-col md:flex-row h-screen bg-background text-foreground font-sans overflow-hidden">
       <DashboardSidebar
         collapsed={sidebarCollapsed}
         onToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
         onSearchClick={() => {}}
       />
 
-      <main className="flex-1 overflow-y-auto p-6 md:p-12 relative">
+      <main className="flex-1 min-h-0 min-w-0 overflow-y-auto p-4 sm:p-6 md:p-12 relative">
         <div className="max-w-6xl mx-auto">
           {/* HEADER */}
           <div className="mb-8">
@@ -170,8 +170,8 @@ export default function TeamAnalysis() {
                 animate={{ opacity: 1, x: 0 }}
                 className="lg:col-span-2"
               >
-                <Card className="p-6 border-border/50 bg-card/50 backdrop-blur-sm h-[500px] relative overflow-hidden flex flex-col items-center justify-center shadow-lg">
-                  <h3 className="absolute top-6 left-6 font-bold text-lg">
+                <Card className="p-4 sm:p-6 border-border/50 bg-card/50 backdrop-blur-sm h-[360px] sm:h-[460px] md:h-[500px] relative overflow-hidden flex flex-col items-center justify-center shadow-lg">
+                  <h3 className="sm:absolute sm:top-6 sm:left-6 font-bold text-lg mb-2 sm:mb-0 self-start">
                     Skill Distribution
                   </h3>
 
@@ -180,13 +180,13 @@ export default function TeamAnalysis() {
                       <RadarChart
                         cx="50%"
                         cy="50%"
-                        outerRadius="80%"
+                        outerRadius="76%"
                         data={chartData}
                       >
-                        <PolarGrid stroke="#DDD6FE" />
+                        <PolarGrid stroke="rgba(167, 139, 250, 0.35)" />
                         <PolarAngleAxis
                           dataKey="subject"
-                          tick={{ fill: "#4C1D95", fontSize: 12, fontWeight: 600 }}
+                          tick={{ fill: "currentColor", fontSize: 11, fontWeight: 600 }}
                         />
                         <PolarRadiusAxis
                           angle={30}

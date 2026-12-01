@@ -186,13 +186,13 @@ const IdeaSpark = () => {
   };
 
   return (
-    <div className="flex min-h-screen bg-gradient-to-br from-[#FAF8FF] via-white to-[#F3ECFF] dark:from-[#09090b] dark:via-black dark:to-black text-slate-900 dark:text-white font-sans overflow-hidden selection:bg-purple-200 dark:selection:bg-primary/30">
+    <div className="flex flex-col md:flex-row h-screen bg-gradient-to-br from-[#FAF8FF] via-white to-[#F3ECFF] dark:from-[#09090b] dark:via-black dark:to-black text-slate-900 dark:text-white font-sans overflow-hidden selection:bg-purple-200 dark:selection:bg-primary/30">
       <DashboardSidebar
         collapsed={sidebarCollapsed}
         onToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
       />
 
-      <main className="flex-1 p-4 md:p-8 overflow-y-auto h-screen relative">
+      <main className="flex-1 p-4 sm:p-6 md:p-8 overflow-y-auto min-h-0 min-w-0 relative">
         {/* Background Ambient Glow */}
         <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-purple-200/40 dark:bg-primary/10 blur-[120px] pointer-events-none" />
 

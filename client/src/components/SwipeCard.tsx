@@ -169,7 +169,7 @@ export const SwipeCard = forwardRef<HTMLDivElement, SwipeCardProps>(
         initial="initial"
         animate="animate"
         exit="exit"
-        className={`absolute w-full max-w-[340px] h-[520px] ${
+        className={`absolute w-full max-w-[340px] h-[460px] sm:h-[520px] ${
           isTop ? "cursor-grab active:cursor-grabbing" : "pointer-events-none"
         }`}
         drag={isTop ? "x" : false}
@@ -287,12 +287,12 @@ export const SwipeCard = forwardRef<HTMLDivElement, SwipeCardProps>(
                 {/* 🔥 UPDATED DIALOG / MODAL 🔥 */}
                 <Dialog>
                   <DialogTrigger asChild>
-                    <div className="relative w-32 h-32 rounded-full p-1 bg-white dark:bg-zinc-900 border-2 border-purple-200 dark:border-white/15 shadow-lg hover:scale-105 transition-transform duration-300">
+                    <div className="relative w-24 h-24 sm:w-32 sm:h-32 rounded-full p-1 bg-white dark:bg-zinc-900 border-2 border-purple-200 dark:border-white/15 shadow-lg hover:scale-105 transition-transform duration-300">
                       <div
                         className="w-full h-full rounded-full flex items-center justify-center overflow-hidden"
                         style={{ background: user.avatarGradient }}
                       >
-                        <span className="text-5xl font-bold text-white drop-shadow">
+                        <span className="text-4xl sm:text-5xl font-bold text-white drop-shadow">
                           {(user.name?.[0] || "H").toUpperCase()}
                         </span>
                       </div>

@@ -173,13 +173,13 @@ export default function Settings() {
     );
 
   return (
-    <div className="flex h-screen bg-background text-foreground overflow-hidden">
+    <div className="flex flex-col md:flex-row h-screen bg-background text-foreground overflow-hidden">
       <DashboardSidebar
         collapsed={sidebarCollapsed}
         onToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
       />
 
-      <main className="flex-1 overflow-y-auto p-6 md:p-12 relative">
+      <main className="flex-1 min-h-0 min-w-0 overflow-y-auto p-4 sm:p-6 md:p-12 relative">
         <div className="max-w-3xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -205,8 +205,8 @@ export default function Settings() {
 
           <div className="grid gap-8">
             {/* AVATAR SECTION */}
-            <div className="bg-card border border-border rounded-xl p-6 flex items-center gap-6 shadow-sm">
-              <Avatar className="h-24 w-24 border-4 border-primary/10">
+            <div className="bg-card border border-border rounded-xl p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6 shadow-sm">
+              <Avatar className="h-20 w-20 sm:h-24 sm:w-24 border-4 border-primary/10 shrink-0">
                 <AvatarImage
                   src={`https://api.dicebear.com/7.x/initials/svg?seed=${formData.name}`}
                 />

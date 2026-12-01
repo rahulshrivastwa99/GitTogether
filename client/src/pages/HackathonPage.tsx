@@ -188,14 +188,14 @@ export default function HackathonPage() {
   };
 
   return (
-    <div className="flex h-screen bg-gradient-to-br from-[#FAF8FF] via-white to-[#F4EEFF] dark:from-[#09090b] dark:via-black dark:to-black text-slate-900 dark:text-white font-sans overflow-hidden">
+    <div className="flex flex-col md:flex-row h-screen bg-gradient-to-br from-[#FAF8FF] via-white to-[#F4EEFF] dark:from-[#09090b] dark:via-black dark:to-black text-slate-900 dark:text-white font-sans overflow-hidden">
       <DashboardSidebar
         collapsed={sidebarCollapsed}
         onToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
       />
 
-      <main className="flex-1 flex flex-col h-full overflow-hidden relative">
-        <div className="flex-1 overflow-y-auto p-6 md:p-8">
+      <main className="flex-1 flex flex-col min-h-0 min-w-0 overflow-hidden relative">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8">
           
           {/* --- HEADER --- */}
           <div className="max-w-5xl mx-auto mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
