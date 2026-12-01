@@ -626,7 +626,7 @@ const Dashboard = () => {
   );
 
   return (
-    <div className="flex h-screen w-full bg-gradient-to-br from-[#FAF8FF] via-white to-[#F4EEFF] text-slate-900 font-sans overflow-hidden">
+    <div className="flex h-screen w-full bg-gradient-to-br from-[#FAF8FF] via-white to-[#F4EEFF] dark:from-[#070709] dark:via-[#0b0a10] dark:to-[#070709] text-slate-900 dark:text-foreground font-sans overflow-hidden transition-colors duration-300">
       <DashboardSidebar
         collapsed={sidebarCollapsed}
         onToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
@@ -638,7 +638,7 @@ const Dashboard = () => {
         <div className="px-6 pt-5 pb-2 z-10 flex flex-col gap-3">
           <div className="flex flex-wrap justify-between items-center gap-3">
             <div>
-              <h1 className="text-2xl font-bold flex items-center gap-2">
+              <h1 className="text-2xl font-bold flex items-center gap-2 text-foreground">
                 Find Your Squad
                 <Zap className="w-5 h-5 text-yellow-500 fill-yellow-500" />
               </h1>
@@ -650,21 +650,21 @@ const Dashboard = () => {
               {myUser.devScore > 0 && (
                 <Badge
                   variant="outline"
-                  className="hidden md:inline-flex border-indigo-200 bg-indigo-50 text-indigo-700 text-xs py-1 px-2.5"
+                  className="hidden md:inline-flex border-indigo-200 dark:border-indigo-500/30 bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs py-1 px-2.5"
                 >
                   💻 {myUser.devScore} Dev Score
                 </Badge>
               )}
               <Badge
                 variant="outline"
-                className="hidden sm:inline-flex border-emerald-200 bg-emerald-50 text-emerald-700 text-xs py-1 px-2.5"
+                className="hidden sm:inline-flex border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs py-1 px-2.5"
               >
                 ⚡ {myUser.karmaScore} Karma
               </Badge>
               <Button
                 variant="outline"
                 size="sm"
-                className="relative"
+                className="relative bg-card dark:bg-white/5 border-border dark:border-white/15 text-foreground hover:bg-muted dark:hover:bg-white/10"
                 onClick={() => setMatchesSidebarOpen(true)}
               >
                 <MessageCircle className="w-4 h-4 mr-2" />
@@ -678,6 +678,7 @@ const Dashboard = () => {
               <Button
                 variant="outline"
                 size="icon"
+                className="bg-card dark:bg-white/5 border-border dark:border-white/15 text-foreground hover:bg-muted dark:hover:bg-white/10"
                 onClick={() => setRightSidebarOpen(!rightSidebarOpen)}
                 title="Profile & Quick Matches"
               >
@@ -699,7 +700,7 @@ const Dashboard = () => {
                 className={`px-3 py-1 rounded-full text-xs font-medium transition-all whitespace-nowrap border ${
                   activeFilter === role
                     ? "bg-primary text-white border-primary shadow-sm"
-                    : "bg-white text-slate-600 border-purple-200 hover:bg-purple-50 hover:text-purple-700"
+                    : "bg-white dark:bg-white/5 text-slate-600 dark:text-zinc-300 border-purple-200 dark:border-white/10 hover:bg-purple-50 dark:hover:bg-white/10 hover:text-purple-700 dark:hover:text-white"
                 }`}
               >
                 {role}
@@ -709,8 +710,8 @@ const Dashboard = () => {
               onClick={() => setIsCampusFilterActive(!isCampusFilterActive)}
               className={`px-3 py-1 rounded-full text-xs font-medium transition-all whitespace-nowrap border flex items-center gap-1 ${
                 isCampusFilterActive
-                  ? "bg-purple-100 text-purple-800 border-purple-300"
-                  : "bg-white text-slate-600 border-purple-200 hover:bg-purple-50 hover:text-purple-700"
+                  ? "bg-purple-100 dark:bg-primary/20 text-purple-800 dark:text-purple-200 border-purple-300 dark:border-primary/40"
+                  : "bg-white dark:bg-white/5 text-slate-600 dark:text-zinc-300 border-purple-200 dark:border-white/10 hover:bg-purple-50 dark:hover:bg-white/10 hover:text-purple-700 dark:hover:text-white"
               }`}
             >
               <MapPin className="w-3 h-3" /> Same Campus
@@ -800,7 +801,7 @@ const Dashboard = () => {
                 initial={{ x: "100%" }}
                 animate={{ x: 0 }}
                 exit={{ x: "100%" }}
-                className="fixed right-0 top-0 h-full w-[350px] bg-white border-l border-purple-100 z-50 p-6 shadow-2xl overflow-y-auto"
+                className="fixed right-0 top-0 h-full w-[350px] bg-card border-l border-border z-50 p-6 shadow-2xl overflow-y-auto"
               >
                 <div className="flex justify-between items-center mb-6">
                   <h2 className="font-bold text-lg">Hacker Overview</h2>

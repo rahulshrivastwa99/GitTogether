@@ -554,23 +554,23 @@ export const SwipeCard = forwardRef<HTMLDivElement, SwipeCardProps>(
               </div>
 
               {/* Explicit button triggers for Resume, Portfolio & Social Links */}
-              <div className="flex flex-wrap justify-center items-center gap-2 pt-2 pb-1 relative z-[100]">
+              <div className="flex flex-wrap justify-center items-center gap-1.5 pt-1.5 pb-0.5 relative z-[100]">
                 {user.resume && (
                   <button
                     type="button"
                     onClick={handlePreviewResume}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-purple-100 dark:bg-primary/20 border border-purple-200 dark:border-primary/40 text-[11px] font-semibold text-purple-800 dark:text-purple-200 hover:bg-purple-200 dark:hover:bg-primary/30 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-purple-100 dark:bg-primary/20 border border-purple-200 dark:border-primary/40 text-[10.5px] font-semibold text-purple-800 dark:text-purple-200 hover:bg-purple-200 dark:hover:bg-primary/30 transition-colors cursor-pointer"
                   >
-                    <FileText className="w-3.5 h-3.5" /> Preview Resume
+                    <FileText className="w-3 h-3" /> Resume
                   </button>
                 )}
                 {user.portfolio && (
                   <button
                     type="button"
                     onClick={(e) => openLink(e, user.portfolio)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-[10.5px] font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 transition-colors cursor-pointer"
                   >
-                    <Globe className="w-3.5 h-3.5" /> Portfolio
+                    <Globe className="w-3 h-3" /> Portfolio
                   </button>
                 )}
                 {user.github && (

@@ -383,8 +383,8 @@ export default function TeamAnalysis() {
                           variant="outline"
                           className={
                             d.A >= 40
-                              ? "bg-emerald-50 text-emerald-700 border-emerald-200 text-[11px]"
-                              : "bg-purple-50 text-slate-600 border-purple-200 text-[11px]"
+                              ? "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30 text-[11px]"
+                              : "bg-purple-50 dark:bg-white/5 text-slate-600 dark:text-zinc-300 border-purple-200 dark:border-white/10 text-[11px]"
                           }
                         >
                           {d.subject}: {d.A}%

@@ -92,7 +92,7 @@
     --sidebar-accent-foreground: 0 0% 98%;
     --sidebar-border: 240 10% 12%;
     --sidebar-ring: 263 70% 58%;
-    --glass-bg: hsla(240, 10%, 8%, 0.75);
+    --glass-bg: hsla(240, 10%, 6%, 0.92);
     --glass-border: hsla(240, 10%, 20%, 0.55);
   }
 }
