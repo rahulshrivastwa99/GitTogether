@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import axios from "axios";
 import {
@@ -46,8 +47,8 @@ import API_BASE_URL from "@/lib/api";
 import { socket } from "@/lib/socket"; // 🔌 IMPORT SOCKET
 
 export default function TeamAgreement() {
-  const { token, user } = useAuth(); // Assuming 'user' is available in context
-  console.log("My User ID is:", user?.id);
+  const { token } = useAuth();
+  const navigate = useNavigate();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [viewState, setViewState] = useState<"SETUP" | "CONTRACT">("SETUP");
@@ -79,7 +80,6 @@ export default function TeamAgreement() {
 
     // 👂 Listener: When someone saves the contract
     socket.on("contract_updated", (updatedTeam) => {
-      console.log("🔔 Real-time Contract Update:", updatedTeam);
       const normalized = normalizeTeamData(updatedTeam);
       setTeamData(normalized);
       toast.info("Contract updated by a teammate.");
@@ -87,7 +87,6 @@ export default function TeamAgreement() {
 
     // 👂 Listener: When someone signs - Smart Popup
     socket.on("member_signed", ({ signedUserName, message, allSigned }) => {
-      console.log("🔔 Member Signed:", signedUserName);
       if (allSigned) {
         toast.success(`🎉 All members have signed! Contract is now locked.`);
       } else {
@@ -101,7 +100,6 @@ export default function TeamAgreement() {
 
     // 👂 Listener: When team is formed - Real-time Popup
     socket.on("team_formed", (data) => {
-      console.log("🔔 Team Formed Notification:", data);
       setTeamFormedData(data);
       setTeamFormedDialog(true);
       toast.success(`🎉 You've been added to team "${data.teamName}"!`);
@@ -140,9 +138,8 @@ export default function TeamAgreement() {
         setMatches(matchesRes.data);
         setViewState("SETUP");
       }
-    } catch (error) {
-      console.error("Fetch error:", error);
-      toast.error("Failed to load data");
+    } catch {
+      toast.error("Failed to load team data");
     } finally {
       setLoading(false);
     }
@@ -223,11 +220,7 @@ export default function TeamAgreement() {
       socket.emit("join_team", normalized._id);
 
       toast.success("Team formed! Contract ready.");
-      
-      // Refresh page after a short delay to ensure socket events are processed
-      setTimeout(() => {
-        window.location.reload();
-      }, 1000);
+      await fetchStatus();
     } catch (err: any) {
       toast.error(err.response?.data?.message || "Failed to create team.");
     } finally {
@@ -262,15 +255,11 @@ export default function TeamAgreement() {
   };
 
   // --- 4. SIGN CONTRACT ---
-  // --- 4. SIGN CONTRACT ---
   const handleSign = async () => {
     try {
-      console.log("✍️ Signing team:", teamData._id); // Debug log
-
-      // ✅ FIX: Use template literal to put ID inside the URL
       const res = await axios.post(
         `${API_BASE_URL}/api/team/${teamData._id}/sign`,
-        {}, // Body is empty because ID is now in the URL
+        {},
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
@@ -279,10 +268,7 @@ export default function TeamAgreement() {
       setTeamData(normalized);
 
       toast.success("You signed the contract! 🖋️");
-      
-      // The backend will emit socket event to notify other members
     } catch (err: any) {
-      console.error("Sign Error Details:", err.response); // Check browser console for real error
       toast.error(err.response?.data?.message || "Sign failed");
     }
   };
@@ -377,7 +363,17 @@ export default function TeamAgreement() {
         toast.success("GitHub repo created!");
       }
     } catch (err: any) {
-      toast.error(err.response?.data?.message || "Failed to create GitHub repo");
+      if (err.response?.data?.code === "GITHUB_NOT_CONFIGURED") {
+        const repoName = err.response.data.suggestedRepoName || "gittogether-project";
+        toast.info("Opening GitHub New Repository template...");
+        window.open(
+          `https://github.com/new?name=${encodeURIComponent(repoName)}`,
+          "_blank",
+          "noopener,noreferrer"
+        );
+      } else {
+        toast.error(err.response?.data?.message || "Failed to create GitHub repo");
+      }
     } finally {
       setCreatingRepo(false);
     }
@@ -388,11 +384,10 @@ export default function TeamAgreement() {
     window.print();
   };
 
-  // Handle team formed dialog close - refresh page
-  const handleTeamFormedDialogClose = () => {
+  // Handle team formed dialog close - refresh contract cleanly
+  const handleTeamFormedDialogClose = async () => {
     setTeamFormedDialog(false);
-    // Refresh page to load the team contract
-    window.location.reload();
+    await fetchStatus();
   };
 
   if (loading)
@@ -603,9 +598,19 @@ export default function TeamAgreement() {
                           );
                         })
                       ) : (
-                        <p className="text-sm italic text-muted-foreground">
-                          No matches available. Go swipe first!
-                        </p>
+                        <div className="flex items-center justify-between gap-3 py-1">
+                          <p className="text-sm italic text-muted-foreground">
+                            No matches available yet.
+                          </p>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => navigate("/dashboard")}
+                          >
+                            Find Teammates →
+                          </Button>
+                        </div>
                       )}
                     </div>
                   </div>
@@ -728,9 +733,9 @@ export default function TeamAgreement() {
                         </h3>
                       </div>
                       {isEditingDisabled && (
-                        <div className="flex items-center gap-2 text-sm text-muted-foreground bg-yellow-50 dark:bg-yellow-900/20 px-3 py-1.5 rounded-md border border-yellow-200 dark:border-yellow-800">
-                          <AlertCircle className="w-4 h-4 text-yellow-600 dark:text-yellow-400" />
-                          <span className="text-yellow-700 dark:text-yellow-300">
+                        <div className="flex items-center gap-2 text-sm bg-amber-50 px-3 py-1.5 rounded-md border border-amber-200">
+                          <AlertCircle className="w-4 h-4 text-amber-600" />
+                          <span className="text-amber-800 font-medium">
                             {isContractFullySigned 
                               ? "Contract is locked - All members have signed"
                               : "You cannot edit after signing"}
@@ -884,11 +889,32 @@ export default function TeamAgreement() {
 
                   {/* SIGNATURES */}
                   <div className="space-y-4">
-                    <div className="flex items-center gap-3 mb-4">
-                      <div className="w-1 h-8 bg-primary rounded-full" />
-                      <h3 className="font-bold text-xl text-foreground tracking-tight">
-                        ARTICLE III: SIGNATURES
-                      </h3>
+                    <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                      <div className="flex items-center gap-3">
+                        <div className="w-1 h-8 bg-primary rounded-full" />
+                        <h3 className="font-bold text-xl text-foreground tracking-tight">
+                          ARTICLE III: SIGNATURES
+                        </h3>
+                      </div>
+                      <span className="text-xs font-semibold px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 no-print">
+                        Signed: {teamData.agreement.signedMembers?.length || 0} / {teamData.members?.length || 0}
+                      </span>
+                    </div>
+                    <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden no-print">
+                      <div
+                        className="h-full bg-gradient-to-r from-primary to-emerald-500 transition-all duration-500"
+                        style={{
+                          width: `${
+                            teamData.members?.length
+                              ? Math.round(
+                                  ((teamData.agreement.signedMembers?.length || 0) /
+                                    teamData.members.length) *
+                                    100
+                                )
+                              : 0
+                          }%`,
+                        }}
+                      />
                     </div>
                     <p className="text-sm text-muted-foreground mb-4 print:text-gray-700">
                       By signing below, each member acknowledges that they have
@@ -897,16 +923,17 @@ export default function TeamAgreement() {
                     </p>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 print:grid-cols-2">
                       {teamData.members?.map((member: any) => {
-                        const memberId = member._id || member.id || member;
-                        const hasSigned =
-                          teamData.agreement.signedMembers?.includes(memberId);
+                        const memberId = (member._id || member.id || member)?.toString();
+                        const hasSigned = teamData.agreement.signedMembers?.some(
+                          (id: any) => (id?._id || id?.id || id)?.toString() === memberId
+                        );
 
                         return (
                           <div
                             key={memberId}
                             className={`p-5 border-2 rounded-lg flex items-center justify-between transition-all print:border-gray-800 ${
                               hasSigned
-                                ? "bg-green-50 border-green-500/50 shadow-sm print:bg-green-50"
+                                ? "bg-emerald-500/10 border-emerald-500/50 shadow-sm print:bg-green-50"
                                 : "bg-muted/5 border-muted/50 print:bg-white"
                             }`}
                           >
@@ -944,8 +971,8 @@ export default function TeamAgreement() {
                 <div className="p-6 bg-muted/20 border-t flex flex-col md:flex-row justify-between items-center gap-4 no-print">
                   {teamData.agreement.status === "Draft" &&
                     teamData.agreement.signedMembers.length > 0 && (
-                      <div className="text-xs text-yellow-600 flex gap-2 items-center bg-yellow-100 p-2 rounded w-full md:w-auto">
-                        <AlertCircle className="w-4 h-4" />
+                      <div className="text-xs text-amber-800 flex gap-2 items-center bg-amber-50 border border-amber-200 p-2.5 rounded-lg w-full md:w-auto">
+                        <AlertCircle className="w-4 h-4 shrink-0 text-amber-600" />
                         Warning: Editing rules now will reset everyone's
                         signatures!
                       </div>
@@ -959,7 +986,7 @@ export default function TeamAgreement() {
                       <Button
                         disabled
                         variant="outline"
-                        className="text-green-600 border-green-200 bg-green-50"
+                        className="text-emerald-700 border-emerald-200 bg-emerald-50"
                       >
                         <Check className="w-4 h-4 mr-2" /> You Signed
                       </Button>

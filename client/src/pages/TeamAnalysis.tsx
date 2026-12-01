@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Radar,
@@ -39,6 +40,7 @@ interface Teammate {
 
 export default function TeamAnalysis() {
   const { token } = useAuth();
+  const navigate = useNavigate();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [loading, setLoading] = useState(true);
 
@@ -46,60 +48,67 @@ export default function TeamAnalysis() {
   const [teamScore, setTeamScore] = useState(0);
   const [chartData, setChartData] = useState<any[]>([]);
   const [matches, setMatches] = useState<Teammate[]>([]);
+  const [myProfile, setMyProfile] = useState<Teammate | null>(null);
 
   // --- MANAGE STATE ---
-  const [isManaging, setIsManaging] = useState(false); // 🔥 Toggle for Delete Buttons
+  const [isManaging, setIsManaging] = useState(false);
 
-  // --- 1. FETCH & CALCULATE DATA ---
   useEffect(() => {
-    fetchData();
+    if (token) fetchData();
   }, [token]);
 
   const fetchData = async () => {
     try {
-      const res = await axios.get(`${API_BASE_URL}/api/matches`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const [meRes, matchesRes] = await Promise.all([
+        axios.get(`${API_BASE_URL}/api/user/me`, {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+        axios.get(`${API_BASE_URL}/api/matches`, {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+      ]);
 
-      const teammates: Teammate[] = res.data;
+      const me: Teammate = meRes.data;
+      const teammates: Teammate[] = matchesRes.data || [];
+      setMyProfile(me);
       setMatches(teammates);
-      calculateStats(teammates);
-    } catch (error) {
-      console.error("Analysis Failed", error);
+      calculateStats(teammates, me);
+    } catch {
       toast.error("Failed to load team data");
     } finally {
       setLoading(false);
     }
   };
 
-  const calculateStats = (teammates: Teammate[]) => {
-    // 1. Define base stats
+  const calculateStats = (teammates: Teammate[], me?: Teammate | null) => {
     const stats = {
-      Frontend: 30,
-      Backend: 20,
+      Frontend: 20,
+      Backend: 15,
       Design: 10,
       DevOps: 10,
       AI: 10,
-      Communication: 50,
+      Communication: 40,
     };
 
-    // 2. Loop through matches and boost stats
-    teammates.forEach((mate) => {
+    const fullSquad = me ? [me, ...teammates] : teammates;
+
+    fullSquad.forEach((mate) => {
       const role = mate.role ? mate.role.toLowerCase() : "";
       const skills = mate.skills ? mate.skills.join(" ").toLowerCase() : "";
 
-      if (role.includes("frontend") || skills.includes("react"))
+      if (role.includes("frontend") || role.includes("full") || /(react|next|vue|css|tailwind|html)/.test(skills))
         stats.Frontend += 30;
-      if (role.includes("backend") || skills.includes("node"))
+      if (role.includes("backend") || role.includes("full") || /(node|express|django|flask|fastapi|mongo|sql|spring)/.test(skills))
         stats.Backend += 30;
-      if (role.includes("design") || skills.includes("figma"))
+      if (role.includes("design") || /(figma|ui\/ux|tailwind)/.test(skills))
         stats.Design += 30;
-      if (role.includes("devops") || skills.includes("aws")) stats.DevOps += 30;
-      if (role.includes("ai") || skills.includes("python")) stats.AI += 30;
-      stats.Communication += 10;
+      if (role.includes("devops") || /(aws|docker|kubernetes|ci\/cd|linux)/.test(skills))
+        stats.DevOps += 30;
+      if (role.includes("ai") || role.includes("data") || /(python|pytorch|tensorflow|ml|llm|langchain|nlp)/.test(skills))
+        stats.AI += 30;
+      stats.Communication += 12;
     });
 
-    // 3. Normalize Data
     const finalData = Object.keys(stats).map((key) => ({
       subject: key,
       A: Math.min(stats[key as keyof typeof stats], 100),
@@ -111,26 +120,20 @@ export default function TeamAnalysis() {
     setTeamScore(Math.round(total / finalData.length));
   };
 
-  // --- 2. HANDLE REMOVE TEAMMATE ---
   const handleRemoveMember = async (id: string) => {
-    if (!confirm("Are you sure you want to remove this teammate?")) return;
-
     try {
-      // Optimistic UI Update
       const updatedMatches = matches.filter((m) => (m._id || m.id) !== id);
       setMatches(updatedMatches);
-      calculateStats(updatedMatches); // Recalculate graph immediately
+      calculateStats(updatedMatches, myProfile);
 
-      // Backend Call
       await axios.delete(`${API_BASE_URL}/api/matches/${id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
-      toast.success("Teammate removed.");
-    } catch (error) {
-      console.error("Remove failed", error);
+      toast.success("Teammate removed from squad.");
+    } catch {
       toast.error("Failed to remove teammate.");
-      fetchData(); // Revert on error
+      fetchData();
     }
   };
 
@@ -180,10 +183,10 @@ export default function TeamAnalysis() {
                         outerRadius="80%"
                         data={chartData}
                       >
-                        <PolarGrid stroke="#374151" />
+                        <PolarGrid stroke="#DDD6FE" />
                         <PolarAngleAxis
                           dataKey="subject"
-                          tick={{ fill: "#9CA3AF", fontSize: 12 }}
+                          tick={{ fill: "#4C1D95", fontSize: 12, fontWeight: 600 }}
                         />
                         <PolarRadiusAxis
                           angle={30}
@@ -193,20 +196,20 @@ export default function TeamAnalysis() {
                         />
                         <Tooltip
                           contentStyle={{
-                            backgroundColor: "#1f2937",
-                            border: "none",
+                            backgroundColor: "#ffffff",
+                            border: "1px solid #ddd6fe",
                             borderRadius: "8px",
-                            color: "#fff",
+                            color: "#1e1b4b",
                           }}
-                          itemStyle={{ color: "#fff" }}
+                          itemStyle={{ color: "#7c3aed" }}
                         />
                         <Radar
                           name="Team Strength"
                           dataKey="A"
-                          stroke="#8b5cf6"
+                          stroke="#7c3aed"
                           strokeWidth={3}
                           fill="#8b5cf6"
-                          fillOpacity={0.4}
+                          fillOpacity={0.35}
                         />
                       </RadarChart>
                     </ResponsiveContainer>
@@ -235,11 +238,11 @@ export default function TeamAnalysis() {
                   </div>
                   <div className="mt-4">
                     {teamScore > 70 ? (
-                      <Badge className="bg-green-500/20 text-green-400 border-green-500/50 px-3 py-1">
+                      <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200 px-3 py-1">
                         <Zap className="w-4 h-4 mr-2" /> Hackathon Ready
                       </Badge>
                     ) : (
-                      <Badge className="bg-yellow-500/20 text-yellow-400 border-yellow-500/50 px-3 py-1">
+                      <Badge className="bg-amber-50 text-amber-700 border-amber-200 px-3 py-1">
                         <AlertTriangle className="w-4 h-4 mr-2" /> Needs Balance
                       </Badge>
                     )}
@@ -324,7 +327,7 @@ export default function TeamAnalysis() {
                     <Button
                       className="w-full mt-4"
                       variant="outline"
-                      onClick={() => (window.location.href = "/dashboard")}
+                      onClick={() => navigate("/dashboard")}
                     >
                       Find Teammates
                     </Button>
@@ -337,19 +340,77 @@ export default function TeamAnalysis() {
                     <Zap className="w-5 h-5 text-yellow-500" /> Insights
                   </h3>
                   <ul className="space-y-3 text-sm text-muted-foreground">
-                    {chartData.find((d) => d.subject === "Backend")?.A < 50 && (
+                    {(chartData.find((d) => d.subject === "Backend")?.A || 0) < 45 && (
                       <li className="flex items-start gap-2">
                         <AlertTriangle className="w-4 h-4 text-yellow-500 mt-0.5 shrink-0" />
-                        <span>Weak Backend. Find a Node.js dev.</span>
+                        <span>Backend gap detected. Consider matching with a Node.js or Python dev.</span>
                       </li>
                     )}
-                    {teamScore > 60 && (
+                    {(chartData.find((d) => d.subject === "Frontend")?.A || 0) < 45 && (
+                      <li className="flex items-start gap-2">
+                        <AlertTriangle className="w-4 h-4 text-yellow-500 mt-0.5 shrink-0" />
+                        <span>UI/Frontend needs reinforcement. Look for a React or UI/UX specialist.</span>
+                      </li>
+                    )}
+                    {(chartData.find((d) => d.subject === "AI")?.A || 0) >= 40 && (
                       <li className="flex items-start gap-2">
                         <CheckCircle2 className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />
-                        <span>Good communication coverage.</span>
+                        <span>Strong AI/ML capability for intelligent hackathon tracks.</span>
+                      </li>
+                    )}
+                    {teamScore >= 55 ? (
+                      <li className="flex items-start gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />
+                        <span>Balanced collaboration & communication readiness.</span>
+                      </li>
+                    ) : (
+                      <li className="flex items-start gap-2">
+                        <AlertTriangle className="w-4 h-4 text-yellow-500 mt-0.5 shrink-0" />
+                        <span>Match with 1–2 complementary builders to boost your Squad Score.</span>
                       </li>
                     )}
                   </ul>
+
+                  {/* Domain Coverage Pills */}
+                  <div className="mt-5 pt-4 border-t border-border/50">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-2.5">
+                      Domain Coverage
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {chartData.map((d) => (
+                        <Badge
+                          key={d.subject}
+                          variant="outline"
+                          className={
+                            d.A >= 40
+                              ? "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30 text-[11px]"
+                              : "bg-purple-50 dark:bg-white/5 text-slate-600 dark:text-zinc-300 border-purple-200 dark:border-white/10 text-[11px]"
+                          }
+                        >
+                          {d.subject}: {d.A}%
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Quick Next Step CTAs */}
+                  <div className="mt-5 grid grid-cols-2 gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="text-xs"
+                      onClick={() => navigate("/dashboard/ideas")}
+                    >
+                      Idea Forge →
+                    </Button>
+                    <Button
+                      size="sm"
+                      className="text-xs"
+                      onClick={() => navigate("/dashboard/contract")}
+                    >
+                      Team Contract →
+                    </Button>
+                  </div>
                 </Card>
               </motion.div>
             </div>

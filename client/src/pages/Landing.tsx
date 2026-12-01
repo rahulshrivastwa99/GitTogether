@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { motion } from "framer-motion";
 import {
   Sparkles,
@@ -52,8 +53,8 @@ const features = [
   },
   {
     icon: Zap,
-    title: "Idea Spark",
-    description: "Track contributions and ensure fair equity.",
+    title: "Idea Forge & Contracts",
+    description: "Generate AI MVP blueprints & lock digital team agreements.",
     color: "from-orange-500 to-red-500",
   },
 ];
@@ -77,98 +78,83 @@ const itemVariants = {
 };
 
 const Landing = () => {
+  const particles = useMemo(
+    () =>
+      Array.from({ length: 28 }, () => ({
+        y: Math.random() * 100,
+        x: Math.random() * 50 - 25,
+        duration: Math.random() * 10 + 10,
+        delay: Math.random() * 10,
+        top: `${Math.random() * 100}%`,
+        left: `${Math.random() * 100}%`,
+      })),
+    []
+  );
+
   return (
-    <div className="min-h-screen bg-[#050505] text-foreground relative overflow-hidden selection:bg-primary/30">
-      {/* =========================================
-          BACKGROUND DESIGN START (MATCHING AUTH)
-      ========================================= */}
-
-      {/* 1. Animated Moving Grid */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 0.4 }}
-        transition={{ duration: 2 }}
-        className="fixed inset-0 z-0 pointer-events-none"
-      >
-        <motion.div
-          animate={{
-            backgroundPosition: ["0px 0px", "40px 40px"],
-          }}
-          transition={{
-            repeat: Infinity,
-            duration: 5,
-            ease: "linear",
-          }}
-          className="absolute inset-0 bg-[linear-gradient(to_right,#4f4f4f2e_1px,transparent_1px),linear-gradient(to_bottom,#4f4f4f2e_1px,transparent_1px)] bg-[size:40px_40px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)]"
-        />
-      </motion.div>
-
-      {/* 2. Ambient Color Glows (Blobs) */}
+    <div className="min-h-screen bg-background text-foreground relative overflow-hidden selection:bg-primary/30">
+      {/* Ambient Color Glows (No Grid) */}
       <div className="fixed inset-0 z-0 pointer-events-none">
         <motion.div
           animate={{
             scale: [1, 1.2, 1],
-            opacity: [0.3, 0.5, 0.3],
+            opacity: [0.25, 0.45, 0.25],
             rotate: [0, 90, 0],
           }}
           transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute top-[-20%] left-[-10%] w-[800px] h-[800px] bg-primary/20 rounded-full blur-[120px] mix-blend-screen"
+          className="absolute top-[-20%] left-[-10%] w-[800px] h-[800px] bg-primary/20 rounded-full blur-[120px]"
         />
         <motion.div
           animate={{
             scale: [1, 1.1, 1],
-            opacity: [0.3, 0.5, 0.3],
+            opacity: [0.25, 0.45, 0.25],
             x: [0, 100, 0],
           }}
           transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute bottom-[-20%] right-[-10%] w-[600px] h-[600px] bg-purple-500/20 rounded-full blur-[120px] mix-blend-screen"
+          className="absolute bottom-[-20%] right-[-10%] w-[600px] h-[600px] bg-purple-500/20 rounded-full blur-[120px]"
         />
       </div>
 
-      {/* 3. Floating Particles / Stars (INCREASED COUNT) */}
+      {/* Floating Particles / Stars */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
-        {[...Array(35)].map((_, i) => (
+        {particles.map((p, i) => (
           <motion.div
             key={i}
-            initial={{ opacity: 0, y: Math.random() * 100 }}
+            initial={{ opacity: 0, y: p.y }}
             animate={{
-              opacity: [0, 1, 0],
+              opacity: [0, 0.8, 0],
               y: -100,
-              x: Math.random() * 50 - 25,
+              x: p.x,
             }}
             transition={{
-              duration: Math.random() * 10 + 10,
+              duration: p.duration,
               repeat: Infinity,
-              delay: Math.random() * 10,
+              delay: p.delay,
             }}
-            className="absolute w-1 h-1 bg-white rounded-full blur-[1px]"
+            className="absolute w-1 h-1 bg-primary/60 dark:bg-white rounded-full blur-[1px]"
             style={{
-              top: `${Math.random() * 100}%`,
-              left: `${Math.random() * 100}%`,
+              top: p.top,
+              left: p.left,
             }}
           />
         ))}
       </div>
 
-      {/* =========================================
-          CONTENT START
-      ========================================= */}
-
+      {/* CONTENT START */}
       <div className="relative z-10">
-        <Navbar />
-
-        {/* --- TOP RIGHT GET STARTED BUTTON --- */}
-        <div className="absolute top-5 right-6 z-50 hidden md:block">
-          <Link to="/auth">
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="bg-white text-black px-6 py-2.5 rounded-full text-sm font-bold shadow-lg hover:bg-gray-100 transition-colors"
-            >
-              Get Started
-            </motion.button>
-          </Link>
-        </div>
+        <Navbar
+          rightSlot={
+            <Link to="/auth" className="hidden md:block">
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                className="bg-primary text-white dark:bg-white dark:text-black px-5 py-2 rounded-full text-xs font-bold shadow-lg hover:opacity-90 transition-all"
+              >
+                Get Started
+              </motion.button>
+            </Link>
+          }
+        />
 
         {/* --- HERO SECTION (FULL SCREEN) --- */}
         <section className="relative h-screen flex flex-col items-center justify-center px-4 pt-16">
@@ -390,7 +376,7 @@ const Landing = () => {
                   viewport={{ once: true }}
                   transition={{ duration: 0.5, delay: index * 0.1 }}
                   whileHover={{ y: -5 }}
-                  className="group relative bg-black/40 backdrop-blur-xl rounded-2xl p-6 border border-white/10 shadow-sm hover:shadow-md transition-all overflow-hidden"
+                  className="group relative bg-card/70 dark:bg-black/40 backdrop-blur-xl rounded-2xl p-6 border border-border dark:border-white/10 shadow-sm hover:shadow-md transition-all overflow-hidden"
                 >
                   <div
                     className={`absolute -right-8 -top-8 w-24 h-24 bg-gradient-to-br ${feature.color} opacity-0 group-hover:opacity-10 blur-2xl transition-opacity duration-500 rounded-full`}
@@ -425,11 +411,10 @@ const Landing = () => {
               initial={{ opacity: 0, scale: 0.95 }}
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
-              className="relative rounded-[2rem] overflow-hidden border border-white/10 shadow-2xl group" // Smaller radius
+              className="relative rounded-[2rem] overflow-hidden border border-border dark:border-white/10 shadow-2xl group"
             >
-              <div className="absolute inset-0 bg-gradient-to-br from-indigo-900/50 via-purple-900/50 to-pink-900/50 group-hover:scale-105 transition-transform duration-1000" />
-              <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff05_1px,transparent_1px),linear-gradient(to_bottom,#ffffff05_1px,transparent_1px)] bg-[size:32px_32px]" />
-              <div className="absolute -top-24 -right-24 w-80 h-80 bg-primary/30 rounded-full blur-[80px] pointer-events-none" />{" "}
+              <div className="absolute inset-0 bg-gradient-to-br from-indigo-900/90 via-purple-900/90 to-pink-900/90 dark:from-indigo-900/50 dark:via-purple-900/50 dark:to-pink-900/50 group-hover:scale-105 transition-transform duration-1000" />
+              <div className="absolute -top-24 -right-24 w-80 h-80 bg-primary/30 rounded-full blur-[80px] pointer-events-none" />
               {/* Smaller blur area */}
               <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-blue-500/20 rounded-full blur-[80px] pointer-events-none" />
               <div className="relative z-10 p-10 md:p-16 text-center">

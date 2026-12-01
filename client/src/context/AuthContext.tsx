@@ -29,10 +29,11 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-// Helper to decode Token
+// Helper to decode Token & check expiration
 const parseJwt = (token: string): User | null => {
   try {
     const base64Url = token.split(".")[1];
+    if (!base64Url) return null;
     const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
     const jsonPayload = decodeURIComponent(
       window
@@ -41,17 +42,25 @@ const parseJwt = (token: string): User | null => {
         .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
         .join("")
     );
-    return JSON.parse(jsonPayload);
-  } catch (e) {
-    console.error("Failed to parse token", e);
+    const parsed: User = JSON.parse(jsonPayload);
+    if (parsed.exp && parsed.exp * 1000 < Date.now()) {
+      return null;
+    }
+    return parsed;
+  } catch {
     return null;
   }
 };
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [token, setToken] = useState<string | null>(
-    localStorage.getItem("token")
-  );
+  const [token, setToken] = useState<string | null>(() => {
+    const stored = localStorage.getItem("token");
+    if (!stored || !parseJwt(stored)) {
+      localStorage.removeItem("token");
+      return null;
+    }
+    return stored;
+  });
 
   const [user, setUser] = useState<User | null>(() => {
     const storedToken = localStorage.getItem("token");
@@ -64,7 +73,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     if (token) {
-      setUser(parseJwt(token));
+      const parsed = parseJwt(token);
+      if (!parsed) {
+        localStorage.removeItem("token");
+        setToken(null);
+        setUser(null);
+      } else {
+        setUser(parsed);
+      }
     } else {
       setUser(null);
     }

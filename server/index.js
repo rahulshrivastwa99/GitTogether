@@ -7,11 +7,15 @@ const jwt = require("jsonwebtoken");
 // 1. Import multer at the top
 const multer = require("multer");
 const path = require("path");
+const fs = require("fs");
 // const upload = multer({ dest: "uploads/" });
 const http = require("http"); // 🔥 IMPORT HTTP
 const { Server } = require("socket.io"); // 🔥 IMPORT SOCKET.IO
 const axios = require("axios");
-require("dotenv").config();
+require("dotenv").config({ path: path.resolve(__dirname, ".env") });
+if (!process.env.MONGO_URI) {
+  require("dotenv").config();
+}
 const { GoogleGenerativeAI } = require("@google/generative-ai");
 const app = express();
 // const Team = require("./models/team"); // Add this near other model imports
@@ -23,7 +27,13 @@ const { findHackathons } = require("./services/findHack"); // <-- Add this line
 // const { generateHackathonIdeas } = require("./services/aiService");
 const Calendar = require("./models/calendar");
 const Agreement = require("./models/agreement");
-const { extractSkillsFromPDF } = require("./services/geminiService");
+const {
+  extractSkillsFromPDF,
+  parseResumeData,
+  parseResumeFromPdfBuffer,
+  extractPdfUriLinks,
+} = require("./services/geminiService");
+const { analyzeGitHubProfile } = require("./services/githubService");
 
 // -------------------- GITHUB HELPERS --------------------
 function slugifyRepoName(input) {
@@ -107,7 +117,19 @@ const userSchema = new mongoose.Schema({
   isOnboarded: { type: Boolean, default: false },
   avatarGradient: { type: String },
   karmaScore: { type: Number, default: 100 }, // 🔥 ADDED KARMA SCORE
+  devScore: { type: Number, default: 0 },
+  githubStats: {
+    username: { type: String, default: "" },
+    publicRepos: { type: Number, default: 0 },
+    totalStars: { type: Number, default: 0 },
+    followers: { type: Number, default: 0 },
+    totalCommits: { type: Number, default: 0 },
+    activeDays: { type: Number, default: 0 },
+    topLanguages: [String],
+    activityLevel: { type: String, default: "Medium" },
+  },
   swipedRight: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
+  swipedLeft: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
   matches: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
 });
 
@@ -258,30 +280,69 @@ const verifyToken = (req, res, next) => {
 
 // -------------------- ROUTES --------------------
 
+function formatUserResponse(user) {
+  return {
+    id: user._id,
+    _id: user._id,
+    email: user.email,
+    isOnboarded: Boolean(user.isOnboarded),
+    name: user.name || "",
+    college: user.college || "",
+    role: user.role || "",
+    bio: user.bio || "",
+    skills: user.skills || [],
+    github: user.github || "",
+    linkedin: user.linkedin || "",
+    portfolio: user.portfolio || "",
+    mode: user.mode || "Chill",
+    avatarGradient: user.avatarGradient || "",
+    karmaScore: user.karmaScore ?? 100,
+    devScore: user.devScore ?? 0,
+    githubStats: user.githubStats || null,
+  };
+}
+
+function normalizeMode(mode) {
+  const m = String(mode || "Chill").trim().toLowerCase();
+  if (m === "beast") return "Beast";
+  if (m === "newbie") return "Newbie";
+  return "Chill";
+}
+
 // 1. SIGNUP
 app.post("/api/signup", async (req, res) => {
   try {
-    const { email, password, name } = req.body;
+    const email = String(req.body.email || "").trim().toLowerCase();
+    const { password, name } = req.body;
+    if (!email || !password) {
+      return res.status(400).json({ message: "Email and password are required" });
+    }
     const existingUser = await User.findOne({ email });
-    if (existingUser) return res.status(400).json({ message: "User exists" });
+    if (existingUser) return res.status(400).json({ message: "User already exists" });
 
     const hashedPassword = await bcrypt.hash(password, 12);
 
-    // 🔥 FIX: Added default name and random gradient
+    const hex = () => Math.floor(Math.random() * 16777215).toString(16).padStart(6, "0");
     const newUser = new User({
       email,
       password: hashedPassword,
-      name: name || "User",
-      avatarGradient: `linear-gradient(135deg, #${Math.floor(
-        Math.random() * 16777215,
-      ).toString(16)} 0%, #${Math.floor(Math.random() * 16777215).toString(
-        16,
-      )} 100%)`,
+      name: (name || "").trim() || email.split("@")[0] || "Developer",
+      avatarGradient: `linear-gradient(135deg, #${hex()} 0%, #${hex()} 100%)`,
+      isOnboarded: false,
     });
 
     await newUser.save();
-    console.log("✅ New User Created:", email);
-    res.status(201).json({ message: "User created" });
+    const token = jwt.sign(
+      { email: newUser.email, id: newUser._id },
+      process.env.JWT_SECRET,
+      { expiresIn: "24h" },
+    );
+
+    res.status(201).json({
+      token,
+      user: formatUserResponse(newUser),
+      message: "User created",
+    });
   } catch (error) {
     res.status(500).json({ message: "Error creating user" });
   }
@@ -290,7 +351,8 @@ app.post("/api/signup", async (req, res) => {
 // 2. LOGIN
 app.post("/api/login", async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const email = String(req.body.email || "").trim().toLowerCase();
+    const { password } = req.body;
     const user = await User.findOne({ email });
     if (!user) return res.status(404).json({ message: "User not found" });
 
@@ -306,18 +368,7 @@ app.post("/api/login", async (req, res) => {
 
     res.status(200).json({
       token,
-      user: {
-        id: user._id,
-        email: user.email,
-        isOnboarded: user.isOnboarded,
-        name: user.name,
-        college: user.college,
-        role: user.role,
-        bio: user.bio,
-        // 🔥 FIX: Return avatarGradient
-        avatarGradient: user.avatarGradient,
-        karmaScore: user.karmaScore, // 🔥 ADDED KARMA TO LOGIN RESPONSE
-      },
+      user: formatUserResponse(user),
       message: "Login successful",
     });
   } catch (error) {
@@ -328,18 +379,20 @@ app.post("/api/login", async (req, res) => {
 // GOOGLE LOGIN ROUTE
 app.post("/api/google-login", async (req, res) => {
   try {
-    const { email, name, avatar } = req.body;
+    const email = String(req.body.email || "").trim().toLowerCase();
+    const { name, avatar } = req.body;
 
     let user = await User.findOne({ email });
 
     if (!user) {
       // Create new user automatically
+      const hashedDummy = await bcrypt.hash("google_login_" + Date.now(), 10);
       user = new User({
         email,
-        name,
-        password: "google_login_" + Date.now(), // Secure dummy password
+        name: name || email.split("@")[0],
+        password: hashedDummy,
         avatarGradient:
-          avatar || "linear-gradient(to right, #6a11cb 0%, #2575fc 100%)",
+          avatar || "linear-gradient(135deg, #6a11cb 0%, #2575fc 100%)",
         isOnboarded: false,
       });
       await user.save();
@@ -351,7 +404,11 @@ app.post("/api/google-login", async (req, res) => {
       { expiresIn: "24h" },
     );
 
-    res.status(200).json({ token, user, message: "Google Login successful" });
+    res.status(200).json({
+      token,
+      user: formatUserResponse(user),
+      message: "Google Login successful",
+    });
   } catch (error) {
     console.error("Google Auth Error:", error);
     res.status(500).json({ message: "Auth Failed" });
@@ -376,13 +433,102 @@ app.use("/uploads", express.static("uploads"));
 // Initialize Gemini
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
+// 3A. GITHUB PROFILE ANALYZER ENDPOINT
+app.post("/api/github/analyze", verifyToken, async (req, res) => {
+  try {
+    const { github } = req.body;
+    if (!github || !String(github).trim()) {
+      return res.status(400).json({
+        valid: false,
+        message: "GitHub profile is required. Create one at github.com/signup to get your Dev Score.",
+      });
+    }
+    const stats = await analyzeGitHubProfile(github);
+    if (!stats.valid) {
+      return res.status(400).json(stats);
+    }
+    return res.status(200).json({ valid: true, stats });
+  } catch (error) {
+    return res.status(500).json({ valid: false, message: "GitHub analysis failed" });
+  }
+});
+
+// 3B. FAST RESUME PARSING ENDPOINT (Text + PDF /URI Hyperlinks + Auto GitHub Analysis)
+app.post(
+  "/api/resume/parse",
+  verifyToken,
+  upload.single("resume"),
+  async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: "No resume file uploaded" });
+      }
+
+      const isPdf =
+        req.file.mimetype === "application/pdf" ||
+        req.file.originalname.toLowerCase().endsWith(".pdf");
+
+      if (!isPdf) {
+        return res.status(400).json({
+          message: "Please upload a PDF file for instant AI skill extraction.",
+        });
+      }
+
+      const pdfLinks = extractPdfUriLinks(req.file.buffer);
+      const parsePdf = typeof pdf === "function" ? pdf : pdf.default;
+      let extractedText = "";
+      try {
+        const pdfData = await parsePdf(req.file.buffer);
+        extractedText = (pdfData?.text || "").trim();
+      } catch {
+        extractedText = "";
+      }
+
+      const extracted =
+        extractedText.length >= 25
+          ? await parseResumeData(extractedText, pdfLinks)
+          : await parseResumeFromPdfBuffer(req.file.buffer, pdfLinks);
+
+      let githubStats = null;
+      if (extracted.github) {
+        const ghResult = await analyzeGitHubProfile(extracted.github);
+        if (ghResult.valid) {
+          githubStats = ghResult;
+          // Merge top GitHub languages cleanly into suggested skills
+          const merged = new Map();
+          [...(extracted.skills || []), ...(ghResult.topLanguages || [])].forEach((s) => {
+            const key = String(s).toLowerCase();
+            if (!merged.has(key)) merged.set(key, s);
+          });
+          extracted.skills = Array.from(merged.values()).slice(0, 18);
+        }
+      }
+
+      return res.status(200).json({
+        message: "Resume parsed successfully",
+        extracted,
+        githubStats,
+        pdfLinksCount: pdfLinks.length,
+        aiSuggestedSkills: extracted.skills || [],
+        parserMode: extracted.parserMode,
+        textLength: extractedText.length,
+      });
+    } catch (error) {
+      console.error("Resume Parse Error:", error.message);
+      return res.status(500).json({
+        message: "Could not parse PDF resume. You can select skills manually.",
+      });
+    }
+  },
+);
+
+// 4. ONBOARDING FINAL SAVE (GitHub Mandatory + Dev Score Storage)
 app.post(
   "/api/onboarding",
   verifyToken,
   upload.single("resume"),
   async (req, res) => {
     try {
-      // 1. Extract all fields from req.body (Matches your Onboarding.tsx fields)
       const {
         name,
         college,
@@ -394,75 +540,99 @@ app.post(
         portfolio,
         mode,
         avatarGradient,
+        skipAiParsing,
+        githubStats: rawGithubStats,
+        lat,
+        lng,
       } = req.body;
 
-      const { lat, lng } = req.body; // Sent from the frontend state
+      if (!github || !String(github).trim()) {
+        return res.status(400).json({
+          message:
+            "GitHub profile is mandatory. Create an account on github.com/signup to get your Dev Score.",
+        });
+      }
 
       let resumeData = "";
       let aiSuggestedSkills = [];
 
-      // 2. Convert PDF buffer to Base64 String if file exists
       if (req.file) {
-        // --- AI EXTRACTION START ---
-        try {
-          const parsePdf = typeof pdf === "function" ? pdf : pdf.default;
-          const data = await pdf(req.file.buffer);
-          const model = genAI.getGenerativeModel({
-            model: "gemini-flash-latest",
-          });
-          const prompt = `Analyze this resume text and return ONLY a JSON array of technical skills (languages, frameworks, tools). Text: ${data.text}`;
-
-          const result = await model.generateContent(prompt);
-          const response = await result.response;
-          const cleanedText = response
-            .text()
-            .replace(/```json|```/g, "")
-            .trim();
-          aiSuggestedSkills = JSON.parse(cleanedText);
-          console.log("AI Suggested Skills:", aiSuggestedSkills);
-        } catch (aiErr) {
-          console.error(
-            "AI Skill Extraction failed, but continuing with save:",
-            aiErr,
-          );
+        const shouldParse = skipAiParsing !== "true";
+        if (shouldParse) {
+          try {
+            const pdfLinks = extractPdfUriLinks(req.file.buffer);
+            const parsePdf = typeof pdf === "function" ? pdf : pdf.default;
+            const data = await parsePdf(req.file.buffer);
+            const extracted = await parseResumeData(data.text || "", pdfLinks);
+            aiSuggestedSkills = extracted.skills || [];
+          } catch (aiErr) {
+            console.error(
+              "AI Skill Extraction failed, continuing with save:",
+              aiErr.message,
+            );
+          }
         }
-        // --- AI EXTRACTION END ---
 
-        // Create a "Data URL" (e.g., data:application/pdf;base64,JVBERi...)
         const b64 = Buffer.from(req.file.buffer).toString("base64");
         resumeData = `data:${req.file.mimetype};base64,${b64}`;
       }
 
-      // 3. Parse skills back into an array
-      const parsedSkills =
-        typeof skills === "string" ? JSON.parse(skills) : skills;
-
-      // 4. Prepare the update object
-      const updateData = {
-        name,
-        college,
-        role,
-        bio,
-        github,
-        linkedin,
-        portfolio,
-        mode,
-        // Merge AI skills with user selected skills if desired, or keep as is
-        skills: parsedSkills,
-        isOnboarded: true,
-      };
-
-      // 🎨 Add avatarGradient if provided (premium cyberpunk/hacker theme)
-      if (avatarGradient) {
-        updateData.avatarGradient = avatarGradient;
+      let parsedSkills;
+      if (skills !== undefined) {
+        try {
+          parsedSkills = typeof skills === "string" ? JSON.parse(skills) : skills;
+        } catch {
+          parsedSkills = [];
+        }
       }
 
-      // Only set location coordinates if valid lat/lng are provided
+      let resolvedGithubStats = null;
+      if (rawGithubStats) {
+        try {
+          resolvedGithubStats =
+            typeof rawGithubStats === "string"
+              ? JSON.parse(rawGithubStats)
+              : rawGithubStats;
+        } catch {
+          resolvedGithubStats = null;
+        }
+      }
+      if (!resolvedGithubStats) {
+        const ghCheck = await analyzeGitHubProfile(github);
+        if (ghCheck.valid) resolvedGithubStats = ghCheck;
+      }
+
+      const updateData = {
+        isOnboarded: true,
+      };
+      if (name !== undefined) updateData.name = name;
+      if (college !== undefined) updateData.college = college;
+      if (role !== undefined) updateData.role = role;
+      if (bio !== undefined) updateData.bio = bio;
+      if (github !== undefined) updateData.github = resolvedGithubStats?.profileUrl || github;
+      if (linkedin !== undefined) updateData.linkedin = linkedin;
+      if (portfolio !== undefined) updateData.portfolio = portfolio;
+      if (mode !== undefined) updateData.mode = normalizeMode(mode);
+      if (Array.isArray(parsedSkills)) updateData.skills = parsedSkills;
+      if (avatarGradient) updateData.avatarGradient = avatarGradient;
+      if (resolvedGithubStats) {
+        updateData.devScore = resolvedGithubStats.devScore || 0;
+        updateData.githubStats = {
+          username: resolvedGithubStats.username || "",
+          publicRepos: resolvedGithubStats.publicRepos || 0,
+          totalStars: resolvedGithubStats.totalStars || 0,
+          followers: resolvedGithubStats.followers || 0,
+          totalCommits: resolvedGithubStats.totalCommits || 0,
+          activeDays: resolvedGithubStats.activeDays || 0,
+          topLanguages: resolvedGithubStats.topLanguages || [],
+          activityLevel: resolvedGithubStats.activityLevel || "Medium",
+        };
+      }
+
       if (lat !== undefined && lng !== undefined) {
         const parsedLat = parseFloat(lat);
         const parsedLng = parseFloat(lng);
 
-        // Validate that both are valid numbers and within valid coordinate ranges
         if (
           !isNaN(parsedLat) &&
           !isNaN(parsedLng) &&
@@ -473,29 +643,26 @@ app.post(
         ) {
           updateData.location = {
             type: "Point",
-            coordinates: [parsedLng, parsedLat], // MongoDB GeoJSON format: [longitude, latitude]
+            coordinates: [parsedLng, parsedLat],
           };
         }
       }
 
-      // 5. Add resume data only if a file was actually uploaded
       if (resumeData) {
         updateData.resume = resumeData;
       }
 
-      // 6. Save to MongoDB
       const user = await User.findByIdAndUpdate(req.user.id, updateData, {
         new: true,
-      });
+      }).select("-password");
 
       if (!user) {
         return res.status(404).json({ message: "User not found" });
       }
 
-      // Returning suggested skills so your frontend can show "AI suggested these tags"
       res.status(200).json({
         message: "Profile updated successfully 🚀",
-        user,
+        user: formatUserResponse(user),
         aiSuggestedSkills,
       });
     } catch (error) {
@@ -530,34 +697,50 @@ app.get("/api/test-ai", async (req, res) => {
   }
 });
 
-app.get("/nearby", verifyToken, async (req, res) => {
+const handleNearbyQuery = async (req, res) => {
   try {
     const currentUser = await User.findById(req.user.id);
 
-    if (!currentUser.location || !currentUser.location.coordinates) {
-      return res.status(400).json({ msg: "Please set your location first" });
+    if (
+      !currentUser ||
+      !currentUser.location ||
+      !Array.isArray(currentUser.location.coordinates) ||
+      currentUser.location.coordinates.length !== 2
+    ) {
+      return res.json([]);
     }
+
+    const excludedIds = [
+      req.user.id,
+      ...(currentUser.swipedRight || []),
+      ...(currentUser.swipedLeft || []),
+      ...(currentUser.matches || []),
+    ];
 
     const nearbyUsers = await User.find({
       location: {
         $near: {
           $geometry: {
             type: "Point",
-            coordinates: currentUser.location.coordinates, // [Lng, Lat]
+            coordinates: currentUser.location.coordinates,
           },
-          $maxDistance: 10000, // Distance in meters (10,000m = 10km)
+          $maxDistance: 50000, // 50km campus/city radius
         },
       },
-      _id: { $ne: req.user.id }, // Don't show the user themselves
-    }).limit(20);
-    console.log("Nearby Users:", nearbyUsers);
+      _id: { $nin: excludedIds },
+    })
+      .select("-password")
+      .limit(20);
+
     res.json(nearbyUsers);
   } catch (err) {
-    console.error(err);
-    console.error("Fetch error:", err);
-    res.status(500).send("Server Error");
+    console.error("Nearby fetch error:", err.message);
+    res.json([]);
   }
-});
+};
+
+app.get("/nearby", verifyToken, handleNearbyQuery);
+app.get("/api/users/nearby", verifyToken, handleNearbyQuery);
 
 // TEMP TEST ROUTE: Call this via browser to set your location instantly
 app.get("/api/debug/set-location", verifyToken, async (req, res) => {
@@ -580,21 +763,26 @@ app.get("/api/debug/set-location", verifyToken, async (req, res) => {
 
 // 4. GET USERS FEED
 app.get("/api/users", verifyToken, async (req, res) => {
-  console.log("🔍 Fetching users for dashboard...");
   try {
     const myId = req.user.id;
     const currentUser = await User.findById(myId);
+    if (!currentUser) {
+      return res.status(404).json({ error: "User not found" });
+    }
 
-    const totalUsers = await User.countDocuments();
-    console.log(`📊 DB STATS: Total Users: ${totalUsers}`);
+    const excludedIds = [
+      myId,
+      ...(currentUser.swipedRight || []),
+      ...(currentUser.swipedLeft || []),
+      ...(currentUser.matches || []),
+    ];
 
-    // 🔥 FIX: Exclude users I have ALREADY swiped right on
     const users = await User.find({
-      _id: { $ne: myId, $nin: currentUser.swipedRight },
-      // isOnboarded: true, // Uncomment for production
-    }).limit(20);
+      _id: { $nin: excludedIds },
+    })
+      .select("-password")
+      .limit(30);
 
-    console.log(`🚀 Sending ${users.length} users to Dashboard`);
     res.json(users);
   } catch (err) {
     console.error("Fetch error:", err);
@@ -602,36 +790,91 @@ app.get("/api/users", verifyToken, async (req, res) => {
   }
 });
 
+// RESET SWIPES (Useful for re-exploring candidates or demoing)
+app.post("/api/users/reset-swipes", verifyToken, async (req, res) => {
+  try {
+    await User.findByIdAndUpdate(req.user.id, {
+      $set: { swipedLeft: [] },
+    });
+    res.json({ message: "Passed profiles restored to deck" });
+  } catch (err) {
+    res.status(500).json({ message: "Failed to reset swipes" });
+  }
+});
+
+// GET CONNECTION REQUESTS (Received & Sent)
+app.get("/api/requests", verifyToken, async (req, res) => {
+  try {
+    const myId = req.user.id;
+    const currentUser = await User.findById(myId);
+    if (!currentUser) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    const matchIds = (currentUser.matches || []).map((id) => id.toString());
+    const leftIds = (currentUser.swipedLeft || []).map((id) => id.toString());
+
+    const received = await User.find({
+      swipedRight: myId,
+      _id: { $nin: [...matchIds, ...leftIds, myId] },
+    }).select("name college role bio skills avatarGradient karmaScore devScore githubStats mode github linkedin portfolio resume");
+
+    const sent = await User.find({
+      _id: {
+        $in: (currentUser.swipedRight || []).filter(
+          (id) => !matchIds.includes(id.toString()),
+        ),
+      },
+    }).select("name college role bio skills avatarGradient karmaScore devScore githubStats mode github linkedin portfolio resume");
+
+    res.json({ received, sent });
+  } catch (err) {
+    console.error("Requests fetch error:", err);
+    res.status(500).json({ message: "Failed to fetch requests" });
+  }
+});
+
 // 5. SWIPE ACTION (🔥 FIXED MATCH LOGIC)
-// server/index.js - Updated Swipe Logic
 app.post("/api/swipe", verifyToken, async (req, res) => {
   try {
     const { targetUserId, direction } = req.body;
     const currentUserId = req.user.id;
 
-    if (direction === "left") return res.json({ match: false });
+    if (!targetUserId) {
+      return res.status(400).json({ message: "targetUserId is required" });
+    }
+
+    if (direction === "left") {
+      await User.findByIdAndUpdate(currentUserId, {
+        $addToSet: { swipedLeft: targetUserId },
+      });
+      return res.json({ match: false });
+    }
 
     const currentUser = await User.findById(currentUserId);
     const targetUser = await User.findById(targetUserId);
 
-    if (!currentUser.swipedRight.includes(targetUserId)) {
+    if (!currentUser || !targetUser) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    if (!currentUser.swipedRight.some((id) => id.toString() === targetUserId)) {
       currentUser.swipedRight.push(targetUserId);
       await currentUser.save();
     }
 
     // Check for a mutual match
-    if (targetUser.swipedRight.includes(currentUserId)) {
-      if (!currentUser.matches.includes(targetUserId)) {
+    if (targetUser.swipedRight.some((id) => id.toString() === currentUserId)) {
+      if (!currentUser.matches.some((id) => id.toString() === targetUserId)) {
         currentUser.matches.push(targetUserId);
         await currentUser.save();
       }
-      if (!targetUser.matches.includes(currentUserId)) {
+      if (!targetUser.matches.some((id) => id.toString() === currentUserId)) {
         targetUser.matches.push(currentUserId);
         await targetUser.save();
       }
 
-      // 🔥 EMIT REAL-TIME NOTIFICATION TO PARTNER
-      // This tells User B "Hey, User A just swiped you back!"
+      // Notify target user in real time
       io.to(targetUserId).emit("match_found", {
         id: currentUser._id,
         name: currentUser.name,
@@ -640,11 +883,39 @@ app.post("/api/swipe", verifyToken, async (req, res) => {
         college: currentUser.college,
         bio: currentUser.bio,
         skills: currentUser.skills,
-        karmaScore: currentUser.karmaScore, // 🔥 ADDED KARMA
+        karmaScore: currentUser.karmaScore,
+        devScore: currentUser.devScore,
+        githubStats: currentUser.githubStats,
+        github: currentUser.github,
+        linkedin: currentUser.linkedin,
+        portfolio: currentUser.portfolio,
+        resume: currentUser.resume,
+        mode: currentUser.mode,
       });
 
-      res.json({ match: true });
-      return;
+      // Auto-send initial "Hi!" greeting in the Socket chat room if no prior history exists
+      try {
+        const existingMsg = await Message.findOne({
+          $or: [
+            { sender: currentUserId, receiver: targetUserId },
+            { sender: targetUserId, receiver: currentUserId },
+          ],
+        });
+        if (!existingMsg) {
+          const autoHi = new Message({
+            sender: currentUserId,
+            receiver: targetUserId,
+            content: "Hi! 👋 We matched on GitTogether — let's build something awesome together!",
+          });
+          await autoHi.save();
+          io.to(targetUserId).emit("receive_message", autoHi);
+          io.to(currentUserId).emit("receive_message", autoHi);
+        }
+      } catch {
+        // Non-fatal: match still succeeds even if greeting save fails
+      }
+
+      return res.json({ match: true });
     }
     res.json({ match: false });
   } catch (error) {
@@ -657,7 +928,7 @@ app.get("/api/matches", verifyToken, async (req, res) => {
   try {
     const currentUser = await User.findById(req.user.id).populate(
       "matches",
-      "name college role bio skills avatarGradient karmaScore", // 🔥 ADDED KARMA SCORE
+      "name college role bio skills avatarGradient karmaScore devScore githubStats github linkedin portfolio resume mode",
     );
 
     if (!currentUser) {
@@ -764,15 +1035,48 @@ app.get("/api/calendar", verifyToken, async (req, res) => {
   }
 });
 
-// ADD NOTE / EVENT
-// server/index.js
-// ADD TO CALENDAR
+// UPLOAD CHAT FILE (Local /uploads storage for real-time chat attachments)
+app.post(
+  "/api/upload-chat-file",
+  verifyToken,
+  upload.single("file"),
+  async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: "No file uploaded" });
+      }
+      const uploadDir = path.join(__dirname, "uploads");
+      if (!fs.existsSync(uploadDir)) {
+        fs.mkdirSync(uploadDir, { recursive: true });
+      }
+      const safeName = `${Date.now()}-${req.file.originalname.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+      const filePath = path.join(uploadDir, safeName);
+      fs.writeFileSync(filePath, req.file.buffer);
+      const url = `${req.protocol}://${req.get("host")}/uploads/${safeName}`;
+      return res.json({ url, name: req.file.originalname });
+    } catch (error) {
+      console.error("Chat file upload error:", error);
+      return res.status(500).json({ message: "File upload failed" });
+    }
+  },
+);
+
+// ADD TO CALENDAR (and sync into Event collection so MyCalendar displays it immediately)
 app.post("/api/calendar", verifyToken, async (req, res) => {
   try {
-    const { title, date, note, host, location, prize, description, link } =
-      req.body;
+    const {
+      title,
+      date,
+      startDate,
+      note,
+      host,
+      location,
+      prize,
+      description,
+      link,
+    } = req.body;
 
-    const event = new Calendar({
+    const calEntry = new Calendar({
       userId: req.user.id,
       title,
       date,
@@ -783,8 +1087,31 @@ app.post("/api/calendar", verifyToken, async (req, res) => {
       description,
       link,
     });
+    await calEntry.save();
 
-    await event.save();
+    // Sync to Event model with a valid Date so MyCalendar renders it
+    let parsedDate = startDate ? new Date(startDate) : new Date(date);
+    if (isNaN(parsedDate.getTime())) {
+      parsedDate = new Date();
+    }
+    parsedDate.setHours(12, 0, 0, 0);
+
+    const existingEvent = await Event.findOne({
+      userId: req.user.id,
+      title,
+      type: "Hackathon",
+    });
+
+    if (!existingEvent) {
+      await Event.create({
+        userId: req.user.id,
+        title,
+        date: parsedDate,
+        type: "Hackathon",
+        description: [host, location, prize].filter(Boolean).join(" • "),
+      });
+    }
+
     res.json({ message: "Successfully added to calendar" });
   } catch (error) {
     res.status(500).json({ message: "Failed to save event" });
@@ -918,9 +1245,11 @@ app.post("/api/team/:teamId/github-repo", verifyToken, async (req, res) => {
     ).toLowerCase(); // "org" | "user"
 
     if (!githubToken || !githubOwner) {
-      return res.status(500).json({
+      return res.status(400).json({
+        code: "GITHUB_NOT_CONFIGURED",
         message:
-          "Server GitHub integration is not configured. Set GITHUB_TOKEN and GITHUB_OWNER.",
+          "Server GitHub token is not configured. Opening GitHub New Repository template instead.",
+        suggestedRepoName: slugifyRepoName(`${team.teamName}-${team.hackathonName}`) || "gittogether-project",
       });
     }
 
@@ -1059,13 +1388,22 @@ app.post("/api/team/create", verifyToken, async (req, res) => {
     );
     const finalMembers = allMembers.filter((id) => id !== req.user.id);
 
+    // Populate memberDetails before saving so DB stays consistent
+    const memberDocs = await User.find({ _id: { $in: allMembers } }).select("name email role");
+    const initialMemberDetails = memberDocs.map((member) => ({
+      userId: member._id,
+      role: member.role || "",
+      hours: "",
+      responsibility: "",
+    }));
+
     const newTeam = new Team({
       teamName: teamName.trim(),
       hackathonName: hackathonName.trim(),
       creator: req.user.id,
       members: allMembers,
       agreement: {
-        memberDetails: [], // Will be populated after save
+        memberDetails: initialMemberDetails,
         signedMembers: [],
         ipRule: "joint",
         decisionRule: "majority",
@@ -1203,8 +1541,11 @@ app.post("/api/team/:teamId/sign", verifyToken, async (req, res) => {
     ) {
       team.agreement.signedMembers.push(userId);
 
-      // Check if all signed
-      if (team.agreement.signedMembers.length === team.members.length) {
+      // Check if all current members have signed
+      const allSigned = team.members.every((mId) =>
+        team.agreement.signedMembers.some((sId) => sId.toString() === mId.toString()),
+      );
+      if (allSigned) {
         team.agreement.status = "Signed";
       }
 
@@ -1368,12 +1709,25 @@ app.put("/api/user/update", verifyToken, async (req, res) => {
     const updates = { ...req.body };
 
     // Security: Prevent sensitive field updates
-    const allowedUpdates = {
-      ...updates,
-    };
-    delete allowedUpdates.password;
-    delete allowedUpdates.email;
-    delete allowedUpdates._id;
+    const allowedFields = [
+      "name",
+      "college",
+      "role",
+      "bio",
+      "github",
+      "linkedin",
+      "portfolio",
+      "resume",
+      "mode",
+      "skills",
+    ];
+    const allowedUpdates = {};
+    for (const key of allowedFields) {
+      if (updates[key] !== undefined) {
+        allowedUpdates[key] =
+          key === "mode" ? normalizeMode(updates[key]) : updates[key];
+      }
+    }
 
     const user = await User.findByIdAndUpdate(
       req.user.id,
@@ -1385,6 +1739,50 @@ app.put("/api/user/update", verifyToken, async (req, res) => {
   } catch (error) {
     console.error("Profile update error:", error);
     res.status(500).json({ message: "Update failed" });
+  }
+});
+
+// REFRESH GITHUB STATS & DEV SCORE
+app.post("/api/user/refresh-github", verifyToken, async (req, res) => {
+  try {
+    const githubInput = req.body?.github;
+    const currentUser = await User.findById(req.user.id);
+    if (!currentUser) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    const targetGithub = githubInput || currentUser.github;
+    if (!targetGithub) {
+      return res.status(400).json({
+        message: "GitHub profile is required. Create one at github.com/signup to get your Dev Score.",
+      });
+    }
+    const stats = await analyzeGitHubProfile(targetGithub);
+    if (!stats.valid) {
+      return res.status(400).json({ message: stats.message });
+    }
+    const updatedUser = await User.findByIdAndUpdate(
+      req.user.id,
+      {
+        $set: {
+          github: stats.profileUrl,
+          devScore: stats.devScore,
+          githubStats: {
+            username: stats.username,
+            publicRepos: stats.publicRepos,
+            totalStars: stats.totalStars,
+            followers: stats.followers,
+            totalCommits: stats.totalCommits,
+            activeDays: stats.activeDays,
+            topLanguages: stats.topLanguages,
+            activityLevel: stats.activityLevel,
+          },
+        },
+      },
+      { new: true },
+    ).select("-password");
+    return res.json({ message: "GitHub score updated", user: updatedUser, stats });
+  } catch (error) {
+    return res.status(500).json({ message: "Failed to refresh GitHub stats" });
   }
 });
 

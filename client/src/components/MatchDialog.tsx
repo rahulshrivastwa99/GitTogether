@@ -24,6 +24,7 @@ export function MatchDialog({
 }: MatchDialogProps) {
   const { width, height } = useWindowSize();
   const [showConfetti, setShowConfetti] = useState(false);
+  const [confettiRecycle, setConfettiRecycle] = useState(true);
 
   // 🎵 Celebration Sound Effect (Premium Match Sound)
   const playCelebrationSound = () => {
@@ -77,20 +78,29 @@ export function MatchDialog({
     }
   };
 
-  // Trigger confetti and sound when modal opens
+  // Trigger ~7.5s continuous confetti celebration and sound when modal opens
   useEffect(() => {
     if (isOpen) {
       setShowConfetti(true);
-      // Play celebration sound
+      setConfettiRecycle(true);
       playCelebrationSound();
-      
-      // Stop confetti after 5 seconds for better performance
-      const timer = setTimeout(() => {
+
+      // Keep spawning confetti for 5.5s, then let remaining pieces drift down until 8s
+      const stopRecycleTimer = setTimeout(() => {
+        setConfettiRecycle(false);
+      }, 5500);
+
+      const hideTimer = setTimeout(() => {
         setShowConfetti(false);
-      }, 5000);
-      return () => clearTimeout(timer);
+      }, 8000);
+
+      return () => {
+        clearTimeout(stopRecycleTimer);
+        clearTimeout(hideTimer);
+      };
     } else {
       setShowConfetti(false);
+      setConfettiRecycle(false);
     }
   }, [isOpen]);
 
@@ -106,7 +116,7 @@ export function MatchDialog({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+            className="absolute inset-0 bg-purple-950/30 dark:bg-black/75 backdrop-blur-sm"
           />
 
           {/* Confetti Celebration Effect 🎉 */}
@@ -114,12 +124,12 @@ export function MatchDialog({
             <Confetti
               width={width}
               height={height}
-              recycle={false}
-              numberOfPieces={300}
-              gravity={0.3}
-              initialVelocityY={20}
+              recycle={confettiRecycle}
+              numberOfPieces={380}
+              gravity={0.22}
+              initialVelocityY={18}
               colors={['#ec4899', '#a855f7', '#06b6d4', '#f59e0b', '#10b981', '#3b82f6']}
-              style={{ position: 'fixed', top: 0, left: 0, pointerEvents: 'none' }}
+              style={{ position: 'fixed', top: 0, left: 0, pointerEvents: 'none', zIndex: 110 }}
             />
           )}
 
@@ -133,20 +143,20 @@ export function MatchDialog({
               transition: { type: "spring", damping: 15, stiffness: 300 },
             }}
             exit={{ scale: 0.8, opacity: 0 }}
-            className="relative w-full max-w-sm bg-gradient-to-br from-gray-900 to-black border border-white/10 p-8 rounded-3xl shadow-2xl text-center overflow-hidden"
+            className="relative w-full max-w-sm bg-gradient-to-br from-white via-[#FAF7FF] to-[#F3E8FF] dark:from-zinc-900 dark:via-zinc-950 dark:to-black border border-purple-200 dark:border-white/10 p-8 rounded-3xl shadow-2xl text-center overflow-hidden"
           >
             {/* Background Glow */}
-            <div className="absolute top-[-50%] left-[-50%] w-[200%] h-[200%] bg-gradient-to-br from-purple-600/20 to-blue-600/20 animate-spin-slow pointer-events-none" />
+            <div className="absolute top-[-50%] left-[-50%] w-[200%] h-[200%] bg-gradient-to-br from-purple-200/30 to-violet-200/30 dark:from-purple-500/10 dark:to-cyan-500/10 animate-spin-slow pointer-events-none" />
 
             <div className="relative z-10">
               <div className="mb-6 space-y-2">
                 <div className="flex justify-center mb-2">
-                  <Sparkles className="w-8 h-8 text-yellow-400 fill-yellow-400 animate-pulse" />
+                  <Sparkles className="w-8 h-8 text-purple-600 dark:text-purple-400 fill-purple-500 dark:fill-purple-400 animate-pulse" />
                 </div>
-                <h1 className="text-4xl font-black italic text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-purple-500 to-cyan-500 drop-shadow-lg font-display">
+                <h1 className="text-4xl font-black italic text-transparent bg-clip-text bg-gradient-to-r from-purple-700 via-violet-600 to-pink-500 dark:from-pink-500 dark:via-purple-400 dark:to-cyan-400 drop-shadow-sm font-display">
                   IT'S A MATCH!
                 </h1>
-                <p className="text-gray-300">
+                <p className="text-slate-600 dark:text-gray-300 font-medium">
                   You and {matchedUser.name} like each other.
                 </p>
               </div>
@@ -158,7 +168,7 @@ export function MatchDialog({
                   animate={{ x: 0, rotate: -5 }}
                   transition={{ delay: 0.2, type: "spring" }}
                 >
-                  <Avatar className="w-24 h-24 border-4 border-white shadow-xl ring-4 ring-pink-500/50">
+                  <Avatar className="w-24 h-24 border-4 border-white dark:border-zinc-900 shadow-xl ring-4 ring-pink-500/50">
                     <AvatarImage
                       src={currentUserImage}
                       className="object-cover"
@@ -172,7 +182,7 @@ export function MatchDialog({
                   animate={{ x: 0, rotate: 5 }}
                   transition={{ delay: 0.2, type: "spring" }}
                 >
-                  <Avatar className="w-24 h-24 border-4 border-white shadow-xl ring-4 ring-cyan-500/50">
+                  <Avatar className="w-24 h-24 border-4 border-white dark:border-zinc-900 shadow-xl ring-4 ring-cyan-500/50">
                     <AvatarImage
                       src={`https://api.dicebear.com/7.x/initials/svg?seed=${matchedUser.name}`}
                       className="object-cover"
@@ -184,17 +194,20 @@ export function MatchDialog({
 
               {/* Action Buttons */}
               <div className="space-y-3">
+                <p className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                  We've dropped an automatic Hi! in your live chat room 💬
+                </p>
                 <Button
                   onClick={onStartChat} // 🔥 ATTACH HANDLER HERE
-                  className="w-full h-12 text-lg rounded-full bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-700 hover:to-purple-700 shadow-lg group"
+                  className="w-full h-12 text-lg rounded-full bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-700 hover:to-purple-700 text-white shadow-lg group"
                 >
                   <MessageCircle className="w-5 h-5 mr-2 group-hover:animate-bounce" />
-                  Send a Message
+                  Start Chatting
                 </Button>
 
                 <Button
                   variant="ghost"
-                  className="w-full text-gray-400 hover:text-white hover:bg-white/10 rounded-full"
+                  className="w-full text-slate-500 dark:text-gray-400 hover:text-purple-700 dark:hover:text-white hover:bg-purple-50 dark:hover:bg-white/10 rounded-full"
                   onClick={onClose}
                 >
                   Keep Swiping

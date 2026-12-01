@@ -11,14 +11,18 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { toast } from "sonner";
 import {
   Loader2,
   Save,
   User,
   Github,
-  Briefcase,
+  Linkedin,
+  Globe,
   GraduationCap,
   X,
+  FileText,
+  Upload,
 } from "lucide-react";
 import {
   Select,
@@ -34,21 +38,33 @@ export default function Settings() {
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [refreshingGithub, setRefreshingGithub] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   // Form State
   const [formData, setFormData] = useState({
     name: "",
     college: "",
-    role: "",
+    role: "FullStack",
     bio: "",
     github: "",
+    linkedin: "",
+    portfolio: "",
+    resume: "",
     mode: "Chill",
     skills: [] as string[],
-    karmaScore: 100, // 🔥 ADDED KARMA STATE
+    karmaScore: 100,
+    devScore: 0,
   });
 
   const [newSkill, setNewSkill] = useState("");
+
+  const normalizeMode = (m?: string) => {
+    const lower = String(m || "Chill").toLowerCase();
+    if (lower === "beast") return "Beast";
+    if (lower === "newbie") return "Newbie";
+    return "Chill";
+  };
 
   // 1. Fetch Current Data
   useEffect(() => {
@@ -57,9 +73,23 @@ export default function Settings() {
         const res = await axios.get(`${API_BASE_URL}/api/user/me`, {
           headers: { Authorization: `Bearer ${token}` },
         });
-        setFormData(res.data);
-      } catch (error) {
-        console.error("Failed to load profile", error);
+        const u = res.data || {};
+        setFormData({
+          name: u.name || "",
+          college: u.college || "",
+          role: u.role || "FullStack",
+          bio: u.bio || "",
+          github: u.github || "",
+          linkedin: u.linkedin || "",
+          portfolio: u.portfolio || "",
+          resume: u.resume || "",
+          mode: normalizeMode(u.mode),
+          skills: Array.isArray(u.skills) ? u.skills : [],
+          karmaScore: u.karmaScore ?? 100,
+          devScore: u.devScore ?? 0,
+        });
+      } catch {
+        toast.error("Failed to load profile");
       } finally {
         setLoading(false);
       }
@@ -107,19 +137,29 @@ export default function Settings() {
   const handleSave = async () => {
     setSaving(true);
     try {
-      const res = await axios.put(`${API_BASE_URL}/api/user/update`, formData, {
+      const payload = {
+        name: formData.name,
+        college: formData.college,
+        role: formData.role,
+        bio: formData.bio,
+        github: formData.github,
+        linkedin: formData.linkedin,
+        portfolio: formData.portfolio,
+        resume: formData.resume,
+        mode: formData.mode,
+        skills: formData.skills,
+      };
+      const res = await axios.put(`${API_BASE_URL}/api/user/update`, payload, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
-      // Update local storage so Dashboard reflects changes immediately
-      localStorage.setItem("userName", res.data.user.name);
-      localStorage.setItem("userRole", res.data.user.role);
-      localStorage.setItem("userCollege", res.data.user.college);
+      localStorage.setItem("userName", res.data.user.name || "");
+      localStorage.setItem("userRole", res.data.user.role || "");
+      localStorage.setItem("userCollege", res.data.user.college || "");
 
-      alert("Profile updated successfully!");
-    } catch (error) {
-      console.error("Update failed", error);
-      alert("Failed to update profile.");
+      toast.success("Profile updated successfully!");
+    } catch {
+      toast.error("Failed to update profile.");
     } finally {
       setSaving(false);
     }
@@ -186,14 +226,20 @@ export default function Settings() {
                   <Badge
                     className={`capitalize border ${
                       (formData.karmaScore ?? 100) >= 90
-                        ? "text-emerald-500 bg-emerald-500/10 border-emerald-500/20"
+                        ? "text-emerald-700 bg-emerald-50 border-emerald-200"
                         : (formData.karmaScore ?? 100) >= 70
-                          ? "text-yellow-500 bg-yellow-500/10 border-yellow-500/20"
-                          : "text-red-500 bg-red-500/10 border-red-500/20"
+                          ? "text-amber-700 bg-amber-50 border-amber-200"
+                          : "text-red-700 bg-red-50 border-red-200"
                     }`}
                   >
                     ⚡ Karma: {formData.karmaScore ?? 100}/100
                   </Badge>
+
+                  {(formData.devScore ?? 0) > 0 && (
+                    <Badge className="border text-indigo-700 bg-indigo-50 border-indigo-200">
+                      💻 Dev Score: {formData.devScore}/100
+                    </Badge>
+                  )}
                 </div>
               </div>
             </div>
@@ -241,6 +287,10 @@ export default function Settings() {
                       <SelectItem value="Backend">Backend Dev</SelectItem>
                       <SelectItem value="FullStack">Full Stack</SelectItem>
                       <SelectItem value="AI/ML">AI / ML Engineer</SelectItem>
+                      <SelectItem value="Data">Data Engineer</SelectItem>
+                      <SelectItem value="Cybersecurity">Cybersecurity</SelectItem>
+                      <SelectItem value="Mobile">Mobile Dev</SelectItem>
+                      <SelectItem value="DevOps">DevOps Engineer</SelectItem>
                       <SelectItem value="Design">UI/UX Designer</SelectItem>
                     </SelectContent>
                   </Select>
@@ -277,17 +327,143 @@ export default function Settings() {
                 />
               </div>
 
+              <div className="grid md:grid-cols-3 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="github">GitHub Profile</Label>
+                  <div className="flex gap-1.5">
+                    <div className="relative flex-1">
+                      <Github className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                      <Input
+                        id="github"
+                        value={formData.github}
+                        onChange={handleChange}
+                        className="pl-9"
+                        placeholder="https://github.com/..."
+                      />
+                    </div>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={refreshingGithub || !formData.github.trim()}
+                      onClick={async () => {
+                        setRefreshingGithub(true);
+                        try {
+                          const res = await axios.post(
+                            `${API_BASE_URL}/api/user/refresh-github`,
+                            { github: formData.github },
+                            { headers: { Authorization: `Bearer ${token}` } }
+                          );
+                          setFormData((prev) => ({
+                            ...prev,
+                            github: res.data.user.github || prev.github,
+                            devScore: res.data.stats?.devScore ?? prev.devScore,
+                          }));
+                          toast.success(`Dev Score updated: ${res.data.stats?.devScore}/100`);
+                        } catch (err: any) {
+                          toast.error(err.response?.data?.message || "Failed to refresh GitHub score");
+                        } finally {
+                          setRefreshingGithub(false);
+                        }
+                      }}
+                      className="shrink-0 h-10"
+                    >
+                      {refreshingGithub ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Score"}
+                    </Button>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="linkedin">LinkedIn</Label>
+                  <div className="relative">
+                    <Linkedin className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      id="linkedin"
+                      value={formData.linkedin}
+                      onChange={handleChange}
+                      className="pl-9"
+                      placeholder="linkedin.com/in/..."
+                    />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="portfolio">Portfolio</Label>
+                  <div className="relative">
+                    <Globe className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      id="portfolio"
+                      value={formData.portfolio}
+                      onChange={handleChange}
+                      className="pl-9"
+                      placeholder="https://mywebsite.com"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* RESUME PDF / URL */}
               <div className="space-y-2">
-                <Label htmlFor="github">GitHub Profile (Optional)</Label>
-                <div className="relative">
-                  <Github className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    id="github"
-                    value={formData.github}
-                    onChange={handleChange}
-                    className="pl-9"
-                    placeholder="https://github.com/..."
-                  />
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="resume">Resume (PDF Upload or Link)</Label>
+                  {formData.resume && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (formData.resume.startsWith("data:")) {
+                          try {
+                            const [header, b64] = formData.resume.split(",");
+                            const mime = header.match(/data:(.*?);base64/)?.[1] || "application/pdf";
+                            const binary = atob(b64);
+                            const bytes = new Uint8Array(binary.length);
+                            for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+                            const url = URL.createObjectURL(new Blob([bytes], { type: mime }));
+                            window.open(url, "_blank", "noopener,noreferrer");
+                          } catch {}
+                        } else {
+                          const link = formData.resume.startsWith("http")
+                            ? formData.resume
+                            : `https://${formData.resume}`;
+                          window.open(link, "_blank", "noopener,noreferrer");
+                        }
+                      }}
+                      className="text-xs text-primary hover:underline font-medium"
+                    >
+                      Preview Current Resume
+                    </button>
+                  )}
+                </div>
+                <div className="flex gap-2">
+                  <div className="relative flex-1">
+                    <FileText className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      id="resume"
+                      value={formData.resume.startsWith("data:") ? "Uploaded PDF Resume" : formData.resume}
+                      readOnly={formData.resume.startsWith("data:")}
+                      onChange={handleChange}
+                      className="pl-9"
+                      placeholder="Paste resume URL or upload PDF..."
+                    />
+                  </div>
+                  <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 rounded-md border border-input bg-background hover:bg-accent text-xs font-medium shrink-0">
+                    <Upload className="w-3.5 h-3.5" />
+                    Upload PDF
+                    <input
+                      type="file"
+                      accept=".pdf,application/pdf"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                          if (typeof reader.result === "string") {
+                            setFormData((prev) => ({ ...prev, resume: reader.result as string }));
+                            toast.success("Resume PDF ready — click Save Changes!");
+                          }
+                        };
+                        reader.readAsDataURL(file);
+                      }}
+                    />
+                  </label>
                 </div>
               </div>
 

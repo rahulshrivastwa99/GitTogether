@@ -40,6 +40,17 @@ export const MatchesSidebar = ({
   const [selectedProfile, setSelectedProfile] = useState<UserProfile | null>(
     null
   );
+  const [matchSearch, setMatchSearch] = useState("");
+
+  const filteredMatches = matches.filter((m) => {
+    const q = matchSearch.toLowerCase().trim();
+    if (!q) return true;
+    return (
+      m.name?.toLowerCase().includes(q) ||
+      m.role?.toLowerCase().includes(q) ||
+      m.techStack?.some((t) => t.toLowerCase().includes(q))
+    );
+  });
 
   return (
     <>
@@ -52,7 +63,7 @@ export const MatchesSidebar = ({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={onClose}
-              className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40"
+              className="fixed inset-0 bg-purple-950/20 backdrop-blur-sm z-40"
             />
             {/* Sidebar Container */}
             <motion.aside
@@ -216,20 +227,24 @@ export const MatchesSidebar = ({
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                     <Input
                       placeholder="Search matches..."
+                      value={matchSearch}
+                      onChange={(e) => setMatchSearch(e.target.value)}
                       className="pl-9 h-9"
                     />
                   </div>
 
-                  {matches.length === 0 ? (
+                  {filteredMatches.length === 0 ? (
                     <div className="text-center py-8 text-muted-foreground">
-                      <p>No matches yet.</p>
+                      <p>{matches.length === 0 ? "No matches yet." : "No matching connections."}</p>
                       <p className="text-xs mt-1">
-                        Accept requests to start chatting!
+                        {matches.length === 0
+                          ? "Accept requests or swipe right to start chatting!"
+                          : "Try another name or skill."}
                       </p>
                     </div>
                   ) : (
                     <div className="space-y-2">
-                      {matches.map((match) => (
+                      {filteredMatches.map((match) => (
                         <div
                           key={match.id}
                           className="flex items-center gap-3 p-2 hover:bg-muted rounded-lg cursor-pointer transition-colors group"

@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { useNavigate } from "react-router-dom";
 import {
   Users,
   Settings,
@@ -10,25 +11,28 @@ import {
   FileText,
   BarChart3,
   LogOut,
-  //Presentation, // ✅ ADDED THIS ICON
+  CalendarDays,
+  Sun,
+  Moon,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
+import { useTheme } from "@/context/ThemeContext";
 
 interface DashboardSidebarProps {
   collapsed: boolean;
   onToggle: () => void;
-  onSearchClick: () => void;
+  onSearchClick?: () => void;
 }
 
 const navItems = [
   { icon: Users, label: "Matches", path: "/dashboard" },
   { icon: Trophy, label: "Hackathons", path: "/dashboard/hackathons" },
+  { icon: CalendarDays, label: "My Calendar", path: "/dashboard/calendar" },
   { icon: Lightbulb, label: "Idea Spark", path: "/dashboard/ideas" },
   { icon: BarChart3, label: "Team Balance", path: "/dashboard/team-analysis" },
   { icon: FileText, label: "Team Contract", path: "/dashboard/contract" },
-  // { icon: Presentation, label: "Pitch Deck", path: "/dashboard/presentation" }, // ✅ ADDED THIS ROUTE
   { icon: Settings, label: "Settings", path: "/dashboard/settings" },
 ];
 
@@ -38,6 +42,21 @@ export const DashboardSidebar = ({
   onSearchClick,
 }: DashboardSidebarProps) => {
   const { logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
+  const navigate = useNavigate();
+
+  const handleSearch = () => {
+    if (onSearchClick) {
+      onSearchClick();
+    } else {
+      navigate("/dashboard?search=1");
+    }
+  };
+
+  const handleLogout = () => {
+    logout();
+    navigate("/auth");
+  };
 
   const itemClasses = cn(
     "flex items-center gap-3 px-3 py-3 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all group w-full text-left",
@@ -49,7 +68,7 @@ export const DashboardSidebar = ({
       initial={{ x: -20, opacity: 0 }}
       animate={{ x: 0, opacity: 1 }}
       className={cn(
-        "h-screen glass border-r flex flex-col transition-all duration-300",
+        "h-screen glass border-r border-border flex flex-col transition-all duration-300 shadow-sm",
         collapsed ? "w-16" : "w-64",
       )}
     >
@@ -89,9 +108,16 @@ export const DashboardSidebar = ({
           <div key={item.path}>
             {/* Insert Search button after the first item (Matches) */}
             {index === 1 && (
-              <button onClick={onSearchClick} className={itemClasses}>
+              <button onClick={handleSearch} className={itemClasses}>
                 <Search className="w-5 h-5 flex-shrink-0 group-hover:text-primary transition-colors" />
-                {!collapsed && <span className="font-medium">Search</span>}
+                {!collapsed && (
+                  <div className="flex items-center justify-between flex-1">
+                    <span className="font-medium">Search</span>
+                    <kbd className="text-[10px] px-1.5 py-0.5 rounded bg-muted/70 border border-border text-muted-foreground font-mono">
+                      Ctrl+K
+                    </kbd>
+                  </div>
+                )}
               </button>
             )}
 
@@ -108,10 +134,28 @@ export const DashboardSidebar = ({
         ))}
       </nav>
 
-      {/* LOGOUT SECTION */}
-      <div className="p-3 border-t border-border">
+      {/* THEME TOGGLE & LOGOUT SECTION */}
+      <div className="p-3 border-t border-border space-y-1">
         <button
-          onClick={logout}
+          type="button"
+          onClick={toggleTheme}
+          className={itemClasses}
+          title={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
+        >
+          {theme === "dark" ? (
+            <Sun className="w-5 h-5 flex-shrink-0 text-amber-400 transition-colors" />
+          ) : (
+            <Moon className="w-5 h-5 flex-shrink-0 text-primary transition-colors" />
+          )}
+          {!collapsed && (
+            <span className="font-medium">
+              {theme === "dark" ? "Light Mode" : "Dark Mode"}
+            </span>
+          )}
+        </button>
+
+        <button
+          onClick={handleLogout}
           className={cn(
             itemClasses,
             "hover:bg-destructive/10 hover:text-destructive text-muted-foreground/80",

@@ -1,13 +1,17 @@
 import { motion } from "framer-motion";
-import { Sparkles, User } from "lucide-react";
+import { User, Sun, Moon } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useTheme } from "@/context/ThemeContext";
 
 interface NavbarProps {
   showProfile?: boolean;
+  rightSlot?: React.ReactNode;
 }
 
-export const Navbar = ({ showProfile = false }: NavbarProps) => {
+export const Navbar = ({ showProfile = false, rightSlot }: NavbarProps) => {
+  const { theme, toggleTheme } = useTheme();
+
   return (
     <motion.nav
       initial={{ y: -20, opacity: 0 }}
@@ -29,16 +33,40 @@ export const Navbar = ({ showProfile = false }: NavbarProps) => {
           </span>
         </Link>
 
-        {showProfile && (
-          <Link to="/dashboard">
-            <Avatar className="w-10 h-10 border-2 border-primary/50 hover:border-primary transition-colors cursor-pointer">
-              <AvatarImage src="" />
-              <AvatarFallback className="bg-secondary text-foreground">
-                <User className="w-5 h-5" />
-              </AvatarFallback>
-            </Avatar>
-          </Link>
-        )}
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label="Toggle theme"
+            title={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
+            className="h-9 px-3 rounded-full border border-border bg-secondary/70 hover:bg-secondary text-foreground flex items-center gap-1.5 text-xs font-medium transition-colors"
+          >
+            {theme === "dark" ? (
+              <>
+                <Sun className="w-3.5 h-3.5 text-amber-400" />
+                <span className="hidden sm:inline">Light</span>
+              </>
+            ) : (
+              <>
+                <Moon className="w-3.5 h-3.5 text-primary" />
+                <span className="hidden sm:inline">Dark</span>
+              </>
+            )}
+          </button>
+
+          {rightSlot}
+
+          {showProfile && (
+            <Link to="/dashboard">
+              <Avatar className="w-10 h-10 border-2 border-primary/50 hover:border-primary transition-colors cursor-pointer">
+                <AvatarImage src="" />
+                <AvatarFallback className="bg-secondary text-foreground">
+                  <User className="w-5 h-5" />
+                </AvatarFallback>
+              </Avatar>
+            </Link>
+          )}
+        </div>
       </div>
     </motion.nav>
   );
