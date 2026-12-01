@@ -188,7 +188,7 @@ export default function HackathonPage() {
   };
 
   return (
-    <div className="flex h-screen bg-gradient-to-br from-[#FAF8FF] via-white to-[#F4EEFF] text-slate-900 font-sans overflow-hidden">
+    <div className="flex h-screen bg-gradient-to-br from-[#FAF8FF] via-white to-[#F4EEFF] dark:from-[#09090b] dark:via-black dark:to-black text-slate-900 dark:text-white font-sans overflow-hidden">
       <DashboardSidebar
         collapsed={sidebarCollapsed}
         onToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
@@ -200,10 +200,10 @@ export default function HackathonPage() {
           {/* --- HEADER --- */}
           <div className="max-w-5xl mx-auto mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-              <h1 className="text-4xl font-extrabold mb-2 bg-gradient-to-r from-purple-700 via-primary to-violet-500 bg-clip-text text-transparent flex items-center gap-3">
+              <h1 className="text-4xl font-extrabold mb-2 bg-gradient-to-r from-purple-700 via-primary to-violet-500 dark:from-white dark:via-purple-300 dark:to-primary bg-clip-text text-transparent flex items-center gap-3">
                 Hackathon Radar <Radar className="w-8 h-8 text-primary animate-pulse" />
               </h1>
-              <p className="text-slate-500 text-lg">
+              <p className="text-slate-500 dark:text-zinc-400 text-lg">
                 Global coding battlegrounds.
               </p>
             </div>
@@ -211,7 +211,7 @@ export default function HackathonPage() {
             <div className="flex items-center gap-3">
               <Button
                 variant="outline"
-                className="gap-2 border-purple-200 bg-white hover:bg-purple-50 text-purple-800"
+                className="gap-2 border-purple-200 dark:border-white/10 bg-white dark:bg-zinc-900/50 hover:bg-purple-50 dark:hover:bg-white/10 text-purple-800 dark:text-zinc-200"
                 onClick={() => navigate("/dashboard/calendar")}
               >
                 <CalendarDays className="w-4 h-4" />
@@ -224,17 +224,17 @@ export default function HackathonPage() {
           {!isScanned && !loading && (
             <div className="flex flex-col items-center justify-center min-h-[50vh] animate-in fade-in zoom-in duration-500">
                <div className="relative mb-8 group cursor-pointer" onClick={handleScan}>
-                 <div className="absolute inset-0 bg-purple-300/30 rounded-full blur-2xl group-hover:bg-purple-400/40 transition-all duration-500" />
-                 <div className="absolute inset-0 border border-purple-400/40 rounded-full animate-[ping_3s_ease-in-out_infinite]" />
-                 <div className="absolute inset-4 border border-violet-400/40 rounded-full animate-[ping_3s_ease-in-out_infinite_delay-500ms]" />
+                 <div className="absolute inset-0 bg-purple-300/30 dark:bg-primary/20 rounded-full blur-2xl group-hover:bg-purple-400/40 dark:group-hover:bg-primary/30 transition-all duration-500" />
+                 <div className="absolute inset-0 border border-purple-400/40 dark:border-primary/30 rounded-full animate-[ping_3s_ease-in-out_infinite]" />
+                 <div className="absolute inset-4 border border-violet-400/40 dark:border-cyan-500/30 rounded-full animate-[ping_3s_ease-in-out_infinite_delay-500ms]" />
                  
-                 <div className="w-32 h-32 bg-white border border-purple-200 rounded-full flex items-center justify-center relative z-10 shadow-xl group-hover:scale-105 transition-transform duration-300">
-                    <Globe className="w-12 h-12 text-primary group-hover:text-purple-700 transition-colors" />
+                 <div className="w-32 h-32 bg-white dark:bg-zinc-900 border border-purple-200 dark:border-white/10 rounded-full flex items-center justify-center relative z-10 shadow-xl group-hover:scale-105 transition-transform duration-300">
+                    <Globe className="w-12 h-12 text-primary group-hover:text-purple-700 dark:group-hover:text-white transition-colors" />
                  </div>
                </div>
                
-               <h2 className="text-2xl font-bold mb-2 text-slate-900">Systems Ready</h2>
-               <p className="text-slate-500 text-center max-w-md mb-8">
+               <h2 className="text-2xl font-bold mb-2 text-slate-900 dark:text-white">Systems Ready</h2>
+               <p className="text-slate-500 dark:text-zinc-400 text-center max-w-md mb-8">
                  Initialize the AI scanner to detect live hackathons across the internet.
                  Data will be cached for 24h to save resources.
                </p>
@@ -267,8 +267,8 @@ export default function HackathonPage() {
             <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
               
               {/* Controls */}
-              <div className="max-w-5xl mx-auto flex flex-col md:flex-row gap-4 mb-8 sticky top-0 bg-white/80 backdrop-blur-md z-20 p-3 rounded-2xl border border-purple-100 shadow-sm">
-                <div className="flex bg-purple-50 p-1 rounded-xl self-start border border-purple-100">
+              <div className="max-w-5xl mx-auto flex flex-col md:flex-row gap-4 mb-8 sticky top-0 bg-white/80 dark:bg-black/80 backdrop-blur-md z-20 p-3 rounded-2xl border border-purple-100 dark:border-white/10 shadow-sm">
+                <div className="flex bg-purple-50 dark:bg-zinc-900 p-1 rounded-xl self-start border border-purple-100 dark:border-white/10">
                   {["All", "Live", "Open", "Upcoming"].map((tab) => (
                     <button
                       key={tab}
@@ -276,7 +276,7 @@ export default function HackathonPage() {
                       className={`px-5 py-2 rounded-lg text-sm font-medium transition-all ${
                         activeTab === tab
                           ? "bg-primary text-white shadow-sm"
-                          : "text-slate-600 hover:text-purple-700"
+                          : "text-slate-600 dark:text-zinc-400 hover:text-purple-700 dark:hover:text-white"
                       }`}
                     >
                       {tab}
@@ -285,12 +285,12 @@ export default function HackathonPage() {
                 </div>
 
                 <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-zinc-500" />
                   <Input
                     placeholder="Filter results..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-10 bg-purple-50/40 border-purple-200 h-10 w-full md:w-80 ml-auto text-slate-900"
+                    className="pl-10 bg-purple-50/40 dark:bg-zinc-900 border-purple-200 dark:border-white/10 h-10 w-full md:w-80 ml-auto text-slate-900 dark:text-white"
                   />
                 </div>
                 
@@ -299,7 +299,7 @@ export default function HackathonPage() {
                   size="icon" 
                   onClick={handleForceRefresh}
                   title="Force Refresh (Uses AI)"
-                  className="text-slate-500 hover:text-primary hover:bg-purple-50"
+                  className="text-slate-500 dark:text-zinc-400 hover:text-primary dark:hover:text-white hover:bg-purple-50 dark:hover:bg-white/10"
                 >
                   <Radar className="w-4 h-4" />
                 </Button>
@@ -307,9 +307,9 @@ export default function HackathonPage() {
 
               {/* Grid */}
               {filteredHackathons.length === 0 ? (
-                <div className="text-center py-20 border border-dashed border-purple-200 rounded-2xl bg-white">
-                  <Terminal className="w-12 h-12 text-purple-400 mx-auto mb-4 opacity-70" />
-                  <p className="text-slate-500">No events found matching your filters.</p>
+                <div className="text-center py-20 border border-dashed border-purple-200 dark:border-white/10 rounded-2xl bg-white dark:bg-zinc-900/40">
+                  <Terminal className="w-12 h-12 text-purple-400 dark:text-zinc-600 mx-auto mb-4 opacity-70" />
+                  <p className="text-slate-500 dark:text-zinc-400">No events found matching your filters.</p>
                   <Button variant="link" onClick={() => setActiveTab("All")} className="text-primary">
                     Clear Filters
                   </Button>
@@ -324,7 +324,7 @@ export default function HackathonPage() {
                       whileHover={{ y: -5 }}
                       className="group relative h-full"
                     >
-                      <Card className="h-full bg-white border-purple-200/80 overflow-hidden flex flex-col hover:border-purple-400 transition-all duration-300 shadow-md hover:shadow-xl">
+                      <Card className="h-full bg-white dark:bg-zinc-900/60 border-purple-200/80 dark:border-white/10 overflow-hidden flex flex-col hover:border-purple-400 dark:hover:border-primary/50 transition-all duration-300 shadow-md hover:shadow-xl">
                         <div
                           className={`h-1.5 w-full bg-gradient-to-r ${
                             hack.status.toLowerCase() === "live"
@@ -338,48 +338,48 @@ export default function HackathonPage() {
                               variant="outline"
                               className={`capitalize border ${
                                 hack.status.toLowerCase() === "live"
-                                  ? "bg-rose-50 text-rose-600 border-rose-200"
-                                  : "bg-purple-50 text-purple-700 border-purple-200"
+                                  ? "bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 border-rose-200 dark:border-rose-500/30"
+                                  : "bg-purple-50 dark:bg-primary/15 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-primary/30"
                               }`}
                             >
                               <span className={`w-1.5 h-1.5 rounded-full mr-2 ${
-                                hack.status.toLowerCase() === "live" ? "bg-rose-500 animate-pulse" : "bg-purple-600"
+                                hack.status.toLowerCase() === "live" ? "bg-rose-500 animate-pulse" : "bg-purple-600 dark:bg-purple-400"
                               }`}/>
                               {hack.status}
                             </Badge>
                           </div>
                           
-                          <div className="mb-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1">
+                          <div className="mb-2 text-[10px] font-bold text-slate-400 dark:text-zinc-500 uppercase tracking-widest flex items-center gap-1">
                              <Terminal className="w-3 h-3" /> {hack.host}
                           </div>
                           
-                          <h3 className="text-lg font-bold mb-3 line-clamp-2 leading-tight text-slate-900 group-hover:text-primary transition-colors">
+                          <h3 className="text-lg font-bold mb-3 line-clamp-2 leading-tight text-slate-900 dark:text-white group-hover:text-primary transition-colors">
                             {hack.title}
                           </h3>
                           
-                          <div className="space-y-2.5 text-xs text-slate-500 mb-6">
+                          <div className="space-y-2.5 text-xs text-slate-500 dark:text-zinc-400 mb-6">
                             <div className="flex items-center gap-2">
                               <MapPin className="w-3.5 h-3.5 text-primary" />
                               {hack.location}
                             </div>
                             <div className="flex items-center gap-2">
-                              <Trophy className="w-3.5 h-3.5 text-amber-500" />
-                              <span className="text-slate-800 font-semibold">{hack.prize}</span>
+                              <Trophy className="w-3.5 h-3.5 text-amber-500 dark:text-yellow-500" />
+                              <span className="text-slate-800 dark:text-zinc-200 font-semibold">{hack.prize}</span>
                             </div>
                             <div className="flex items-center gap-2">
-                              <Calendar className="w-3.5 h-3.5 text-purple-500" />
+                              <Calendar className="w-3.5 h-3.5 text-purple-500 dark:text-purple-400" />
                               {hack.dates}
                             </div>
                           </div>
                           
-                          <div className="mt-auto pt-4 border-t border-purple-100 flex items-center justify-between">
-                             <span className="text-[10px] text-slate-400 font-mono">
+                          <div className="mt-auto pt-4 border-t border-purple-100 dark:border-white/10 flex items-center justify-between">
+                             <span className="text-[10px] text-slate-400 dark:text-zinc-500 font-mono">
                              ID: {String(hack.id || "").substring(0, 6)}
                              </span>
                             <Button
                               variant="ghost"
                               size="sm"
-                              className="hover:bg-purple-50 text-purple-700 text-xs h-8"
+                              className="hover:bg-purple-50 dark:hover:bg-white/10 text-purple-700 dark:text-purple-300 text-xs h-8"
                               onClick={() => setSelectedHackathon(hack)}
                             >
                               Details <ExternalLink className="ml-1 w-3 h-3" />
@@ -401,40 +401,40 @@ export default function HackathonPage() {
         open={!!selectedHackathon}
         onOpenChange={() => setSelectedHackathon(null)}
       >
-        <DialogContent className="sm:max-w-lg bg-white border-purple-200 text-slate-900 shadow-2xl">
+        <DialogContent className="sm:max-w-lg bg-white dark:bg-zinc-950 border-purple-200 dark:border-white/10 text-slate-900 dark:text-white shadow-2xl">
           {selectedHackathon && (
             <>
               <DialogHeader>
                 <div className="flex items-center gap-2 mb-2">
-                  <Badge variant="outline" className="border-purple-200 bg-purple-50 text-purple-700">{selectedHackathon.status}</Badge>
-                  <span className="text-xs text-slate-500 uppercase tracking-wider font-medium">
+                  <Badge variant="outline" className="border-purple-200 dark:border-primary/40 bg-purple-50 dark:bg-primary/15 text-purple-700 dark:text-purple-300">{selectedHackathon.status}</Badge>
+                  <span className="text-xs text-slate-500 dark:text-zinc-400 uppercase tracking-wider font-medium">
                     {selectedHackathon.host}
                   </span>
                 </div>
-                <DialogTitle className="text-2xl font-bold text-slate-900">
+                <DialogTitle className="text-2xl font-bold text-slate-900 dark:text-white">
                   {selectedHackathon.title}
                 </DialogTitle>
                 <DialogDescription className="sr-only">
                   Details for {selectedHackathon.title}
                 </DialogDescription>
-                <div className="mt-4 p-4 rounded-xl bg-purple-50/70 border border-purple-100 text-sm text-slate-700 leading-relaxed">
+                <div className="mt-4 p-4 rounded-xl bg-purple-50/70 dark:bg-white/5 border border-purple-100 dark:border-white/10 text-sm text-slate-700 dark:text-zinc-300 leading-relaxed">
                   {selectedHackathon.description}
                 </div>
               </DialogHeader>
               <div className="grid grid-cols-2 gap-4 py-2">
-                <div className="p-3 rounded-lg bg-purple-50/50 border border-purple-100">
-                  <div className="text-[10px] text-slate-500 uppercase mb-1 font-bold">
+                <div className="p-3 rounded-lg bg-purple-50/50 dark:bg-white/5 border border-purple-100 dark:border-white/10">
+                  <div className="text-[10px] text-slate-500 dark:text-zinc-400 uppercase mb-1 font-bold">
                     Timeline
                   </div>
-                  <div className="font-semibold text-sm text-slate-900">
+                  <div className="font-semibold text-sm text-slate-900 dark:text-white">
                     {getDuration(selectedHackathon.startDate, selectedHackathon.endDate)}
                   </div>
                 </div>
-                <div className="p-3 rounded-lg bg-purple-50/50 border border-purple-100">
-                  <div className="text-[10px] text-slate-500 uppercase mb-1 font-bold">
+                <div className="p-3 rounded-lg bg-purple-50/50 dark:bg-white/5 border border-purple-100 dark:border-white/10">
+                  <div className="text-[10px] text-slate-500 dark:text-zinc-400 uppercase mb-1 font-bold">
                     Prize Pool
                   </div>
-                  <div className="font-semibold text-sm truncate text-purple-700">
+                  <div className="font-semibold text-sm truncate text-purple-700 dark:text-purple-300">
                     {selectedHackathon.prize}
                   </div>
                 </div>
@@ -442,7 +442,7 @@ export default function HackathonPage() {
               <DialogFooter className="flex flex-col sm:flex-row gap-2 mt-2">
                 <Button
                   variant="outline"
-                  className="border-purple-200 hover:bg-purple-50 text-purple-800"
+                  className="border-purple-200 dark:border-white/10 hover:bg-purple-50 dark:hover:bg-white/10 text-purple-800 dark:text-zinc-200"
                   onClick={() => addToCalendar(selectedHackathon!)}
                 >
                   <CalendarDays className="mr-2 h-4 w-4" /> Save

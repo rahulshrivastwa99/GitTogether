@@ -133,20 +133,20 @@ export function MatchDialog({
               transition: { type: "spring", damping: 15, stiffness: 300 },
             }}
             exit={{ scale: 0.8, opacity: 0 }}
-            className="relative w-full max-w-sm bg-gradient-to-br from-white via-[#FAF7FF] to-[#F3E8FF] border border-purple-200 p-8 rounded-3xl shadow-2xl text-center overflow-hidden"
+            className="relative w-full max-w-sm bg-gradient-to-br from-white via-[#FAF7FF] to-[#F3E8FF] dark:from-zinc-900 dark:via-zinc-950 dark:to-black border border-purple-200 dark:border-white/10 p-8 rounded-3xl shadow-2xl text-center overflow-hidden"
           >
             {/* Background Glow */}
-            <div className="absolute top-[-50%] left-[-50%] w-[200%] h-[200%] bg-gradient-to-br from-purple-200/30 to-violet-200/30 animate-spin-slow pointer-events-none" />
+            <div className="absolute top-[-50%] left-[-50%] w-[200%] h-[200%] bg-gradient-to-br from-purple-200/30 to-violet-200/30 dark:from-purple-500/10 dark:to-cyan-500/10 animate-spin-slow pointer-events-none" />
 
             <div className="relative z-10">
               <div className="mb-6 space-y-2">
                 <div className="flex justify-center mb-2">
-                  <Sparkles className="w-8 h-8 text-purple-600 fill-purple-500 animate-pulse" />
+                  <Sparkles className="w-8 h-8 text-purple-600 dark:text-purple-400 fill-purple-500 dark:fill-purple-400 animate-pulse" />
                 </div>
-                <h1 className="text-4xl font-black italic text-transparent bg-clip-text bg-gradient-to-r from-purple-700 via-violet-600 to-pink-500 drop-shadow-sm font-display">
+                <h1 className="text-4xl font-black italic text-transparent bg-clip-text bg-gradient-to-r from-purple-700 via-violet-600 to-pink-500 dark:from-pink-500 dark:via-purple-400 dark:to-cyan-400 drop-shadow-sm font-display">
                   IT'S A MATCH!
                 </h1>
-                <p className="text-slate-600 font-medium">
+                <p className="text-slate-600 dark:text-gray-300 font-medium">
                   You and {matchedUser.name} like each other.
                 </p>
               </div>
@@ -158,7 +158,7 @@ export function MatchDialog({
                   animate={{ x: 0, rotate: -5 }}
                   transition={{ delay: 0.2, type: "spring" }}
                 >
-                  <Avatar className="w-24 h-24 border-4 border-white shadow-xl ring-4 ring-pink-500/50">
+                  <Avatar className="w-24 h-24 border-4 border-white dark:border-zinc-900 shadow-xl ring-4 ring-pink-500/50">
                     <AvatarImage
                       src={currentUserImage}
                       className="object-cover"
@@ -172,7 +172,7 @@ export function MatchDialog({
                   animate={{ x: 0, rotate: 5 }}
                   transition={{ delay: 0.2, type: "spring" }}
                 >
-                  <Avatar className="w-24 h-24 border-4 border-white shadow-xl ring-4 ring-cyan-500/50">
+                  <Avatar className="w-24 h-24 border-4 border-white dark:border-zinc-900 shadow-xl ring-4 ring-cyan-500/50">
                     <AvatarImage
                       src={`https://api.dicebear.com/7.x/initials/svg?seed=${matchedUser.name}`}
                       className="object-cover"
@@ -186,7 +186,7 @@ export function MatchDialog({
               <div className="space-y-3">
                 <Button
                   onClick={onStartChat} // 🔥 ATTACH HANDLER HERE
-                  className="w-full h-12 text-lg rounded-full bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-700 hover:to-purple-700 shadow-lg group"
+                  className="w-full h-12 text-lg rounded-full bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-700 hover:to-purple-700 text-white shadow-lg group"
                 >
                   <MessageCircle className="w-5 h-5 mr-2 group-hover:animate-bounce" />
                   Send a Message
@@ -194,7 +194,7 @@ export function MatchDialog({
 
                 <Button
                   variant="ghost"
-                  className="w-full text-slate-500 hover:text-purple-700 hover:bg-purple-50 rounded-full"
+                  className="w-full text-slate-500 dark:text-gray-400 hover:text-purple-700 dark:hover:text-white hover:bg-purple-50 dark:hover:bg-white/10 rounded-full"
                   onClick={onClose}
                 >
                   Keep Swiping

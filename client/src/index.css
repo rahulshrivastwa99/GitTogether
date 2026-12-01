@@ -65,7 +65,7 @@
     --glass-border: hsla(262, 60%, 88%, 0.85);
   }
 
-  /* Scoped Dark Theme (Used ONLY on Landing Page) */
+  /* Global Dark Theme (Default) & Light Theme Variables */
   .dark {
     --background: 240 10% 3.9%;
     --foreground: 0 0% 98%;
@@ -84,8 +84,16 @@
     --border: 240 10% 15%;
     --input: 240 10% 15%;
     --ring: 263 70% 58%;
-    --glass-bg: hsla(240, 10%, 8%, 0.7);
-    --glass-border: hsla(240, 10%, 20%, 0.5);
+    --sidebar-background: 240 10% 5%;
+    --sidebar-foreground: 0 0% 98%;
+    --sidebar-primary: 263 70% 58%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 10% 10%;
+    --sidebar-accent-foreground: 0 0% 98%;
+    --sidebar-border: 240 10% 12%;
+    --sidebar-ring: 263 70% 58%;
+    --glass-bg: hsla(240, 10%, 8%, 0.75);
+    --glass-border: hsla(240, 10%, 20%, 0.55);
   }
 }
 

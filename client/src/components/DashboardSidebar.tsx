@@ -12,10 +12,13 @@ import {
   BarChart3,
   LogOut,
   CalendarDays,
+  Sun,
+  Moon,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
+import { useTheme } from "@/context/ThemeContext";
 
 interface DashboardSidebarProps {
   collapsed: boolean;
@@ -39,6 +42,7 @@ export const DashboardSidebar = ({
   onSearchClick,
 }: DashboardSidebarProps) => {
   const { logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
   const handleSearch = () => {
@@ -64,7 +68,7 @@ export const DashboardSidebar = ({
       initial={{ x: -20, opacity: 0 }}
       animate={{ x: 0, opacity: 1 }}
       className={cn(
-        "h-screen bg-white/95 backdrop-blur-xl border-r border-purple-100 flex flex-col transition-all duration-300 shadow-sm",
+        "h-screen glass border-r border-border flex flex-col transition-all duration-300 shadow-sm",
         collapsed ? "w-16" : "w-64",
       )}
     >
@@ -123,8 +127,26 @@ export const DashboardSidebar = ({
         ))}
       </nav>
 
-      {/* LOGOUT SECTION */}
-      <div className="p-3 border-t border-border">
+      {/* THEME TOGGLE & LOGOUT SECTION */}
+      <div className="p-3 border-t border-border space-y-1">
+        <button
+          type="button"
+          onClick={toggleTheme}
+          className={itemClasses}
+          title={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
+        >
+          {theme === "dark" ? (
+            <Sun className="w-5 h-5 flex-shrink-0 text-amber-400 transition-colors" />
+          ) : (
+            <Moon className="w-5 h-5 flex-shrink-0 text-primary transition-colors" />
+          )}
+          {!collapsed && (
+            <span className="font-medium">
+              {theme === "dark" ? "Light Mode" : "Dark Mode"}
+            </span>
+          )}
+        </button>
+
         <button
           onClick={handleLogout}
           className={cn(

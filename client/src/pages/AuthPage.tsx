@@ -5,6 +5,7 @@ import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Navbar } from "@/components/Navbar";
 import { auth, googleProvider } from "../firebaseConfig";
 import { signInWithPopup } from "firebase/auth";
 import { toast } from "sonner";
@@ -149,48 +150,30 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#FAF8FF] via-white to-[#F3ECFF] flex items-center justify-center p-4 relative overflow-hidden text-slate-900 selection:bg-purple-200">
-      {/* 1. Soft Lavender Moving Grid */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 0.7 }}
-        transition={{ duration: 1.5 }}
-        className="absolute inset-0 z-0 pointer-events-none"
-      >
-        <motion.div
-          animate={{
-            backgroundPosition: ["0px 0px", "40px 40px"],
-          }}
-          transition={{
-            repeat: Infinity,
-            duration: 6,
-            ease: "linear",
-          }}
-          className="absolute inset-0 bg-[linear-gradient(to_right,#8b5cf614_1px,transparent_1px),linear-gradient(to_bottom,#8b5cf614_1px,transparent_1px)] bg-[size:40px_40px] [mask-image:radial-gradient(ellipse_65%_55%_at_50%_50%,#000_70%,transparent_100%)]"
-        />
-      </motion.div>
+    <div className="min-h-screen bg-gradient-to-br from-[#FAF8FF] via-white to-[#F3ECFF] dark:from-[#050505] dark:via-[#07070c] dark:to-[#0d0718] flex items-center justify-center p-4 pt-20 relative overflow-hidden text-foreground selection:bg-primary/30">
+      <Navbar />
 
-      {/* 2. Soft Pastel Purple Glows */}
+      {/* Ambient Glows (No Grid) */}
       <motion.div
         animate={{
           scale: [1, 1.15, 1],
-          opacity: [0.45, 0.65, 0.45],
+          opacity: [0.4, 0.6, 0.4],
           rotate: [0, 90, 0],
         }}
         transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute top-[-20%] left-[-10%] w-[700px] h-[700px] bg-purple-200/50 rounded-full blur-[120px] pointer-events-none"
+        className="absolute top-[-20%] left-[-10%] w-[700px] h-[700px] bg-purple-300/40 dark:bg-primary/20 rounded-full blur-[120px] pointer-events-none"
       />
       <motion.div
         animate={{
           scale: [1, 1.1, 1],
-          opacity: [0.4, 0.6, 0.4],
+          opacity: [0.35, 0.55, 0.35],
           x: [0, 80, 0],
         }}
         transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute bottom-[-20%] right-[-10%] w-[600px] h-[600px] bg-violet-200/50 rounded-full blur-[120px] pointer-events-none"
+        className="absolute bottom-[-20%] right-[-10%] w-[600px] h-[600px] bg-violet-300/40 dark:bg-purple-500/20 rounded-full blur-[120px] pointer-events-none"
       />
 
-      {/* 3. Subtle Lavender Particles */}
+      {/* Subtle Particles */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         {particles.map((p, i) => (
           <motion.div
@@ -206,7 +189,7 @@ export default function AuthPage() {
               repeat: Infinity,
               delay: p.delay,
             }}
-            className="absolute w-1.5 h-1.5 bg-purple-400/50 rounded-full"
+            className="absolute w-1.5 h-1.5 bg-purple-400/50 dark:bg-white/60 rounded-full"
             style={{
               top: p.top,
               left: p.left,
@@ -221,9 +204,9 @@ export default function AuthPage() {
         initial={{ opacity: 0, y: 30, scale: 0.95 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.6, type: "spring", bounce: 0.4 }}
-        className="w-full max-w-[400px] bg-white/90 backdrop-blur-2xl border border-purple-200/80 rounded-[2rem] p-6 shadow-[0_20px_60px_-15px_rgba(124,58,237,0.18)] relative z-10 group"
+        className="w-full max-w-[400px] bg-white/90 dark:bg-black/45 backdrop-blur-2xl border border-purple-200/80 dark:border-white/10 rounded-[2rem] p-6 shadow-[0_20px_60px_-15px_rgba(124,58,237,0.18)] dark:shadow-[0_0_50px_-10px_rgba(139,92,246,0.2)] relative z-10 group"
       >
-        <div className="absolute inset-0 rounded-[2rem] ring-1 ring-purple-100 group-hover:ring-purple-300/60 transition-all duration-500 pointer-events-none" />
+        <div className="absolute inset-0 rounded-[2rem] ring-1 ring-purple-100 dark:ring-white/5 group-hover:ring-purple-300/60 dark:group-hover:ring-primary/30 transition-all duration-500 pointer-events-none" />
 
         <div className="text-center mb-6">
           <motion.div
@@ -234,7 +217,7 @@ export default function AuthPage() {
               scale: { delay: 0.2, type: "spring" },
               y: { duration: 4, repeat: Infinity, ease: "easeInOut" },
             }}
-            className="w-12 h-12 bg-purple-50 rounded-2xl flex items-center justify-center mx-auto mb-5 border border-purple-200 shadow-sm"
+            className="w-12 h-12 bg-purple-50 dark:bg-white/10 rounded-2xl flex items-center justify-center mx-auto mb-5 border border-purple-200 dark:border-white/10 shadow-sm"
           >
             <img
               src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%237C3AED'/%3E%3Ccircle cx='35' cy='40' r='12' fill='%23FF6B6B'/%3E%3Crect x='28' y='55' width='14' height='28' rx='7' fill='%23FF6B6B'/%3E%3Ccircle cx='65' cy='40' r='12' fill='%2342C2FF'/%3E%3Crect x='58' y='55' width='14' height='28' rx='7' fill='%2342C2FF'/%3E%3Cpath d='M35 65 Q50 50 65 65' stroke='%2300FF88' stroke-width='4' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='50' cy='52' r='3' fill='%2300FF88'/%3E%3C/svg%3E"
@@ -251,7 +234,7 @@ export default function AuthPage() {
                 animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
                 exit={{ y: -20, opacity: 0, filter: "blur(4px)" }}
                 transition={{ duration: 0.3 }}
-                className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-950 via-purple-700 to-violet-600 absolute w-full tracking-tight"
+                className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-950 via-purple-700 to-violet-600 dark:from-white dark:via-white dark:to-white/60 absolute w-full tracking-tight"
               >
                 {isLogin ? "Ready to Commit?" : "Initialize Hacker ID"}
               </motion.h1>
@@ -260,7 +243,7 @@ export default function AuthPage() {
 
           <motion.p
             layout
-            className="text-slate-500 text-xs max-w-[90%] mx-auto"
+            className="text-muted-foreground text-xs max-w-[90%] mx-auto"
           >
             {isLogin
               ? "Initialize session to merge with the best teams."
@@ -269,7 +252,7 @@ export default function AuthPage() {
         </div>
 
         {/* --- MODE TABS --- */}
-        <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-purple-50 border border-purple-200/70 mb-4">
+        <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-purple-50 dark:bg-white/5 border border-purple-200/70 dark:border-white/10 mb-4">
           <button
             type="button"
             onClick={() => {
@@ -277,7 +260,7 @@ export default function AuthPage() {
               setError("");
             }}
             className={`py-1.5 text-xs font-semibold rounded-lg transition-all ${
-              isLogin ? "bg-primary text-white shadow-sm" : "text-slate-600 hover:text-purple-700"
+              isLogin ? "bg-primary text-white shadow-sm" : "text-muted-foreground hover:text-foreground"
             }`}
           >
             Sign In
@@ -289,7 +272,7 @@ export default function AuthPage() {
               setError("");
             }}
             className={`py-1.5 text-xs font-semibold rounded-lg transition-all ${
-              !isLogin ? "bg-primary text-white shadow-sm" : "text-slate-600 hover:text-purple-700"
+              !isLogin ? "bg-primary text-white shadow-sm" : "text-muted-foreground hover:text-foreground"
             }`}
           >
             Create Account
@@ -301,7 +284,7 @@ export default function AuthPage() {
           <Button
             type="button"
             variant="outline"
-            className="w-full h-10 border-purple-200 bg-purple-50/60 hover:bg-purple-100/70 text-slate-800 font-medium rounded-xl flex items-center justify-center gap-2 transition-all"
+            className="w-full h-10 border-purple-200 dark:border-white/10 bg-purple-50/60 dark:bg-white/5 hover:bg-purple-100/70 dark:hover:bg-white/10 text-foreground font-medium rounded-xl flex items-center justify-center gap-2 transition-all"
             onClick={handleGoogleLogin}
           >
             <svg className="w-5 h-5" viewBox="0 0 24 24">
@@ -315,10 +298,10 @@ export default function AuthPage() {
           
           <div className="relative my-4">
             <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t border-purple-200/70" />
+              <span className="w-full border-t border-border" />
             </div>
             <div className="relative flex justify-center text-[10px] uppercase">
-              <span className="bg-white px-2 text-slate-400">Or access via email</span>
+              <span className="bg-card px-2 text-muted-foreground">Or access via email</span>
             </div>
           </div>
         </div>
@@ -329,17 +312,17 @@ export default function AuthPage() {
             <div className="space-y-1.5">
               <Label
                 htmlFor="name"
-                className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 ml-1"
+                className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground ml-1"
               >
                 Full Name
               </Label>
               <div className="relative group">
-                <User className="w-4 h-4 absolute left-3 top-3 text-slate-400 group-focus-within:text-primary transition-colors duration-300" />
+                <User className="w-4 h-4 absolute left-3 top-3 text-muted-foreground group-focus-within:text-primary transition-colors duration-300" />
                 <Input
                   id="name"
                   type="text"
                   placeholder="Aarav Sharma"
-                  className="bg-purple-50/40 border-purple-200 pl-9 h-10 text-slate-900 focus:bg-white focus:border-primary focus:ring-4 focus:ring-purple-500/10 transition-all duration-300 rounded-xl placeholder:text-slate-400 text-sm"
+                  className="bg-purple-50/40 dark:bg-white/5 border-purple-200 dark:border-white/10 pl-9 h-10 text-foreground focus:bg-background dark:focus:bg-white/10 focus:border-primary focus:ring-4 focus:ring-purple-500/10 transition-all duration-300 rounded-xl placeholder:text-muted-foreground/60 text-sm"
                   value={formData.name}
                   onChange={(e) =>
                     setFormData({ ...formData, name: e.target.value })
@@ -352,17 +335,17 @@ export default function AuthPage() {
           <div className="space-y-1.5">
             <Label
               htmlFor="identifier"
-              className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 ml-1"
+              className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground ml-1"
             >
               Dev ID / Email
             </Label>
             <div className="relative group">
-              <Mail className="w-4 h-4 absolute left-3 top-3 text-slate-400 group-focus-within:text-primary transition-colors duration-300" />
+              <Mail className="w-4 h-4 absolute left-3 top-3 text-muted-foreground group-focus-within:text-primary transition-colors duration-300" />
               <Input
                 id="identifier"
                 type="email"
                 placeholder="dev@git-together.com"
-                className="bg-purple-50/40 border-purple-200 pl-9 h-10 text-slate-900 focus:bg-white focus:border-primary focus:ring-4 focus:ring-purple-500/10 transition-all duration-300 rounded-xl placeholder:text-slate-400 text-sm"
+                className="bg-purple-50/40 dark:bg-white/5 border-purple-200 dark:border-white/10 pl-9 h-10 text-foreground focus:bg-background dark:focus:bg-white/10 focus:border-primary focus:ring-4 focus:ring-purple-500/10 transition-all duration-300 rounded-xl placeholder:text-muted-foreground/60 text-sm"
                 value={formData.identifier}
                 onChange={(e) =>
                   setFormData({ ...formData, identifier: e.target.value })
@@ -375,17 +358,17 @@ export default function AuthPage() {
           <div className="space-y-1.5">
             <Label
               htmlFor="password"
-              className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 ml-1"
+              className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground ml-1"
             >
               Access Key
             </Label>
             <div className="relative group">
-              <Lock className="w-4 h-4 absolute left-3 top-3 text-slate-400 group-focus-within:text-primary transition-colors duration-300" />
+              <Lock className="w-4 h-4 absolute left-3 top-3 text-muted-foreground group-focus-within:text-primary transition-colors duration-300" />
               <Input
                 id="password"
                 type="password"
                 placeholder="••••••••"
-                className="bg-purple-50/40 border-purple-200 pl-9 h-10 text-slate-900 focus:bg-white focus:border-primary focus:ring-4 focus:ring-purple-500/10 transition-all duration-300 rounded-xl placeholder:text-slate-400 text-sm"
+                className="bg-purple-50/40 dark:bg-white/5 border-purple-200 dark:border-white/10 pl-9 h-10 text-foreground focus:bg-background dark:focus:bg-white/10 focus:border-primary focus:ring-4 focus:ring-purple-500/10 transition-all duration-300 rounded-xl placeholder:text-muted-foreground/60 text-sm"
                 value={formData.password}
                 onChange={(e) =>
                   setFormData({ ...formData, password: e.target.value })
@@ -399,7 +382,7 @@ export default function AuthPage() {
             <motion.div
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="flex items-center gap-2 text-red-600 text-xs bg-red-50 p-2.5 rounded-xl border border-red-200"
+              className="flex items-center gap-2 text-red-600 dark:text-red-400 text-xs bg-red-50 dark:bg-red-500/10 p-2.5 rounded-xl border border-red-200 dark:border-red-500/20"
             >
               <AlertCircle className="w-3.5 h-3.5 shrink-0" />
               {error}
@@ -431,8 +414,8 @@ export default function AuthPage() {
           </Button>
         </form>
 
-        <div className="mt-6 pt-4 border-t border-purple-100 text-center text-xs">
-          <p className="text-slate-500">
+        <div className="mt-6 pt-4 border-t border-border text-center text-xs">
+          <p className="text-muted-foreground">
             Quick access? Use{" "}
             <span 
               onClick={handleGoogleLogin} 
