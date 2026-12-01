@@ -238,24 +238,30 @@ export function ChatInterface({ partner, isOpen, onClose }: ChatProps) {
     return content;
   };
 
-  const handleSend = async () => {
-    if (!newMessage.trim() || !myId || !partnerId || !socketRef.current) return;
+  const sendTextMessage = (text: string) => {
+    const clean = text.trim();
+    if (!clean || !myId || !partnerId || !socketRef.current) return;
 
     const msgData = {
       senderId: myId,
       receiverId: partnerId,
-      content: newMessage,
+      content: clean,
     };
 
     const tempMsg: Message = {
       sender: myId,
       receiver: partnerId,
-      content: newMessage,
+      content: clean,
       timestamp: new Date().toISOString(),
     };
 
     setMessages((prev) => [...prev, tempMsg]);
     socketRef.current.emit("send_message", msgData);
+  };
+
+  const handleSend = async () => {
+    if (!newMessage.trim()) return;
+    sendTextMessage(newMessage);
     setNewMessage("");
   };
 
@@ -391,6 +397,20 @@ export function ChatInterface({ partner, isOpen, onClose }: ChatProps) {
                 <p className="text-xs text-slate-500 dark:text-zinc-400 mt-2 leading-relaxed">
                   Send a message to {partnerName} to start the conversation.
                 </p>
+                <div className="flex flex-wrap justify-center gap-2 mt-4">
+                  {["Hi! 👋", "What stack are we building with?", "Let's squad up! 🚀"].map(
+                    (starter) => (
+                      <button
+                        key={starter}
+                        type="button"
+                        onClick={() => sendTextMessage(starter)}
+                        className="px-3 py-1.5 rounded-full text-xs font-medium bg-purple-100 dark:bg-primary/20 text-purple-800 dark:text-purple-200 border border-purple-200 dark:border-primary/30 hover:bg-purple-200 dark:hover:bg-primary/30 transition-colors"
+                      >
+                        {starter}
+                      </button>
+                    )
+                  )}
+                </div>
               </div>
             ) : (
               <div className="flex flex-col gap-4">

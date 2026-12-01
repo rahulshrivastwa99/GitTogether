@@ -1,4 +1,4 @@
-import { useState, useRef, useMemo } from "react";
+import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import {
@@ -24,13 +24,14 @@ import {
   Database,
   Shield,
   Smartphone,
-  Sparkles,
   CheckCircle2,
   Star,
   GitCommit,
   Flame,
   ExternalLink,
   AlertCircle,
+  Palette,
+  Eye,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -104,6 +105,18 @@ const modes = [
 
 const stepLabels = ["Basics & College", "Resume & GitHub", "Skills & Mode"];
 
+const GENZ_BIO_PRESETS = [
+  "Built on coffee, git commits & 2AM debugging ☕🔥",
+  "Shipping MVPs faster than your Wi-Fi reconnects 🚀",
+  "No sleep till prod stops throwing 500s 💀",
+  "Ctrl+C, Ctrl+V engineer — but make it clean code ✨",
+  "Turning Red Bull into TypeScript & WebSockets ⚡",
+  "Here for the win, free pizza & hackathon hoodies 🏆",
+  "Full-stack energy • React + Node + zero excuses 🧠",
+  "UI perfectionist & backend bug hunter 🛠️",
+  "Breaking prod locally so our squad ships smoothly 😎",
+];
+
 const avatarGradients = [
   "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
   "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)",
@@ -155,19 +168,6 @@ const Onboarding = () => {
     linkedin: "",
     portfolio: "",
   });
-
-  const particles = useMemo(
-    () =>
-      Array.from({ length: 16 }, () => ({
-        y: Math.random() * 100,
-        x: Math.random() * 50 - 25,
-        duration: Math.random() * 10 + 10,
-        delay: Math.random() * 10,
-        top: `${Math.random() * 100}%`,
-        left: `${Math.random() * 100}%`,
-      })),
-    []
-  );
 
   const mergeSkills = (incoming: string[]) => {
     if (!incoming || incoming.length === 0) return;
@@ -477,20 +477,6 @@ const Onboarding = () => {
         />
       </div>
 
-      {/* 2. Memoized Floating Particles */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
-        {particles.map((p, i) => (
-          <motion.div
-            key={i}
-            initial={{ opacity: 0, y: p.y }}
-            animate={{ opacity: [0, 0.7, 0], y: -100, x: p.x }}
-            transition={{ duration: p.duration, repeat: Infinity, delay: p.delay }}
-            className="absolute w-1 h-1 bg-primary/50 dark:bg-white rounded-full blur-[1px]"
-            style={{ top: p.top, left: p.left }}
-          />
-        ))}
-      </div>
-
       <div className="relative z-10 w-full min-h-screen flex flex-col">
         <Navbar />
 
@@ -650,19 +636,37 @@ const Onboarding = () => {
                                   <div className="flex items-center gap-2"><Terminal className="w-4 h-4 text-gray-400" /><span>DevOps Engineer</span></div>
                                 </SelectItem>
                                 <SelectItem value="Design">
-                                  <div className="flex items-center gap-2"><Sparkles className="w-4 h-4 text-cyan-400" /><span>UI / UX Designer</span></div>
+                                  <div className="flex items-center gap-2"><Palette className="w-4 h-4 text-cyan-400" /><span>UI / UX Designer</span></div>
                                 </SelectItem>
                               </SelectContent>
                             </Select>
                           </div>
 
                           <div className="space-y-1.5">
-                            <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground ml-1">
-                              Short Bio
-                            </Label>
+                            <div className="flex items-center justify-between gap-2">
+                              <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground ml-1">
+                                Short Bio
+                              </Label>
+                              <Select
+                                onValueChange={(preset) =>
+                                  setProfileData({ ...profileData, bio: preset })
+                                }
+                              >
+                                <SelectTrigger className="h-7 w-[170px] text-[11px] bg-primary/10 border-primary/30 text-primary rounded-lg px-2.5">
+                                  <SelectValue placeholder="⚡ Pick GenZ Bio" />
+                                </SelectTrigger>
+                                <SelectContent className="bg-card dark:bg-black/95 border-border dark:border-white/10 backdrop-blur-xl max-w-[300px]">
+                                  {GENZ_BIO_PRESETS.map((preset) => (
+                                    <SelectItem key={preset} value={preset} className="text-xs">
+                                      {preset}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            </div>
                             <div className="relative">
                               <Textarea
-                                placeholder="Build scalable systems..."
+                                placeholder="Pick a preset above or write your own coding bio..."
                                 maxLength={160}
                                 className="bg-background/70 dark:bg-black/25 border-border dark:border-white/10 text-foreground h-11 min-h-[44px] rounded-xl transition-all resize-none pt-2.5 pr-12 focus:bg-background dark:focus:bg-black/40 focus:border-primary/50"
                                 value={profileData.bio}
@@ -680,7 +684,7 @@ const Onboarding = () => {
                     </motion.div>
                   )}
 
-                  {/* STEP 2: RESUME PARSER + MANDATORY GITHUB ANALYZER */}
+                  {/* STEP 2: SIMPLE RESUME PARSER + MANDATORY GITHUB */}
                   {step === 2 && (
                     <motion.div
                       key="step2"
@@ -689,134 +693,146 @@ const Onboarding = () => {
                       exit={{ opacity: 0, x: -20 }}
                       className="w-full"
                     >
-                      <div className="text-center mb-6">
-                        <h1 className="text-3xl font-bold text-foreground dark:bg-clip-text dark:text-transparent dark:bg-gradient-to-br dark:from-white dark:via-white dark:to-white/60 mb-1.5">
-                          Resume & GitHub Proof
+                      <div className="text-center mb-5">
+                        <h1 className="text-3xl font-bold text-foreground dark:bg-clip-text dark:text-transparent dark:bg-gradient-to-br dark:from-white dark:via-white dark:to-white/60 mb-1">
+                          Resume & GitHub
                         </h1>
                         <p className="text-muted-foreground text-sm">
-                          Upload your resume to auto-extract skills & links, then verify GitHub for your Dev Score.
+                          Upload your PDF resume (optional) and verify GitHub for your Dev Score.
                         </p>
                       </div>
 
-                      <div className="space-y-5">
-                        {/* Resume Upload */}
-                        <div className="space-y-2.5">
+                      <div className="space-y-4">
+                        {/* Simple Resume Upload */}
+                        <div className="space-y-2">
                           <div className="flex items-center justify-between">
-                            <Label className="text-xs uppercase tracking-widest text-muted-foreground ml-1">
-                              Resume / CV (PDF — Optional Fast-Track)
+                            <Label className="text-xs uppercase tracking-wider text-muted-foreground ml-1">
+                              Resume PDF (Optional)
                             </Label>
-                            <span className="text-[11px] text-primary flex items-center gap-1">
-                              <Sparkles className="w-3 h-3" /> Text + Hyperlink Extractor
-                            </span>
+                            {!resumeFile && (
+                              <button
+                                type="button"
+                                onClick={handleSampleResume}
+                                className="text-xs text-primary hover:underline font-medium"
+                              >
+                                Try Sample PDF
+                              </button>
+                            )}
                           </div>
 
                           {!resumeFile ? (
-                            <div className="space-y-2">
-                              <motion.div
-                                whileHover={{ scale: 1.01 }}
-                                onDragOver={(e) => {
-                                  e.preventDefault();
-                                  setIsDragging(true);
-                                }}
-                                onDragLeave={() => setIsDragging(false)}
-                                onDrop={handleDrop}
-                                onClick={() => fileInputRef.current?.click()}
-                                className={cn(
-                                  "border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition-all",
-                                  isDragging
-                                    ? "border-primary bg-primary/10"
-                                    : "border-border dark:border-white/10 hover:border-primary/40 hover:bg-primary/5 dark:hover:bg-white/5"
-                                )}
-                              >
-                                <input
-                                  type="file"
-                                  ref={fileInputRef}
-                                  className="hidden"
-                                  accept=".pdf,application/pdf"
-                                  onChange={handleFileSelect}
-                                />
-                                <Upload className="w-7 h-7 text-primary mx-auto mb-2" />
-                                <h3 className="text-sm font-semibold">
-                                  Drop PDF resume or click to upload
-                                </h3>
-                                <p className="text-xs text-muted-foreground mt-0.5">
-                                  Auto-detects skills, hidden GitHub/LinkedIn links & role
-                                </p>
-                              </motion.div>
-                              <div className="flex justify-center">
-                                <button
-                                  type="button"
-                                  onClick={handleSampleResume}
-                                  className="text-xs text-primary/90 hover:text-primary underline underline-offset-4 flex items-center gap-1.5 transition-colors"
-                                >
-                                  <Sparkles className="w-3 h-3" /> No PDF handy? Test live extraction with Sample Resume
-                                </button>
-                              </div>
-                            </div>
+                            <motion.div
+                              whileHover={{ scale: 1.005 }}
+                              onDragOver={(e) => {
+                                e.preventDefault();
+                                setIsDragging(true);
+                              }}
+                              onDragLeave={() => setIsDragging(false)}
+                              onDrop={handleDrop}
+                              onClick={() => fileInputRef.current?.click()}
+                              className={cn(
+                                "border-2 border-dashed rounded-2xl p-5 text-center cursor-pointer transition-all",
+                                isDragging
+                                  ? "border-primary bg-primary/10"
+                                  : "border-border dark:border-white/10 hover:border-primary/40 hover:bg-primary/5 dark:hover:bg-white/5"
+                              )}
+                            >
+                              <input
+                                type="file"
+                                ref={fileInputRef}
+                                className="hidden"
+                                accept=".pdf,application/pdf"
+                                onChange={handleFileSelect}
+                              />
+                              <Upload className="w-6 h-6 text-primary mx-auto mb-1.5" />
+                              <p className="text-sm font-semibold">
+                                Drop PDF resume or click to upload
+                              </p>
+                              <p className="text-xs text-muted-foreground mt-0.5">
+                                Auto-fills skills & links
+                              </p>
+                            </motion.div>
                           ) : (
-                            <div className="space-y-2.5">
-                              <div className="flex items-center justify-between p-3.5 border border-primary/20 bg-primary/5 rounded-2xl">
-                                <div className="flex items-center gap-3 min-w-0">
+                            <div className="space-y-2">
+                              <div className="flex items-center justify-between p-3 border border-primary/25 bg-primary/5 rounded-2xl">
+                                <div className="flex items-center gap-2.5 min-w-0">
                                   <FileText className="w-5 h-5 text-primary shrink-0" />
                                   <div className="min-w-0">
-                                    <p className="text-sm font-medium truncate max-w-[260px]">
+                                    <p className="text-sm font-medium truncate max-w-[230px]">
                                       {resumeFile.name}
                                     </p>
                                     {extractedSummary && (
-                                      <p className="text-xs text-emerald-400 flex items-center gap-1 mt-0.5">
+                                      <p className="text-xs text-emerald-500 dark:text-emerald-400 flex items-center gap-1 mt-0.5">
                                         <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                                         {extractedSummary}
                                       </p>
                                     )}
                                   </div>
                                 </div>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  disabled={analyzing}
-                                  onClick={() => {
-                                    setResumeFile(null);
-                                    setResumeParsed(false);
-                                    setExtractedSummary(null);
-                                    setTerminalLogs([]);
-                                  }}
-                                  className="h-8 w-8 hover:bg-red-500/10 text-muted-foreground hover:text-red-500"
-                                >
-                                  <X className="h-4 w-4" />
-                                </Button>
+                                <div className="flex items-center gap-1 shrink-0">
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => {
+                                      const url = URL.createObjectURL(resumeFile);
+                                      window.open(url, "_blank", "noopener,noreferrer");
+                                    }}
+                                    className="h-8 px-2.5 text-xs text-primary hover:bg-primary/10"
+                                  >
+                                    <Eye className="h-3.5 w-3.5 mr-1" /> Preview
+                                  </Button>
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    disabled={analyzing}
+                                    onClick={() => {
+                                      setResumeFile(null);
+                                      setResumeParsed(false);
+                                      setExtractedSummary(null);
+                                      setTerminalLogs([]);
+                                    }}
+                                    className="h-8 w-8 hover:bg-red-500/10 text-muted-foreground hover:text-red-500"
+                                  >
+                                    <X className="h-4 w-4" />
+                                  </Button>
+                                </div>
                               </div>
 
                               {analyzing && (
-                                <div className="bg-zinc-900 dark:bg-black/60 border border-primary/30 rounded-xl p-3.5 font-mono text-xs space-y-1">
-                                  <div className="flex items-center gap-2 text-primary pb-1 border-b border-white/10">
+                                <div className="bg-zinc-900 dark:bg-black/60 border border-primary/30 rounded-xl p-3 font-mono text-xs space-y-1">
+                                  <div className="flex items-center gap-2 text-primary">
                                     <Cpu className="w-3.5 h-3.5 animate-spin" />
-                                    <span>EXTRACTING RESUME & GITHUB...</span>
+                                    <span>{terminalLogs[terminalLogs.length - 1] || "Extracting resume..."}</span>
                                   </div>
-                                  {terminalLogs.map((log, i) => (
-                                    <div key={i} className="text-emerald-400">&gt; {log}</div>
-                                  ))}
                                 </div>
                               )}
                             </div>
                           )}
                         </div>
 
-                        {/* Mandatory GitHub Input + Live Dev Score Card */}
+                        {/* Mandatory GitHub Input + Dev Score */}
                         <div className="space-y-2 pt-3 border-t border-border dark:border-white/10">
                           <div className="flex items-center justify-between">
-                            <Label className="text-xs uppercase tracking-widest text-foreground font-semibold ml-1 flex items-center gap-1.5">
+                            <Label className="text-xs uppercase tracking-wider text-foreground font-semibold ml-1 flex items-center gap-1">
                               GitHub Profile <span className="text-red-500">*</span>
                             </Label>
-                            <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
-                              Required for Dev Score
-                            </span>
+                            <a
+                              href="https://github.com/signup"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-[11px] text-primary hover:underline inline-flex items-center gap-1 font-medium"
+                            >
+                              No GitHub? Create one <ExternalLink className="w-3 h-3" />
+                            </a>
                           </div>
 
                           <div className="flex gap-2">
                             <div className="relative group flex-1">
                               <Github className="absolute left-3.5 top-3.5 h-4 w-4 text-muted-foreground group-focus-within:text-foreground transition-colors" />
                               <Input
-                                placeholder="https://github.com/username or username"
+                                placeholder="github.com/username or username"
                                 className="bg-background/70 dark:bg-black/25 border-border dark:border-white/15 text-foreground pl-10 h-11 rounded-xl focus:border-primary/50 focus:bg-background dark:focus:bg-black/40 transition-all"
                                 value={profileData.github}
                                 onChange={(e) => {
@@ -836,24 +852,9 @@ const Onboarding = () => {
                               {analyzingGithub ? (
                                 <Loader2 className="w-4 h-4 animate-spin" />
                               ) : (
-                                "Analyze & Score"
+                                "Analyze"
                               )}
                             </Button>
-                          </div>
-
-                          {/* Mandatory Helper / Signup Callout */}
-                          <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-muted/60 dark:bg-white/5 border border-border dark:border-white/10 text-xs text-muted-foreground">
-                            <span>
-                              Don't have a GitHub account? Make one now to unlock your Dev Score & squad ranking.
-                            </span>
-                            <a
-                              href="https://github.com/signup"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-primary hover:underline font-semibold inline-flex items-center gap-1 shrink-0"
-                            >
-                              Create GitHub Account <ExternalLink className="w-3 h-3" />
-                            </a>
                           </div>
 
                           {githubError && (
@@ -863,77 +864,70 @@ const Onboarding = () => {
                             </div>
                           )}
 
-                          {/* Live Extracted GitHub Dev Score Card */}
+                          {/* Compact GitHub Dev Score Summary */}
                           {githubStats && githubStats.valid && (
-                            <div className="p-4 rounded-2xl bg-gradient-to-br from-emerald-500/10 via-primary/10 to-transparent border border-emerald-500/30 space-y-3">
+                            <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 space-y-2.5">
                               <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2.5">
-                                  <Github className="w-5 h-5 text-foreground" />
-                                  <div>
-                                    <p className="text-sm font-bold text-foreground">
-                                      @{githubStats.username}
-                                    </p>
-                                    <p className="text-[11px] text-emerald-600 dark:text-emerald-400">
-                                      Verified • {githubStats.activityLevel} Activity
-                                    </p>
-                                  </div>
+                                <div className="flex items-center gap-2">
+                                  <Github className="w-4 h-4 text-foreground" />
+                                  <span className="text-sm font-bold text-foreground">
+                                    @{githubStats.username}
+                                  </span>
+                                  <span className="text-[11px] text-emerald-600 dark:text-emerald-400">
+                                    • {githubStats.activityLevel}
+                                  </span>
                                 </div>
-                                <div className="text-right">
-                                  <div className="text-xl font-black text-emerald-600 dark:text-emerald-400 leading-none">
-                                    {githubStats.devScore}/100
-                                  </div>
-                                  <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                                    Dev Score
-                                  </div>
-                                </div>
+                                <span className="text-base font-black text-emerald-600 dark:text-emerald-400">
+                                  {githubStats.devScore}/100 Score
+                                </span>
                               </div>
 
-                              <div className="grid grid-cols-4 gap-2 text-center">
-                                <div className="p-2 rounded-xl bg-background/70 dark:bg-black/30 border border-border dark:border-white/5">
-                                  <div className="text-sm font-bold text-foreground">{githubStats.publicRepos}</div>
+                              <div className="grid grid-cols-4 gap-2 text-center text-xs">
+                                <div className="p-1.5 rounded-lg bg-background/70 dark:bg-black/30">
+                                  <div className="font-bold text-foreground">{githubStats.publicRepos}</div>
                                   <div className="text-[10px] text-muted-foreground">Repos</div>
                                 </div>
-                                <div className="p-2 rounded-xl bg-background/70 dark:bg-black/30 border border-border dark:border-white/5">
-                                  <div className="text-sm font-bold text-amber-500 dark:text-yellow-400 flex items-center justify-center gap-1">
+                                <div className="p-1.5 rounded-lg bg-background/70 dark:bg-black/30">
+                                  <div className="font-bold text-amber-500 flex items-center justify-center gap-1">
                                     <Star className="w-3 h-3" />{githubStats.totalStars}
                                   </div>
                                   <div className="text-[10px] text-muted-foreground">Stars</div>
                                 </div>
-                                <div className="p-2 rounded-xl bg-background/70 dark:bg-black/30 border border-border dark:border-white/5">
-                                  <div className="text-sm font-bold text-cyan-600 dark:text-cyan-400 flex items-center justify-center gap-1">
+                                <div className="p-1.5 rounded-lg bg-background/70 dark:bg-black/30">
+                                  <div className="font-bold text-cyan-500 flex items-center justify-center gap-1">
                                     <GitCommit className="w-3 h-3" />{githubStats.totalCommits}
                                   </div>
                                   <div className="text-[10px] text-muted-foreground">Commits</div>
                                 </div>
-                                <div className="p-2 rounded-xl bg-background/70 dark:bg-black/30 border border-border dark:border-white/5">
-                                  <div className="text-sm font-bold text-orange-500 dark:text-orange-400 flex items-center justify-center gap-1">
+                                <div className="p-1.5 rounded-lg bg-background/70 dark:bg-black/30">
+                                  <div className="font-bold text-orange-500 flex items-center justify-center gap-1">
                                     <Flame className="w-3 h-3" />{githubStats.activeDays}d
                                   </div>
                                   <div className="text-[10px] text-muted-foreground">Active</div>
                                 </div>
                               </div>
-
-                              {githubStats.topLanguages?.length > 0 && (
-                                <div className="flex flex-wrap items-center gap-1.5">
-                                  <span className="text-[10px] uppercase tracking-wider text-muted-foreground mr-1">
-                                    Languages:
-                                  </span>
-                                  {githubStats.topLanguages.map((lang) => (
-                                    <span
-                                      key={lang}
-                                      className="px-2 py-0.5 rounded-md bg-muted dark:bg-white/10 text-foreground text-[11px]"
-                                    >
-                                      {lang}
-                                    </span>
-                                  ))}
-                                </div>
-                              )}
                             </div>
                           )}
                         </div>
 
-                        {/* Optional Social Links */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {/* Optional Portfolio & LinkedIn */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
+                          <div className="space-y-1">
+                            <Label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground ml-1">
+                              Portfolio URL (Optional)
+                            </Label>
+                            <div className="relative group">
+                              <Globe className="absolute left-3.5 top-3 h-4 w-4 text-muted-foreground group-focus-within:text-emerald-500 transition-colors" />
+                              <Input
+                                placeholder="https://myportfolio.dev"
+                                className="bg-background/70 dark:bg-black/25 border-border dark:border-white/10 text-foreground pl-10 h-10 rounded-xl focus:border-emerald-500/50 transition-all text-sm"
+                                value={profileData.portfolio}
+                                onChange={(e) =>
+                                  setProfileData({ ...profileData, portfolio: e.target.value })
+                                }
+                              />
+                            </div>
+                          </div>
                           <div className="space-y-1">
                             <Label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground ml-1">
                               LinkedIn (Optional)
@@ -942,26 +936,10 @@ const Onboarding = () => {
                               <Linkedin className="absolute left-3.5 top-3 h-4 w-4 text-muted-foreground group-focus-within:text-blue-500 transition-colors" />
                               <Input
                                 placeholder="linkedin.com/in/..."
-                                className="bg-background/70 dark:bg-black/25 border-border dark:border-white/10 text-foreground pl-10 h-10 rounded-xl focus:border-blue-500/50 focus:bg-background dark:focus:bg-black/40 transition-all text-sm"
+                                className="bg-background/70 dark:bg-black/25 border-border dark:border-white/10 text-foreground pl-10 h-10 rounded-xl focus:border-blue-500/50 transition-all text-sm"
                                 value={profileData.linkedin}
                                 onChange={(e) =>
                                   setProfileData({ ...profileData, linkedin: e.target.value })
-                                }
-                              />
-                            </div>
-                          </div>
-                          <div className="space-y-1">
-                            <Label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground ml-1">
-                              Portfolio (Optional)
-                            </Label>
-                            <div className="relative group">
-                              <Globe className="absolute left-3.5 top-3 h-4 w-4 text-muted-foreground group-focus-within:text-green-500 transition-colors" />
-                              <Input
-                                placeholder="mywebsite.com"
-                                className="bg-background/70 dark:bg-black/25 border-border dark:border-white/10 text-foreground pl-10 h-10 rounded-xl focus:border-green-500/50 focus:bg-background dark:focus:bg-black/40 transition-all text-sm"
-                                value={profileData.portfolio}
-                                onChange={(e) =>
-                                  setProfileData({ ...profileData, portfolio: e.target.value })
                                 }
                               />
                             </div>

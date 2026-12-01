@@ -21,6 +21,8 @@ import {
   Globe,
   GraduationCap,
   X,
+  FileText,
+  Upload,
 } from "lucide-react";
 import {
   Select,
@@ -48,6 +50,7 @@ export default function Settings() {
     github: "",
     linkedin: "",
     portfolio: "",
+    resume: "",
     mode: "Chill",
     skills: [] as string[],
     karmaScore: 100,
@@ -79,6 +82,7 @@ export default function Settings() {
           github: u.github || "",
           linkedin: u.linkedin || "",
           portfolio: u.portfolio || "",
+          resume: u.resume || "",
           mode: normalizeMode(u.mode),
           skills: Array.isArray(u.skills) ? u.skills : [],
           karmaScore: u.karmaScore ?? 100,
@@ -141,6 +145,7 @@ export default function Settings() {
         github: formData.github,
         linkedin: formData.linkedin,
         portfolio: formData.portfolio,
+        resume: formData.resume,
         mode: formData.mode,
         skills: formData.skills,
       };
@@ -392,6 +397,73 @@ export default function Settings() {
                       placeholder="https://mywebsite.com"
                     />
                   </div>
+                </div>
+              </div>
+
+              {/* RESUME PDF / URL */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="resume">Resume (PDF Upload or Link)</Label>
+                  {formData.resume && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (formData.resume.startsWith("data:")) {
+                          try {
+                            const [header, b64] = formData.resume.split(",");
+                            const mime = header.match(/data:(.*?);base64/)?.[1] || "application/pdf";
+                            const binary = atob(b64);
+                            const bytes = new Uint8Array(binary.length);
+                            for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+                            const url = URL.createObjectURL(new Blob([bytes], { type: mime }));
+                            window.open(url, "_blank", "noopener,noreferrer");
+                          } catch {}
+                        } else {
+                          const link = formData.resume.startsWith("http")
+                            ? formData.resume
+                            : `https://${formData.resume}`;
+                          window.open(link, "_blank", "noopener,noreferrer");
+                        }
+                      }}
+                      className="text-xs text-primary hover:underline font-medium"
+                    >
+                      Preview Current Resume
+                    </button>
+                  )}
+                </div>
+                <div className="flex gap-2">
+                  <div className="relative flex-1">
+                    <FileText className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      id="resume"
+                      value={formData.resume.startsWith("data:") ? "Uploaded PDF Resume" : formData.resume}
+                      readOnly={formData.resume.startsWith("data:")}
+                      onChange={handleChange}
+                      className="pl-9"
+                      placeholder="Paste resume URL or upload PDF..."
+                    />
+                  </div>
+                  <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 rounded-md border border-input bg-background hover:bg-accent text-xs font-medium shrink-0">
+                    <Upload className="w-3.5 h-3.5" />
+                    Upload PDF
+                    <input
+                      type="file"
+                      accept=".pdf,application/pdf"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                          if (typeof reader.result === "string") {
+                            setFormData((prev) => ({ ...prev, resume: reader.result as string }));
+                            toast.success("Resume PDF ready — click Save Changes!");
+                          }
+                        };
+                        reader.readAsDataURL(file);
+                      }}
+                    />
+                  </label>
                 </div>
               </div>
 

@@ -817,7 +817,7 @@ app.get("/api/requests", verifyToken, async (req, res) => {
     const received = await User.find({
       swipedRight: myId,
       _id: { $nin: [...matchIds, ...leftIds, myId] },
-    }).select("name college role bio skills avatarGradient karmaScore devScore githubStats mode github linkedin portfolio");
+    }).select("name college role bio skills avatarGradient karmaScore devScore githubStats mode github linkedin portfolio resume");
 
     const sent = await User.find({
       _id: {
@@ -825,7 +825,7 @@ app.get("/api/requests", verifyToken, async (req, res) => {
           (id) => !matchIds.includes(id.toString()),
         ),
       },
-    }).select("name college role bio skills avatarGradient karmaScore devScore githubStats mode github linkedin portfolio");
+    }).select("name college role bio skills avatarGradient karmaScore devScore githubStats mode github linkedin portfolio resume");
 
     res.json({ received, sent });
   } catch (err) {
@@ -884,11 +884,36 @@ app.post("/api/swipe", verifyToken, async (req, res) => {
         bio: currentUser.bio,
         skills: currentUser.skills,
         karmaScore: currentUser.karmaScore,
+        devScore: currentUser.devScore,
+        githubStats: currentUser.githubStats,
         github: currentUser.github,
         linkedin: currentUser.linkedin,
         portfolio: currentUser.portfolio,
+        resume: currentUser.resume,
         mode: currentUser.mode,
       });
+
+      // Auto-send initial "Hi!" greeting in the Socket chat room if no prior history exists
+      try {
+        const existingMsg = await Message.findOne({
+          $or: [
+            { sender: currentUserId, receiver: targetUserId },
+            { sender: targetUserId, receiver: currentUserId },
+          ],
+        });
+        if (!existingMsg) {
+          const autoHi = new Message({
+            sender: currentUserId,
+            receiver: targetUserId,
+            content: "Hi! 👋 We matched on GitTogether — let's build something awesome together!",
+          });
+          await autoHi.save();
+          io.to(targetUserId).emit("receive_message", autoHi);
+          io.to(currentUserId).emit("receive_message", autoHi);
+        }
+      } catch {
+        // Non-fatal: match still succeeds even if greeting save fails
+      }
 
       return res.json({ match: true });
     }
@@ -903,7 +928,7 @@ app.get("/api/matches", verifyToken, async (req, res) => {
   try {
     const currentUser = await User.findById(req.user.id).populate(
       "matches",
-      "name college role bio skills avatarGradient karmaScore devScore githubStats github linkedin portfolio mode",
+      "name college role bio skills avatarGradient karmaScore devScore githubStats github linkedin portfolio resume mode",
     );
 
     if (!currentUser) {
@@ -1692,6 +1717,7 @@ app.put("/api/user/update", verifyToken, async (req, res) => {
       "github",
       "linkedin",
       "portfolio",
+      "resume",
       "mode",
       "skills",
     ];

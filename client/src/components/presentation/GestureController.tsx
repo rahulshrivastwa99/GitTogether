@@ -36,8 +36,8 @@ export default function GestureController({
 
         handLandmarkerRef.current = handLandmarker;
         setIsLoaded(true);
-      } catch (error) {
-        console.error("Error initializing vision tracker:", error);
+      } catch {
+        // Vision tracker initialization failed (camera/GPU unavailable)
       }
     };
 

@@ -24,6 +24,7 @@ export function MatchDialog({
 }: MatchDialogProps) {
   const { width, height } = useWindowSize();
   const [showConfetti, setShowConfetti] = useState(false);
+  const [confettiRecycle, setConfettiRecycle] = useState(true);
 
   // 🎵 Celebration Sound Effect (Premium Match Sound)
   const playCelebrationSound = () => {
@@ -77,20 +78,29 @@ export function MatchDialog({
     }
   };
 
-  // Trigger confetti and sound when modal opens
+  // Trigger ~7.5s continuous confetti celebration and sound when modal opens
   useEffect(() => {
     if (isOpen) {
       setShowConfetti(true);
-      // Play celebration sound
+      setConfettiRecycle(true);
       playCelebrationSound();
-      
-      // Stop confetti after 5 seconds for better performance
-      const timer = setTimeout(() => {
+
+      // Keep spawning confetti for 5.5s, then let remaining pieces drift down until 8s
+      const stopRecycleTimer = setTimeout(() => {
+        setConfettiRecycle(false);
+      }, 5500);
+
+      const hideTimer = setTimeout(() => {
         setShowConfetti(false);
-      }, 5000);
-      return () => clearTimeout(timer);
+      }, 8000);
+
+      return () => {
+        clearTimeout(stopRecycleTimer);
+        clearTimeout(hideTimer);
+      };
     } else {
       setShowConfetti(false);
+      setConfettiRecycle(false);
     }
   }, [isOpen]);
 
@@ -106,7 +116,7 @@ export function MatchDialog({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="absolute inset-0 bg-purple-950/30 backdrop-blur-sm"
+            className="absolute inset-0 bg-purple-950/30 dark:bg-black/75 backdrop-blur-sm"
           />
 
           {/* Confetti Celebration Effect 🎉 */}
@@ -114,12 +124,12 @@ export function MatchDialog({
             <Confetti
               width={width}
               height={height}
-              recycle={false}
-              numberOfPieces={300}
-              gravity={0.3}
-              initialVelocityY={20}
+              recycle={confettiRecycle}
+              numberOfPieces={380}
+              gravity={0.22}
+              initialVelocityY={18}
               colors={['#ec4899', '#a855f7', '#06b6d4', '#f59e0b', '#10b981', '#3b82f6']}
-              style={{ position: 'fixed', top: 0, left: 0, pointerEvents: 'none' }}
+              style={{ position: 'fixed', top: 0, left: 0, pointerEvents: 'none', zIndex: 110 }}
             />
           )}
 
@@ -184,12 +194,15 @@ export function MatchDialog({
 
               {/* Action Buttons */}
               <div className="space-y-3">
+                <p className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                  We've dropped an automatic Hi! in your live chat room 💬
+                </p>
                 <Button
                   onClick={onStartChat} // 🔥 ATTACH HANDLER HERE
                   className="w-full h-12 text-lg rounded-full bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-700 hover:to-purple-700 text-white shadow-lg group"
                 >
                   <MessageCircle className="w-5 h-5 mr-2 group-hover:animate-bounce" />
-                  Send a Message
+                  Start Chatting
                 </Button>
 
                 <Button

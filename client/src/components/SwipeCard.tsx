@@ -5,7 +5,7 @@ import {
   PanInfo,
   animate,
 } from "framer-motion";
-import React, { forwardRef } from "react";
+import React, { forwardRef, useState, useEffect } from "react";
 import {
   Github,
   Linkedin,
@@ -16,6 +16,8 @@ import {
   MapPin,
   User as UserIcon,
   Activity,
+  FileText,
+  ExternalLink,
 } from "lucide-react";
 import {
   Dialog,
@@ -26,6 +28,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import API_BASE_URL from "@/lib/api";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -67,6 +70,47 @@ export const SwipeCard = forwardRef<HTMLDivElement, SwipeCardProps>(
     const distanceInKm = (user as any).dist?.calculated
       ? ((user as any).dist.calculated / 1000).toFixed(1)
       : null;
+
+    const [resumePreviewOpen, setResumePreviewOpen] = useState(false);
+    const [resumeObjectUrl, setResumeObjectUrl] = useState<string | null>(null);
+
+    useEffect(() => {
+      if (!resumePreviewOpen || !user.resume) {
+        setResumeObjectUrl(null);
+        return;
+      }
+
+      if (!user.resume.startsWith("data:")) {
+        const normalized = user.resume.startsWith("http")
+          ? user.resume
+          : `https://${user.resume}`;
+        setResumeObjectUrl(normalized);
+        return;
+      }
+
+      try {
+        const [header, b64] = user.resume.split(",");
+        const mime = header.match(/data:(.*?);base64/)?.[1] || "application/pdf";
+        const binary = atob(b64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        const blob = new Blob([bytes], { type: mime });
+        const objectUrl = URL.createObjectURL(blob);
+        setResumeObjectUrl(objectUrl);
+        return () => URL.revokeObjectURL(objectUrl);
+      } catch {
+        setResumeObjectUrl(null);
+      }
+    }, [resumePreviewOpen, user.resume]);
+
+    const handlePreviewResume = (e: React.MouseEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!user.resume) return;
+      setResumePreviewOpen(true);
+    };
 
     // --- FUNCTIONALITY: LINK HANDLER (Supports http(s) and base64 PDF Data URLs) ---
     const openLink = (e: React.MouseEvent, url?: string) => {
@@ -279,37 +323,45 @@ export const SwipeCard = forwardRef<HTMLDivElement, SwipeCardProps>(
                         </div>
 
                         {/* Social Links / Action Bar */}
-                        <div className="flex justify-end pt-4 gap-3 relative z-20">
-                          {user.github && (
-                            <button
-                              onClick={(e) => openLink(e, user.github)}
-                              className="p-2 bg-purple-50 dark:bg-white/5 border border-purple-200 dark:border-white/10 rounded-full hover:bg-purple-100 dark:hover:bg-white/10 transition-colors"
-                            >
-                              <Github className="w-5 h-5 text-slate-700 dark:text-white" />
-                            </button>
-                          )}
-                          {user.linkedin && (
-                            <button
-                              onClick={(e) => openLink(e, user.linkedin)}
-                              className="p-2 bg-purple-50 dark:bg-white/5 border border-purple-200 dark:border-white/10 rounded-full hover:bg-purple-100 dark:hover:bg-white/10 transition-colors"
-                            >
-                              <Linkedin className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-                            </button>
-                          )}
+                        <div className="flex flex-wrap justify-end pt-4 gap-2 relative z-20">
                           {user.portfolio && (
                             <button
+                              type="button"
                               onClick={(e) => openLink(e, user.portfolio)}
-                              className="p-2 bg-purple-50 dark:bg-white/5 border border-purple-200 dark:border-white/10 rounded-full hover:bg-purple-100 dark:hover:bg-white/10 transition-colors"
+                              className="px-3 py-1.5 bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 rounded-full hover:bg-emerald-100 dark:hover:bg-emerald-500/25 transition-colors inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300"
                             >
-                              <Globe className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                              <Globe className="w-3.5 h-3.5" />
+                              Portfolio
                             </button>
                           )}
                           {user.resume && (
                             <button
-                              onClick={(e) => openLink(e, user.resume)}
-                              className="p-2 bg-purple-50 dark:bg-white/5 border border-purple-200 dark:border-white/10 rounded-full hover:bg-purple-100 dark:hover:bg-white/10 transition-colors"
+                              type="button"
+                              onClick={handlePreviewResume}
+                              className="px-3 py-1.5 bg-purple-50 dark:bg-primary/15 border border-purple-200 dark:border-primary/30 rounded-full hover:bg-purple-100 dark:hover:bg-primary/25 transition-colors inline-flex items-center gap-1.5 text-xs font-semibold text-purple-700 dark:text-purple-300"
                             >
-                              <Code2 className="w-5 h-5 text-purple-700 dark:text-purple-400" />
+                              <FileText className="w-3.5 h-3.5" />
+                              Preview Resume
+                            </button>
+                          )}
+                          {user.github && (
+                            <button
+                              type="button"
+                              onClick={(e) => openLink(e, user.github)}
+                              className="p-2 bg-purple-50 dark:bg-white/5 border border-purple-200 dark:border-white/10 rounded-full hover:bg-purple-100 dark:hover:bg-white/10 transition-colors"
+                              title="GitHub"
+                            >
+                              <Github className="w-4 h-4 text-slate-700 dark:text-white" />
+                            </button>
+                          )}
+                          {user.linkedin && (
+                            <button
+                              type="button"
+                              onClick={(e) => openLink(e, user.linkedin)}
+                              className="p-2 bg-purple-50 dark:bg-white/5 border border-purple-200 dark:border-white/10 rounded-full hover:bg-purple-100 dark:hover:bg-white/10 transition-colors"
+                              title="LinkedIn"
+                            >
+                              <Linkedin className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                             </button>
                           )}
                         </div>
@@ -501,48 +553,89 @@ export const SwipeCard = forwardRef<HTMLDivElement, SwipeCardProps>(
                 </p>
               </div>
 
-              {/* Explicit button triggers for social links */}
-              <div className="flex justify-center gap-6 pt-2 pb-1 relative z-[100]">
-                {user.github && (
+              {/* Explicit button triggers for Resume, Portfolio & Social Links */}
+              <div className="flex flex-wrap justify-center items-center gap-2 pt-2 pb-1 relative z-[100]">
+                {user.resume && (
                   <button
                     type="button"
-                    onClick={(e) => openLink(e, user.github)}
-                    className="hover:scale-110 transition-transform cursor-pointer outline-none"
+                    onClick={handlePreviewResume}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-purple-100 dark:bg-primary/20 border border-purple-200 dark:border-primary/40 text-[11px] font-semibold text-purple-800 dark:text-purple-200 hover:bg-purple-200 dark:hover:bg-primary/30 transition-colors cursor-pointer"
                   >
-                    <Github className="w-5 h-5 text-slate-500 dark:text-zinc-400 hover:text-purple-700 dark:hover:text-white" />
-                  </button>
-                )}
-                {user.linkedin && (
-                  <button
-                    type="button"
-                    onClick={(e) => openLink(e, user.linkedin)}
-                    className="hover:scale-110 transition-transform cursor-pointer outline-none"
-                  >
-                    <Linkedin className="w-5 h-5 text-slate-500 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400" />
+                    <FileText className="w-3.5 h-3.5" /> Preview Resume
                   </button>
                 )}
                 {user.portfolio && (
                   <button
                     type="button"
                     onClick={(e) => openLink(e, user.portfolio)}
-                    className="hover:scale-110 transition-transform cursor-pointer outline-none"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 transition-colors cursor-pointer"
                   >
-                    <Globe className="w-5 h-5 text-slate-500 dark:text-zinc-400 hover:text-emerald-600 dark:hover:text-emerald-400" />
+                    <Globe className="w-3.5 h-3.5" /> Portfolio
                   </button>
                 )}
-                {user.resume && (
+                {user.github && (
                   <button
                     type="button"
-                    onClick={(e) => openLink(e, user.resume)}
-                    className="hover:scale-110 transition-transform cursor-pointer outline-none"
+                    onClick={(e) => openLink(e, user.github)}
+                    className="p-1.5 rounded-full hover:bg-muted dark:hover:bg-white/10 transition-colors cursor-pointer outline-none"
+                    title="GitHub"
                   >
-                    <Code2 className="w-5 h-5 text-slate-500 dark:text-zinc-400 hover:text-purple-700 dark:hover:text-purple-400" />
+                    <Github className="w-4 h-4 text-slate-500 dark:text-zinc-400 hover:text-purple-700 dark:hover:text-white" />
+                  </button>
+                )}
+                {user.linkedin && (
+                  <button
+                    type="button"
+                    onClick={(e) => openLink(e, user.linkedin)}
+                    className="p-1.5 rounded-full hover:bg-muted dark:hover:bg-white/10 transition-colors cursor-pointer outline-none"
+                    title="LinkedIn"
+                  >
+                    <Linkedin className="w-4 h-4 text-slate-500 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400" />
                   </button>
                 )}
               </div>
             </div>
           </div>
         </Card>
+
+        {/* IN-APP RESUME PREVIEW MODAL */}
+        <Dialog open={resumePreviewOpen} onOpenChange={setResumePreviewOpen}>
+          <DialogContent className="sm:max-w-3xl bg-white dark:bg-zinc-950 border-purple-200 dark:border-white/10 text-slate-900 dark:text-white p-5 rounded-2xl shadow-2xl">
+            <DialogHeader>
+              <div className="flex items-center justify-between pr-8">
+                <DialogTitle className="text-lg font-bold flex items-center gap-2">
+                  <FileText className="w-5 h-5 text-primary" />
+                  {user.name}'s Resume
+                </DialogTitle>
+                {user.resume && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={(e) => openLink(e, user.resume)}
+                    className="gap-1.5 text-xs"
+                  >
+                    Open Full Tab <ExternalLink className="w-3.5 h-3.5" />
+                  </Button>
+                )}
+              </div>
+              <DialogDescription className="text-xs text-muted-foreground">
+                Verified developer resume preview
+              </DialogDescription>
+            </DialogHeader>
+            {resumeObjectUrl ? (
+              <iframe
+                src={resumeObjectUrl}
+                title={`${user.name} Resume`}
+                className="w-full h-[65vh] rounded-xl border border-border bg-white"
+              />
+            ) : (
+              <div className="p-8 text-center text-sm text-muted-foreground">
+                Preview unavailable in embedded frame — click "Open Full Tab" above.
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
       </motion.div>
     );
   },

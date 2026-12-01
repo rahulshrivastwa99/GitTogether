@@ -57,7 +57,6 @@ export default function DeckViewer({ file }: DeckViewerProps) {
       (window as any).webkitSpeechRecognition;
 
     if (!SpeechRecognition) {
-      console.warn("Speech recognition is not supported in this browser.");
       return;
     }
 
@@ -80,7 +79,6 @@ export default function DeckViewer({ file }: DeckViewerProps) {
       const transcript = event.results[current][0].transcript
         .toLowerCase()
         .trim();
-      console.log("🗣️ Voice Command Heard:", transcript);
 
       if (transcript.includes("next")) {
         nextSlide();
