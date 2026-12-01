@@ -40,7 +40,7 @@ export function UserSearch({
 }: UserSearchProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="p-0 overflow-hidden shadow-2xl sm:max-w-3xl top-[20%] translate-y-0 border-slate-800 bg-slate-950">
+      <DialogContent className="p-0 overflow-hidden shadow-2xl sm:max-w-3xl top-[20%] translate-y-0 border-purple-200 bg-white">
         <DialogHeader className="sr-only">
           <DialogTitle>Search Developers</DialogTitle>
           <DialogDescription>
@@ -48,26 +48,26 @@ export function UserSearch({
           </DialogDescription>
         </DialogHeader>
 
-        <Command className="w-full bg-slate-950 h-[500px] flex flex-col">
+        <Command className="w-full bg-white h-[500px] flex flex-col">
           {/* 1. Large Header Search Input */}
-          <div className="flex items-center border-b border-slate-800 px-4">
-            <Search className="mr-3 h-5 w-5 shrink-0 text-slate-400" />
+          <div className="flex items-center border-b border-purple-100 px-4">
+            <Search className="mr-3 h-5 w-5 shrink-0 text-purple-500" />
             <CommandInput
               placeholder="Search developers by name, role, or skills..."
-              className="flex h-14 w-full rounded-md bg-transparent py-3 text-lg text-white outline-none placeholder:text-slate-500 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex h-14 w-full rounded-md bg-transparent py-3 text-lg text-slate-900 outline-none placeholder:text-slate-400 disabled:cursor-not-allowed disabled:opacity-50"
             />
           </div>
 
           {/* 2. Scrollable Results List */}
-          <CommandList className="flex-1 overflow-y-auto max-h-full p-2 bg-slate-950">
+          <CommandList className="flex-1 overflow-y-auto max-h-full p-2 bg-white">
             <CommandEmpty className="py-10 text-center text-slate-500">
-              <p className="text-lg font-semibold">No results found.</p>
+              <p className="text-lg font-semibold text-slate-700">No results found.</p>
               <p className="text-sm">Try searching for "React" or "Python".</p>
             </CommandEmpty>
 
             <CommandGroup
               heading="Developers"
-              className="text-slate-400 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-slate-500"
+              className="text-slate-500 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-purple-600"
             >
               {users.map((user) => (
                 <CommandItem
@@ -79,51 +79,44 @@ export function UserSearch({
                     onSelectUser(user.id);
                     onOpenChange(false);
                   }}
-                  // --- CSS FIXES FOR VISIBILITY ---
-                  // 1. data-[selected='true']:bg-slate-800 -> Uses Dark Grey instead of Blue for selection
-                  // 2. text-white -> Forces name to be white
-                  className="cursor-pointer flex items-center gap-4 p-3 rounded-xl mb-2 aria-selected:bg-slate-800 data-[selected='true']:bg-slate-800 transition-colors group"
+                  className="cursor-pointer flex items-center gap-4 p-3 rounded-xl mb-2 aria-selected:bg-purple-50 data-[selected='true']:bg-purple-50 transition-colors group"
                 >
                   {/* Avatar Icon */}
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-800 border border-slate-700 text-blue-400 group-data-[selected='true']:bg-slate-700 group-data-[selected='true']:text-blue-300">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-purple-100 border border-purple-200 text-purple-700 group-data-[selected='true']:bg-purple-200">
                     <User className="h-5 w-5" />
                   </div>
 
                   {/* Info Section */}
                   <div className="flex flex-col flex-1 min-w-0 gap-1">
                     <div className="flex items-center gap-3">
-                      {/* Name: Always White */}
-                      <span className="font-semibold text-base text-slate-100 group-data-[selected='true']:text-white">
+                      <span className="font-semibold text-base text-slate-900 group-data-[selected='true']:text-purple-950">
                         {user.name}
                       </span>
 
-                      {/* Role Badge: Blue Text on Dark BG */}
-                      <span className="flex items-center text-[10px] uppercase tracking-wider font-bold text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded border border-blue-500/20">
+                      <span className="flex items-center text-[10px] uppercase tracking-wider font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded border border-purple-200">
                         {user.role}
                       </span>
                     </div>
 
-                    {/* Tech Stack: Grey text on Dark BG */}
                     <div className="flex items-center gap-2 flex-wrap">
-                      <Code className="w-3 h-3 text-slate-500" />
+                      <Code className="w-3 h-3 text-slate-400" />
                       {user.techStack.slice(0, 4).map((skill) => (
                         <span
                           key={skill}
-                          className="text-xs text-slate-400 font-medium bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800 group-data-[selected='true']:bg-slate-950 group-data-[selected='true']:text-slate-300 group-data-[selected='true']:border-slate-700"
+                          className="text-xs text-purple-800 font-medium bg-purple-50 px-1.5 py-0.5 rounded border border-purple-200"
                         >
                           {skill}
                         </span>
                       ))}
                       {user.techStack.length > 4 && (
-                        <span className="text-xs text-slate-600 group-data-[selected='true']:text-slate-500">
+                        <span className="text-xs text-slate-500">
                           +{user.techStack.length - 4}
                         </span>
                       )}
                     </div>
                   </div>
 
-                  {/* "Select" Hint - Only visible on hover/select */}
-                  <div className="hidden sm:flex items-center gap-2 text-slate-600 opacity-0 group-data-[selected='true']:opacity-100 transition-opacity">
+                  <div className="hidden sm:flex items-center gap-2 text-purple-600 opacity-0 group-data-[selected='true']:opacity-100 transition-opacity">
                     <span className="text-xs font-medium">Select</span>
                     <CornerDownLeft className="h-3 w-3" />
                   </div>
@@ -131,12 +124,12 @@ export function UserSearch({
               ))}
             </CommandGroup>
 
-            <CommandSeparator className="my-2 border-slate-800" />
+            <CommandSeparator className="my-2 border-purple-100" />
 
             <CommandGroup heading="Actions" className="text-slate-500">
-              <CommandItem className="py-3 cursor-pointer aria-selected:bg-slate-800 data-[selected='true']:bg-slate-800 rounded-lg">
-                <Search className="mr-2 h-4 w-4" />
-                <span className="text-slate-300">Advanced Filter...</span>
+              <CommandItem className="py-3 cursor-pointer aria-selected:bg-purple-50 data-[selected='true']:bg-purple-50 rounded-lg">
+                <Search className="mr-2 h-4 w-4 text-purple-600" />
+                <span className="text-slate-700">Advanced Filter...</span>
               </CommandItem>
             </CommandGroup>
           </CommandList>

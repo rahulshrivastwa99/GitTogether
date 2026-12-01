@@ -733,9 +733,9 @@ export default function TeamAgreement() {
                         </h3>
                       </div>
                       {isEditingDisabled && (
-                        <div className="flex items-center gap-2 text-sm text-muted-foreground bg-yellow-50 dark:bg-yellow-900/20 px-3 py-1.5 rounded-md border border-yellow-200 dark:border-yellow-800">
-                          <AlertCircle className="w-4 h-4 text-yellow-600 dark:text-yellow-400" />
-                          <span className="text-yellow-700 dark:text-yellow-300">
+                        <div className="flex items-center gap-2 text-sm bg-amber-50 px-3 py-1.5 rounded-md border border-amber-200">
+                          <AlertCircle className="w-4 h-4 text-amber-600" />
+                          <span className="text-amber-800 font-medium">
                             {isContractFullySigned 
                               ? "Contract is locked - All members have signed"
                               : "You cannot edit after signing"}
@@ -971,8 +971,8 @@ export default function TeamAgreement() {
                 <div className="p-6 bg-muted/20 border-t flex flex-col md:flex-row justify-between items-center gap-4 no-print">
                   {teamData.agreement.status === "Draft" &&
                     teamData.agreement.signedMembers.length > 0 && (
-                      <div className="text-xs text-yellow-400 flex gap-2 items-center bg-yellow-500/10 border border-yellow-500/30 p-2.5 rounded-lg w-full md:w-auto">
-                        <AlertCircle className="w-4 h-4 shrink-0" />
+                      <div className="text-xs text-amber-800 flex gap-2 items-center bg-amber-50 border border-amber-200 p-2.5 rounded-lg w-full md:w-auto">
+                        <AlertCircle className="w-4 h-4 shrink-0 text-amber-600" />
                         Warning: Editing rules now will reset everyone's
                         signatures!
                       </div>
@@ -986,7 +986,7 @@ export default function TeamAgreement() {
                       <Button
                         disabled
                         variant="outline"
-                        className="text-emerald-400 border-emerald-500/30 bg-emerald-500/10"
+                        className="text-emerald-700 border-emerald-200 bg-emerald-50"
                       >
                         <Check className="w-4 h-4 mr-2" /> You Signed
                       </Button>

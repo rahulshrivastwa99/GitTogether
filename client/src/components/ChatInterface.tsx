@@ -266,7 +266,7 @@ export function ChatInterface({ partner, isOpen, onClose }: ChatProps) {
           initial={{ opacity: 0, scale: 0.9, y: 50, x: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0, x: 0 }}
           exit={{ opacity: 0, scale: 0.9, y: 50, x: 20 }}
-          className="fixed bottom-6 right-6 w-[360px] md:w-[420px] h-[600px] bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-[2.5rem] shadow-[0_20px_60px_rgba(0,0,0,0.2)] flex flex-col overflow-hidden z-[9999]"
+          className="fixed bottom-6 right-6 w-[360px] md:w-[420px] h-[600px] bg-white border border-purple-200 rounded-[2.5rem] shadow-[0_20px_60px_rgba(124,58,237,0.18)] flex flex-col overflow-hidden z-[9999]"
         >
           {/* HEADER (Unchanged) */}
           <div
@@ -362,18 +362,18 @@ export function ChatInterface({ partner, isOpen, onClose }: ChatProps) {
             </Button>
           </div>
           {/* MESSAGE CONTAINER */}
-          <div className="flex-1 p-5 overflow-y-auto space-y-4 bg-white dark:bg-zinc-900/10 scroll-smooth custom-scrollbar">
+          <div className="flex-1 p-5 overflow-y-auto space-y-4 bg-[#FAF8FF] scroll-smooth custom-scrollbar">
             {loading ? (
               <div className="flex flex-col justify-center items-center h-full gap-3">
-                <Loader2 className="animate-spin text-indigo-500 w-8 h-8" />
-                <p className="text-[10px] font-black text-zinc-400 uppercase tracking-widest">
+                <Loader2 className="animate-spin text-purple-600 w-8 h-8" />
+                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
                   Loading Chats...
                 </p>
               </div>
             ) : error ? (
               <div className="flex flex-col justify-center items-center h-full text-center px-4 gap-2">
-                <AlertCircle className="w-10 h-10 text-red-500/40" />
-                <p className="text-sm font-medium text-zinc-500">{error}</p>
+                <AlertCircle className="w-10 h-10 text-red-500/50" />
+                <p className="text-sm font-medium text-slate-500">{error}</p>
               </div>
             ) : messages.length === 0 ? (
               <div className="text-center py-12 px-8 flex flex-col justify-center h-full">
@@ -381,20 +381,20 @@ export function ChatInterface({ partner, isOpen, onClose }: ChatProps) {
                 <motion.div
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
-                  className="bg-indigo-500/10 w-16 h-16 rounded-[1.5rem] flex items-center justify-center mx-auto mb-4 rotate-12 shadow-inner"
+                  className="bg-purple-100 w-16 h-16 rounded-[1.5rem] flex items-center justify-center mx-auto mb-4 rotate-12 shadow-inner"
                 >
-                  <MessageSquare className="w-8 h-8 text-indigo-600" />
+                  <MessageSquare className="w-8 h-8 text-purple-600" />
                 </motion.div>
-                <h4 className="text-lg font-black text-zinc-800 dark:text-zinc-100 italic tracking-tight">
+                <h4 className="text-lg font-black text-slate-800 italic tracking-tight">
                   "Start Talking!"
                 </h4>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-2 leading-relaxed">
+                <p className="text-xs text-slate-500 mt-2 leading-relaxed">
                   Send a message to {partnerName} to start the conversation.
                 </p>
               </div>
             ) : (
               <div className="flex flex-col gap-4">
-                <div className="text-[9px] text-center text-zinc-400 font-black uppercase tracking-[0.3em] my-6 opacity-50">
+                <div className="text-[9px] text-center text-slate-400 font-black uppercase tracking-[0.3em] my-6 opacity-70">
                   Room Encryption Active
                 </div>
                 {messages.map((msg, i) => {
@@ -408,12 +408,11 @@ export function ChatInterface({ partner, isOpen, onClose }: ChatProps) {
                         isMe ? "justify-end" : "justify-start"
                       }`}
                     >
-                      {/* 🔥 FIXED: Added bg-zinc-100 for received messages in light mode */}
                       <div
                         className={`max-w-[85%] px-4 py-3 rounded-[1.6rem] text-[13px] leading-relaxed shadow-sm transition-all border ${
                           isMe
-                            ? "bg-indigo-600 text-white border-indigo-500 rounded-br-none"
-                            : "bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-100 border-zinc-200 dark:border-zinc-700 rounded-bl-none font-medium"
+                            ? "bg-purple-600 text-white border-purple-500 rounded-br-none"
+                            : "bg-white text-slate-800 border-purple-200 rounded-bl-none font-medium"
                         }`}
                       >
                         {renderMessageContent(msg.content, isMe)}
@@ -426,14 +425,14 @@ export function ChatInterface({ partner, isOpen, onClose }: ChatProps) {
             )}
           </div>
           {/* INPUT AREA */}
-          <div className="p-5 border-t border-zinc-200 dark:border-zinc-800 bg-white/90 dark:bg-zinc-950/90 backdrop-blur-md shrink-0">
-            <div className="flex gap-2 items-center bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-2xl p-1.5 focus-within:ring-2 focus-within:ring-indigo-500/30 transition-all shadow-sm">
+          <div className="p-5 border-t border-purple-100 bg-white backdrop-blur-md shrink-0">
+            <div className="flex gap-2 items-center bg-purple-50/50 border border-purple-200 rounded-2xl p-1.5 focus-within:ring-2 focus-within:ring-purple-500/20 transition-all shadow-sm">
               <Input
                 value={newMessage}
                 onChange={(e) => setNewMessage(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleSend()}
                 placeholder="Type your message..."
-                className="flex-1 bg-transparent border-none focus-visible:ring-0 shadow-none text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 font-medium h-10"
+                className="flex-1 bg-transparent border-none focus-visible:ring-0 shadow-none text-slate-900 placeholder:text-slate-400 font-medium h-10"
               />
               <input
                 ref={fileInputRef}
@@ -444,7 +443,7 @@ export function ChatInterface({ partner, isOpen, onClose }: ChatProps) {
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-10 w-10 rounded-xl text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
+                className="h-10 w-10 rounded-xl text-slate-400 hover:text-purple-600"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploading}
               >
@@ -458,8 +457,8 @@ export function ChatInterface({ partner, isOpen, onClose }: ChatProps) {
                 size="icon"
                 className={`h-10 w-10 rounded-xl transition-all shadow-md active:scale-95 ${
                   newMessage.trim()
-                    ? "bg-indigo-600 text-white hover:bg-indigo-700"
-                    : "bg-zinc-200 dark:bg-zinc-800 text-zinc-400"
+                    ? "bg-purple-600 text-white hover:bg-purple-700"
+                    : "bg-purple-100 text-purple-400"
                 }`}
                 onClick={handleSend}
                 disabled={!newMessage.trim()}

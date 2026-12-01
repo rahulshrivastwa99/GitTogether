@@ -106,7 +106,7 @@ export function MatchDialog({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+            className="absolute inset-0 bg-purple-950/30 backdrop-blur-sm"
           />
 
           {/* Confetti Celebration Effect 🎉 */}
@@ -133,20 +133,20 @@ export function MatchDialog({
               transition: { type: "spring", damping: 15, stiffness: 300 },
             }}
             exit={{ scale: 0.8, opacity: 0 }}
-            className="relative w-full max-w-sm bg-gradient-to-br from-gray-900 to-black border border-white/10 p-8 rounded-3xl shadow-2xl text-center overflow-hidden"
+            className="relative w-full max-w-sm bg-gradient-to-br from-white via-[#FAF7FF] to-[#F3E8FF] border border-purple-200 p-8 rounded-3xl shadow-2xl text-center overflow-hidden"
           >
             {/* Background Glow */}
-            <div className="absolute top-[-50%] left-[-50%] w-[200%] h-[200%] bg-gradient-to-br from-purple-600/20 to-blue-600/20 animate-spin-slow pointer-events-none" />
+            <div className="absolute top-[-50%] left-[-50%] w-[200%] h-[200%] bg-gradient-to-br from-purple-200/30 to-violet-200/30 animate-spin-slow pointer-events-none" />
 
             <div className="relative z-10">
               <div className="mb-6 space-y-2">
                 <div className="flex justify-center mb-2">
-                  <Sparkles className="w-8 h-8 text-yellow-400 fill-yellow-400 animate-pulse" />
+                  <Sparkles className="w-8 h-8 text-purple-600 fill-purple-500 animate-pulse" />
                 </div>
-                <h1 className="text-4xl font-black italic text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-purple-500 to-cyan-500 drop-shadow-lg font-display">
+                <h1 className="text-4xl font-black italic text-transparent bg-clip-text bg-gradient-to-r from-purple-700 via-violet-600 to-pink-500 drop-shadow-sm font-display">
                   IT'S A MATCH!
                 </h1>
-                <p className="text-gray-300">
+                <p className="text-slate-600 font-medium">
                   You and {matchedUser.name} like each other.
                 </p>
               </div>
@@ -194,7 +194,7 @@ export function MatchDialog({
 
                 <Button
                   variant="ghost"
-                  className="w-full text-gray-400 hover:text-white hover:bg-white/10 rounded-full"
+                  className="w-full text-slate-500 hover:text-purple-700 hover:bg-purple-50 rounded-full"
                   onClick={onClose}
                 >
                   Keep Swiping

@@ -399,40 +399,40 @@ const Onboarding = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#050505] text-foreground relative overflow-hidden selection:bg-primary/30 font-sans flex flex-col">
-      {/* 1. Animated Moving Grid Background */}
+    <div className="min-h-screen bg-gradient-to-br from-[#FAF8FF] via-white to-[#F3ECFF] text-slate-900 relative overflow-hidden selection:bg-purple-200 font-sans flex flex-col">
+      {/* 1. Soft Lavender Moving Grid Background */}
       <motion.div
         initial={{ opacity: 0 }}
-        animate={{ opacity: 0.4 }}
-        transition={{ duration: 2 }}
+        animate={{ opacity: 0.7 }}
+        transition={{ duration: 1.5 }}
         className="fixed inset-0 z-0 pointer-events-none"
       >
         <motion.div
           animate={{ backgroundPosition: ["0px 0px", "40px 40px"] }}
-          transition={{ repeat: Infinity, duration: 5, ease: "linear" }}
-          className="absolute inset-0 bg-[linear-gradient(to_right,#4f4f4f2e_1px,transparent_1px),linear-gradient(to_bottom,#4f4f4f2e_1px,transparent_1px)] bg-[size:40px_40px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)]"
+          transition={{ repeat: Infinity, duration: 6, ease: "linear" }}
+          className="absolute inset-0 bg-[linear-gradient(to_right,#8b5cf614_1px,transparent_1px),linear-gradient(to_bottom,#8b5cf614_1px,transparent_1px)] bg-[size:40px_40px] [mask-image:radial-gradient(ellipse_65%_55%_at_50%_50%,#000_70%,transparent_100%)]"
         />
       </motion.div>
 
-      {/* 2. Ambient Color Glow Blobs */}
+      {/* 2. Soft Pastel Purple Ambient Blobs */}
       <div className="fixed inset-0 z-0 pointer-events-none">
         <motion.div
           animate={{
-            scale: [1, 1.2, 1],
-            opacity: [0.3, 0.5, 0.3],
+            scale: [1, 1.15, 1],
+            opacity: [0.45, 0.65, 0.45],
             rotate: [0, 90, 0],
           }}
           transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute top-[-20%] left-[-10%] w-[800px] h-[800px] bg-primary/20 rounded-full blur-[120px] mix-blend-screen"
+          className="absolute top-[-20%] left-[-10%] w-[700px] h-[700px] bg-purple-200/50 rounded-full blur-[120px]"
         />
         <motion.div
           animate={{
             scale: [1, 1.1, 1],
-            opacity: [0.3, 0.5, 0.3],
-            x: [0, 100, 0],
+            opacity: [0.4, 0.6, 0.4],
+            x: [0, 80, 0],
           }}
           transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute bottom-[-20%] right-[-10%] w-[600px] h-[600px] bg-purple-500/20 rounded-full blur-[120px] mix-blend-screen"
+          className="absolute bottom-[-20%] right-[-10%] w-[600px] h-[600px] bg-violet-200/50 rounded-full blur-[120px]"
         />
       </div>
 
@@ -443,7 +443,7 @@ const Onboarding = () => {
             key={i}
             initial={{ opacity: 0, y: p.y }}
             animate={{
-              opacity: [0, 1, 0],
+              opacity: [0, 0.6, 0],
               y: -100,
               x: p.x,
             }}
@@ -452,7 +452,7 @@ const Onboarding = () => {
               repeat: Infinity,
               delay: p.delay,
             }}
-            className="absolute w-1 h-1 bg-white rounded-full blur-[1px]"
+            className="absolute w-1.5 h-1.5 bg-purple-400/50 rounded-full"
             style={{ top: p.top, left: p.left }}
           />
         ))}
@@ -477,18 +477,18 @@ const Onboarding = () => {
                       className={cn(
                         "w-10 h-10 rounded-full flex items-center justify-center font-bold transition-all border-2 text-sm backdrop-blur-md",
                         s === step
-                          ? "border-primary bg-primary text-primary-foreground shadow-[0_0_15px_rgba(139,92,246,0.5)] scale-110"
+                          ? "border-primary bg-primary text-white shadow-lg shadow-purple-500/30 scale-110"
                           : s < step
-                          ? "border-primary/50 bg-primary/20 text-primary cursor-pointer hover:bg-primary/30"
-                          : "border-white/10 bg-black/40 text-muted-foreground cursor-default"
+                          ? "border-purple-300 bg-purple-100 text-purple-700 cursor-pointer hover:bg-purple-200"
+                          : "border-purple-200 bg-white text-slate-400 cursor-default"
                       )}
                     >
                       {s < step ? <Check className="w-5 h-5" /> : s}
                     </button>
                     <span
                       className={cn(
-                        "text-[10px] font-medium tracking-wider uppercase",
-                        s === step ? "text-white" : "text-muted-foreground/70"
+                        "text-[10px] font-semibold tracking-wider uppercase",
+                        s === step ? "text-purple-900" : "text-slate-400"
                       )}
                     >
                       {stepLabels[s - 1]}
@@ -496,9 +496,9 @@ const Onboarding = () => {
                   </div>
                 ))}
               </div>
-              <div className="absolute top-5 left-4 right-4 h-0.5 bg-white/10 rounded-full -z-0">
+              <div className="absolute top-5 left-4 right-4 h-0.5 bg-purple-200/80 rounded-full -z-0">
                 <motion.div
-                  className="h-full bg-gradient-to-r from-primary to-purple-500 rounded-full"
+                  className="h-full bg-gradient-to-r from-primary to-purple-400 rounded-full"
                   initial={{ width: "0%" }}
                   animate={{ width: `${((step - 1) / 3) * 100}%` }}
                   transition={{ duration: 0.4, ease: "easeInOut" }}
@@ -507,8 +507,8 @@ const Onboarding = () => {
             </div>
 
             {/* Dynamic Glass Card */}
-            <div className="bg-black/40 backdrop-blur-xl border border-white/10 rounded-[2.5rem] p-8 md:p-10 shadow-2xl relative overflow-hidden">
-              <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+            <div className="bg-white/90 backdrop-blur-xl border border-purple-200/80 rounded-[2.5rem] p-8 md:p-10 shadow-[0_20px_60px_-15px_rgba(124,58,237,0.16)] relative overflow-hidden">
+              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-purple-400 via-primary to-violet-400 opacity-80" />
 
               <div className="min-h-[420px] flex flex-col justify-between">
                 <AnimatePresence mode="wait">
@@ -521,24 +521,24 @@ const Onboarding = () => {
                       className="w-full"
                     >
                       <div className="text-center mb-8">
-                        <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-br from-white via-white to-white/60 mb-2">
+                        <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-950 via-purple-700 to-violet-600 mb-2">
                           Tell Us About You
                         </h1>
-                        <p className="text-muted-foreground/80">
+                        <p className="text-slate-500">
                           Build your hacker identity.
                         </p>
                       </div>
 
                       <div className="space-y-5">
                         <div className="space-y-1.5">
-                          <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/70 ml-1">
+                          <Label className="text-xs font-semibold uppercase tracking-wider text-slate-500 ml-1">
                             Full Name
                           </Label>
                           <div className="relative group">
-                            <User className="absolute left-3.5 top-3.5 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors duration-300" />
+                            <User className="absolute left-3.5 top-3.5 h-4 w-4 text-slate-400 group-focus-within:text-primary transition-colors duration-300" />
                             <Input
                               placeholder="Enter Your Name"
-                              className="bg-black/20 border-white/10 pl-10 h-11 focus:bg-black/40 focus:border-primary/50 transition-all rounded-xl"
+                              className="bg-purple-50/40 border-purple-200 pl-10 h-11 text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-primary transition-all rounded-xl"
                               value={profileData.name}
                               onChange={(e) =>
                                 setProfileData({
@@ -551,11 +551,11 @@ const Onboarding = () => {
                         </div>
 
                         <div className="space-y-1.5">
-                          <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/70 ml-1">
+                          <Label className="text-xs font-semibold uppercase tracking-wider text-slate-500 ml-1">
                             College / University
                           </Label>
                           <div className="relative group">
-                            <GraduationCap className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary z-20 pointer-events-none transition-colors duration-300" />
+                            <GraduationCap className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-primary z-20 pointer-events-none transition-colors duration-300" />
                             <LocationSearch
                               placeholder="Search or type your College..."
                               defaultValue={profileData.college}
@@ -576,14 +576,14 @@ const Onboarding = () => {
                                 }));
                                 setCoords({ lat: val.lat, lng: val.lng });
                               }}
-                              className="pl-10 h-11 bg-black/20 border-white/10 rounded-xl focus:bg-black/40 focus:border-primary/50 transition-all w-full flex items-center"
+                              className="pl-10 h-11 bg-purple-50/40 border-purple-200 text-slate-900 placeholder:text-slate-400 rounded-xl focus:bg-white focus:border-primary transition-all w-full flex items-center"
                             />
                           </div>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                           <div className="space-y-1.5">
-                            <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/70 ml-1">
+                            <Label className="text-xs font-semibold uppercase tracking-wider text-slate-500 ml-1">
                               Primary Role
                             </Label>
                             <Select
@@ -592,53 +592,53 @@ const Onboarding = () => {
                                 setProfileData({ ...profileData, role: val })
                               }
                             >
-                              <SelectTrigger className="bg-black/20 border-white/10 h-11 rounded-xl focus:ring-primary/50 focus:border-primary/50 transition-all">
+                              <SelectTrigger className="bg-purple-50/40 border-purple-200 text-slate-900 h-11 rounded-xl focus:ring-primary/30 focus:border-primary transition-all">
                                 <SelectValue />
                               </SelectTrigger>
-                              <SelectContent className="bg-black/95 border-white/10 backdrop-blur-xl">
+                              <SelectContent className="bg-white border-purple-200 text-slate-900">
                                 <SelectItem value="Frontend">
                                   <div className="flex items-center gap-2">
-                                    <Code className="w-4 h-4 text-blue-400" /> <span>Frontend Dev</span>
+                                    <Code className="w-4 h-4 text-blue-600" /> <span>Frontend Dev</span>
                                   </div>
                                 </SelectItem>
                                 <SelectItem value="Backend">
                                   <div className="flex items-center gap-2">
-                                    <Server className="w-4 h-4 text-green-400" /> <span>Backend Dev</span>
+                                    <Server className="w-4 h-4 text-green-600" /> <span>Backend Dev</span>
                                   </div>
                                 </SelectItem>
                                 <SelectItem value="FullStack">
                                   <div className="flex items-center gap-2">
-                                    <Layers className="w-4 h-4 text-purple-400" /> <span>Full Stack</span>
+                                    <Layers className="w-4 h-4 text-purple-600" /> <span>Full Stack</span>
                                   </div>
                                 </SelectItem>
                                 <SelectItem value="AI/ML">
                                   <div className="flex items-center gap-2">
-                                    <Brain className="w-4 h-4 text-pink-400" /> <span>AI / ML Engineer</span>
+                                    <Brain className="w-4 h-4 text-pink-600" /> <span>AI / ML Engineer</span>
                                   </div>
                                 </SelectItem>
                                 <SelectItem value="Data">
                                   <div className="flex items-center gap-2">
-                                    <Database className="w-4 h-4 text-yellow-400" /> <span>Data Engineer</span>
+                                    <Database className="w-4 h-4 text-amber-600" /> <span>Data Engineer</span>
                                   </div>
                                 </SelectItem>
                                 <SelectItem value="Cybersecurity">
                                   <div className="flex items-center gap-2">
-                                    <Shield className="w-4 h-4 text-red-400" /> <span>Cybersecurity</span>
+                                    <Shield className="w-4 h-4 text-red-600" /> <span>Cybersecurity</span>
                                   </div>
                                 </SelectItem>
                                 <SelectItem value="Mobile">
                                   <div className="flex items-center gap-2">
-                                    <Smartphone className="w-4 h-4 text-orange-400" /> <span>Mobile Dev</span>
+                                    <Smartphone className="w-4 h-4 text-orange-600" /> <span>Mobile Dev</span>
                                   </div>
                                 </SelectItem>
                                 <SelectItem value="DevOps">
                                   <div className="flex items-center gap-2">
-                                    <Terminal className="w-4 h-4 text-gray-400" /> <span>DevOps Engineer</span>
+                                    <Terminal className="w-4 h-4 text-slate-600" /> <span>DevOps Engineer</span>
                                   </div>
                                 </SelectItem>
                                 <SelectItem value="Design">
                                   <div className="flex items-center gap-2">
-                                    <Sparkles className="w-4 h-4 text-cyan-400" /> <span>UI / UX Designer</span>
+                                    <Sparkles className="w-4 h-4 text-violet-600" /> <span>UI / UX Designer</span>
                                   </div>
                                 </SelectItem>
                               </SelectContent>
@@ -646,14 +646,14 @@ const Onboarding = () => {
                           </div>
 
                           <div className="space-y-1.5">
-                            <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/70 ml-1">
+                            <Label className="text-xs font-semibold uppercase tracking-wider text-slate-500 ml-1">
                               Short Bio
                             </Label>
                             <div className="relative">
                               <Textarea
                                 placeholder="Build scalable systems..."
                                 maxLength={160}
-                                className="bg-black/20 border-white/10 h-11 min-h-[44px] rounded-xl transition-all resize-none pt-2.5 pr-12 focus:bg-black/40 focus:border-primary/50"
+                                className="bg-purple-50/40 border-purple-200 text-slate-900 placeholder:text-slate-400 h-11 min-h-[44px] rounded-xl transition-all resize-none pt-2.5 pr-12 focus:bg-white focus:border-primary"
                                 value={profileData.bio}
                                 onChange={(e) =>
                                   setProfileData({
@@ -662,7 +662,7 @@ const Onboarding = () => {
                                   })
                                 }
                               />
-                              <span className="absolute bottom-2 right-3 text-[10px] text-muted-foreground/50">
+                              <span className="absolute bottom-2 right-3 text-[10px] text-slate-400">
                                 {profileData.bio.length}/160
                               </span>
                             </div>
@@ -681,10 +681,10 @@ const Onboarding = () => {
                       className="w-full"
                     >
                       <div className="text-center mb-8">
-                        <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-br from-white via-white to-white/60 mb-2">
+                        <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-950 via-purple-700 to-violet-600 mb-2">
                           Professional Profile
                         </h1>
-                        <p className="text-muted-foreground/80">
+                        <p className="text-slate-500">
                           Drop your PDF resume to auto-extract skills, role & links.
                         </p>
                       </div>
@@ -692,7 +692,7 @@ const Onboarding = () => {
                       <div className="space-y-6">
                         <div className="space-y-2">
                           <div className="flex justify-between items-center">
-                            <Label className="text-xs uppercase tracking-widest text-muted-foreground ml-1">
+                            <Label className="text-xs uppercase tracking-widest text-slate-500 ml-1">
                               GitHub Profile
                             </Label>
                             <div className="flex items-center gap-2">
@@ -705,17 +705,17 @@ const Onboarding = () => {
                                     setProfileData({ ...profileData, github: "" });
                                 }}
                               />
-                              <Label htmlFor="no-github" className="text-xs text-muted-foreground/70 cursor-pointer">
+                              <Label htmlFor="no-github" className="text-xs text-slate-500 cursor-pointer">
                                 I don't have one
                               </Label>
                             </div>
                           </div>
                           <div className="relative group">
-                            <Github className="absolute left-3.5 top-3.5 h-4 w-4 text-muted-foreground group-focus-within:text-white transition-colors" />
+                            <Github className="absolute left-3.5 top-3.5 h-4 w-4 text-slate-400 group-focus-within:text-primary transition-colors" />
                             <Input
                               disabled={noGithub}
                               placeholder="https://github.com/username"
-                              className="bg-black/20 border-white/10 pl-10 h-11 rounded-xl focus:border-primary/50 focus:bg-black/40 transition-all"
+                              className="bg-purple-50/40 border-purple-200 text-slate-900 placeholder:text-slate-400 pl-10 h-11 rounded-xl focus:border-primary focus:bg-white transition-all"
                               value={profileData.github}
                               onChange={(e) =>
                                 setProfileData({ ...profileData, github: e.target.value })
@@ -726,14 +726,14 @@ const Onboarding = () => {
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                           <div className="space-y-1.5">
-                            <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/70 ml-1">
+                            <Label className="text-xs font-semibold uppercase tracking-wider text-slate-500 ml-1">
                               LinkedIn
                             </Label>
                             <div className="relative group">
-                              <Linkedin className="absolute left-3.5 top-3.5 h-4 w-4 text-muted-foreground group-focus-within:text-blue-500 transition-colors" />
+                              <Linkedin className="absolute left-3.5 top-3.5 h-4 w-4 text-slate-400 group-focus-within:text-blue-600 transition-colors" />
                               <Input
                                 placeholder="linkedin.com/in/..."
-                                className="bg-black/20 border-white/10 pl-10 h-11 rounded-xl focus:border-blue-500/50 focus:bg-black/40 transition-all"
+                                className="bg-purple-50/40 border-purple-200 text-slate-900 placeholder:text-slate-400 pl-10 h-11 rounded-xl focus:border-blue-500 focus:bg-white transition-all"
                                 value={profileData.linkedin}
                                 onChange={(e) =>
                                   setProfileData({ ...profileData, linkedin: e.target.value })
@@ -742,14 +742,14 @@ const Onboarding = () => {
                             </div>
                           </div>
                           <div className="space-y-1.5">
-                            <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/70 ml-1">
+                            <Label className="text-xs font-semibold uppercase tracking-wider text-slate-500 ml-1">
                               Portfolio / Website
                             </Label>
                             <div className="relative group">
-                              <Globe className="absolute left-3.5 top-3.5 h-4 w-4 text-muted-foreground group-focus-within:text-green-500 transition-colors" />
+                              <Globe className="absolute left-3.5 top-3.5 h-4 w-4 text-slate-400 group-focus-within:text-emerald-600 transition-colors" />
                               <Input
                                 placeholder="mywebsite.com"
-                                className="bg-black/20 border-white/10 pl-10 h-11 rounded-xl focus:border-green-500/50 focus:bg-black/40 transition-all"
+                                className="bg-purple-50/40 border-purple-200 text-slate-900 placeholder:text-slate-400 pl-10 h-11 rounded-xl focus:border-emerald-500 focus:bg-white transition-all"
                                 value={profileData.portfolio}
                                 onChange={(e) =>
                                   setProfileData({ ...profileData, portfolio: e.target.value })
@@ -760,12 +760,12 @@ const Onboarding = () => {
                         </div>
 
                         {/* Resume Upload + Instant Live Extraction */}
-                        <div className="space-y-3 pt-4 border-t border-white/5">
+                        <div className="space-y-3 pt-4 border-t border-purple-100">
                           <div className="flex items-center justify-between">
-                            <Label className="text-xs uppercase tracking-widest text-muted-foreground ml-1">
+                            <Label className="text-xs uppercase tracking-widest text-slate-500 ml-1">
                               Resume / CV (PDF)
                             </Label>
-                            <span className="text-[11px] text-primary flex items-center gap-1">
+                            <span className="text-[11px] font-medium text-primary flex items-center gap-1">
                               <Sparkles className="w-3 h-3" /> Instant AI Extraction
                             </span>
                           </div>
@@ -784,8 +784,8 @@ const Onboarding = () => {
                                 className={cn(
                                   "border-2 border-dashed rounded-3xl p-7 text-center cursor-pointer transition-all",
                                   isDragging
-                                    ? "border-primary bg-primary/10"
-                                    : "border-white/10 hover:border-white/20 hover:bg-white/5"
+                                    ? "border-primary bg-purple-100/70"
+                                    : "border-purple-200 bg-purple-50/30 hover:border-purple-400 hover:bg-purple-50/70"
                                 )}
                               >
                                 <input
@@ -796,10 +796,10 @@ const Onboarding = () => {
                                   onChange={handleFileSelect}
                                 />
                                 <Upload className="w-8 h-8 text-primary mx-auto mb-3" />
-                                <h3 className="text-sm font-semibold">
+                                <h3 className="text-sm font-semibold text-slate-800">
                                   Drop PDF resume or click to upload
                                 </h3>
-                                <p className="text-xs text-muted-foreground mt-1">
+                                <p className="text-xs text-slate-500 mt-1">
                                   Automatically extracts skills, links & role (max 5MB)
                                 </p>
                               </motion.div>
@@ -807,7 +807,7 @@ const Onboarding = () => {
                                 <button
                                   type="button"
                                   onClick={handleSampleResume}
-                                  className="text-xs text-primary/90 hover:text-primary underline underline-offset-4 flex items-center gap-1.5 transition-colors"
+                                  className="text-xs font-medium text-primary hover:text-purple-700 underline underline-offset-4 flex items-center gap-1.5 transition-colors"
                                 >
                                   <Sparkles className="w-3 h-3" /> No PDF handy? Test live extraction with Sample Resume
                                 </button>
@@ -815,15 +815,15 @@ const Onboarding = () => {
                             </div>
                           ) : (
                             <div className="space-y-3">
-                              <div className="flex items-center justify-between p-4 border border-primary/20 bg-primary/5 rounded-2xl">
+                              <div className="flex items-center justify-between p-4 border border-purple-200 bg-purple-50/60 rounded-2xl">
                                 <div className="flex items-center gap-3 min-w-0">
                                   <FileText className="w-5 h-5 text-primary shrink-0" />
                                   <div className="min-w-0">
-                                    <p className="text-sm font-medium truncate max-w-[260px]">
+                                    <p className="text-sm font-semibold text-slate-800 truncate max-w-[260px]">
                                       {resumeFile.name}
                                     </p>
                                     {extractedSummary && (
-                                      <p className="text-xs text-emerald-400 flex items-center gap-1 mt-0.5">
+                                      <p className="text-xs text-emerald-700 font-medium flex items-center gap-1 mt-0.5">
                                         <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                                         {extractedSummary}
                                       </p>
@@ -841,7 +841,7 @@ const Onboarding = () => {
                                     setExtractedPreview(null);
                                     setTerminalLogs([]);
                                   }}
-                                  className="h-8 w-8 hover:bg-red-500/10 text-muted-foreground hover:text-red-500"
+                                  className="h-8 w-8 hover:bg-red-50 text-slate-400 hover:text-red-600"
                                 >
                                   <X className="h-4 w-4" />
                                 </Button>
@@ -849,13 +849,13 @@ const Onboarding = () => {
 
                               {/* Live Inline Extraction Terminal */}
                               {analyzing && (
-                                <div className="bg-black/60 border border-primary/30 rounded-xl p-4 font-mono text-xs space-y-1.5">
-                                  <div className="flex items-center gap-2 text-primary pb-1.5 border-b border-white/10">
+                                <div className="bg-purple-50 border border-purple-200 rounded-xl p-4 font-mono text-xs space-y-1.5">
+                                  <div className="flex items-center gap-2 text-primary pb-1.5 border-b border-purple-200/70 font-semibold">
                                     <Cpu className="w-3.5 h-3.5 animate-spin" />
                                     <span>PARSING RESUME...</span>
                                   </div>
                                   {terminalLogs.map((log, i) => (
-                                    <div key={i} className="text-emerald-400">
+                                    <div key={i} className="text-purple-800">
                                       &gt; {log}
                                     </div>
                                   ))}
@@ -864,17 +864,17 @@ const Onboarding = () => {
 
                               {/* Extracted Preview Chips */}
                               {!analyzing && extractedPreview && (
-                                <div className="p-3.5 rounded-2xl bg-emerald-500/5 border border-emerald-500/20 space-y-2">
-                                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-emerald-300 font-medium">
+                                <div className="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200 space-y-2">
+                                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-emerald-800 font-semibold">
                                     <span>AI Extracted Profile Preview</span>
                                     <div className="flex items-center gap-2">
                                       {extractedPreview.role && (
-                                        <span className="px-2 py-0.5 rounded-full bg-primary/20 text-primary-foreground border border-primary/30">
+                                        <span className="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 border border-purple-200">
                                           Role: {extractedPreview.role}
                                         </span>
                                       )}
                                       {extractedPreview.linksDetected > 0 && (
-                                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">
+                                        <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
                                           {extractedPreview.linksDetected} Link(s) Auto-Filled
                                         </span>
                                       )}
@@ -885,7 +885,7 @@ const Onboarding = () => {
                                       {extractedPreview.skills.map((skill) => (
                                         <span
                                           key={skill}
-                                          className="px-2 py-0.5 rounded-md bg-white/10 text-white text-[11px]"
+                                          className="px-2 py-0.5 rounded-md bg-white border border-purple-200 text-purple-800 text-[11px] font-medium"
                                         >
                                           {skill}
                                         </span>
@@ -910,10 +910,10 @@ const Onboarding = () => {
                       className="w-full"
                     >
                       <div className="text-center mb-8">
-                        <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-br from-white via-white to-white/60">
+                        <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-950 via-purple-700 to-violet-600">
                           Choose Your Mode
                         </h1>
-                        <p className="text-muted-foreground/80 mt-1">
+                        <p className="text-slate-500 mt-1">
                           Match with teammates who share your hackathon energy.
                         </p>
                       </div>
@@ -942,10 +942,10 @@ const Onboarding = () => {
                       className="w-full"
                     >
                       <div className="text-center mb-6">
-                        <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-br from-white via-white to-white/60">
+                        <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-950 via-purple-700 to-violet-600">
                           Your Tech Stack
                         </h1>
-                        <p className="text-xs text-muted-foreground mt-2">
+                        <p className="text-xs text-slate-500 mt-2">
                           {resumeParsed
                             ? "AI & Smart Parser pre-selected your skills. Add or refine below."
                             : "Select your top technologies so our Squad Score can match you."}
@@ -953,10 +953,10 @@ const Onboarding = () => {
                       </div>
 
                       <div className="relative max-w-sm mx-auto mb-6 group">
-                        <Plus className="absolute left-3 top-3 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                        <Plus className="absolute left-3 top-3 h-4 w-4 text-slate-400 group-focus-within:text-primary transition-colors" />
                         <Input
                           placeholder="Type a skill & press Enter (e.g. Docker)"
-                          className="pl-10 bg-black/30 border-white/10 focus:border-primary/50"
+                          className="pl-10 bg-purple-50/40 border-purple-200 text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-primary"
                           value={manualTechInput}
                           onChange={(e) => setManualTechInput(e.target.value)}
                           onKeyDown={handleManualTechAdd}
@@ -994,7 +994,7 @@ const Onboarding = () => {
                 </AnimatePresence>
 
                 {/* NAVIGATION BUTTONS */}
-                <div className="w-full flex items-center justify-between mt-10 pt-6 border-t border-white/5">
+                <div className="w-full flex items-center justify-between mt-10 pt-6 border-t border-purple-100">
                   <motion.button
                     whileTap={{ scale: 0.95 }}
                     onClick={handleBack}
@@ -1002,7 +1002,7 @@ const Onboarding = () => {
                       "flex items-center gap-2 px-6 py-3 rounded-full font-medium transition-all text-sm",
                       step === 1
                         ? "opacity-0 pointer-events-none"
-                        : "text-muted-foreground hover:text-white hover:bg-white/5"
+                        : "text-slate-500 hover:text-purple-700 hover:bg-purple-50"
                     )}
                   >
                     <ArrowLeft className="w-4 h-4" /> Back
@@ -1011,7 +1011,7 @@ const Onboarding = () => {
                   <Button
                     onClick={handleNext}
                     disabled={!canProceed() || loading || analyzing}
-                    className="relative h-11 px-8 rounded-full bg-gradient-to-r from-primary to-purple-600 hover:opacity-90 transition-all shadow-lg shadow-primary/20"
+                    className="relative h-11 px-8 rounded-full bg-gradient-to-r from-primary to-purple-500 text-white hover:opacity-95 transition-all shadow-lg shadow-purple-500/25"
                   >
                     <span className="relative flex items-center gap-2 font-bold">
                       {loading ? (

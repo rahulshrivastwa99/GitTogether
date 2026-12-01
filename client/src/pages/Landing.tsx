@@ -92,7 +92,7 @@ const Landing = () => {
   );
 
   return (
-    <div className="min-h-screen bg-[#050505] text-foreground relative overflow-hidden selection:bg-primary/30">
+    <div className="dark min-h-screen bg-[#050505] text-foreground relative overflow-hidden selection:bg-primary/30">
       {/* =========================================
           BACKGROUND DESIGN START (MATCHING AUTH)
       ========================================= */}

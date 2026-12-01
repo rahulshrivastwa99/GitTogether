@@ -218,10 +218,10 @@ export default function Settings() {
                   <Badge
                     className={`capitalize border ${
                       (formData.karmaScore ?? 100) >= 90
-                        ? "text-emerald-500 bg-emerald-500/10 border-emerald-500/20"
+                        ? "text-emerald-700 bg-emerald-50 border-emerald-200"
                         : (formData.karmaScore ?? 100) >= 70
-                          ? "text-yellow-500 bg-yellow-500/10 border-yellow-500/20"
-                          : "text-red-500 bg-red-500/10 border-red-500/20"
+                          ? "text-amber-700 bg-amber-50 border-amber-200"
+                          : "text-red-700 bg-red-50 border-red-200"
                     }`}
                   >
                     ⚡ Karma: {formData.karmaScore ?? 100}/100

@@ -107,7 +107,7 @@ export default function LocationSearch({
           onFocus={() => {
             if (results.length > 0) setShowDropdown(true);
           }}
-          className={`pl-9 bg-white/5 border-white/10 text-white ${className}`}
+          className={`pl-9 bg-purple-50/40 border-purple-200 text-slate-900 placeholder:text-slate-400 ${className}`}
         />
         {loading && (
           <div className="absolute right-3 top-3">
@@ -117,19 +117,19 @@ export default function LocationSearch({
       </div>
 
       {showDropdown && results.length > 0 && (
-        <Card className="absolute z-50 w-full mt-2 bg-[#09090b] border border-white/10 shadow-xl max-h-60 overflow-y-auto">
+        <Card className="absolute z-50 w-full mt-2 bg-white border border-purple-200 shadow-xl max-h-60 overflow-y-auto">
           {results.map((place) => (
             <div
               key={place.place_id}
               onClick={() => handleSelect(place)}
-              className="p-3 hover:bg-white/10 cursor-pointer flex items-start gap-3 transition-colors border-b border-white/5 last:border-0"
+              className="p-3 hover:bg-purple-50 cursor-pointer flex items-start gap-3 transition-colors border-b border-purple-100 last:border-0"
             >
-              <MapPin className="w-4 h-4 text-purple-500 mt-1 shrink-0" />
+              <MapPin className="w-4 h-4 text-purple-600 mt-1 shrink-0" />
               <div>
-                <p className="text-sm font-medium text-white">
+                <p className="text-sm font-medium text-slate-900">
                   {place.display_name.split(",")[0]}
                 </p>
-                <p className="text-xs text-muted-foreground line-clamp-1">
+                <p className="text-xs text-slate-500 line-clamp-1">
                   {place.display_name}
                 </p>
               </div>

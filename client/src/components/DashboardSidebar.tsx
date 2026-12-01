@@ -64,7 +64,7 @@ export const DashboardSidebar = ({
       initial={{ x: -20, opacity: 0 }}
       animate={{ x: 0, opacity: 1 }}
       className={cn(
-        "h-screen glass border-r flex flex-col transition-all duration-300",
+        "h-screen bg-white/95 backdrop-blur-xl border-r border-purple-100 flex flex-col transition-all duration-300 shadow-sm",
         collapsed ? "w-16" : "w-64",
       )}
     >

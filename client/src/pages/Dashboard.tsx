@@ -598,7 +598,7 @@ const Dashboard = () => {
   );
 
   return (
-    <div className="flex h-screen w-full bg-background text-foreground font-sans overflow-hidden">
+    <div className="flex h-screen w-full bg-gradient-to-br from-[#FAF8FF] via-white to-[#F4EEFF] text-slate-900 font-sans overflow-hidden">
       <DashboardSidebar
         collapsed={sidebarCollapsed}
         onToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
@@ -621,7 +621,7 @@ const Dashboard = () => {
             <div className="flex items-center gap-2.5">
               <Badge
                 variant="outline"
-                className="hidden sm:inline-flex border-emerald-500/30 bg-emerald-500/10 text-emerald-400 text-xs py-1 px-2.5"
+                className="hidden sm:inline-flex border-emerald-200 bg-emerald-50 text-emerald-700 text-xs py-1 px-2.5"
               >
                 ⚡ {myUser.karmaScore} Karma
               </Badge>
@@ -663,7 +663,7 @@ const Dashboard = () => {
                 className={`px-3 py-1 rounded-full text-xs font-medium transition-all whitespace-nowrap border ${
                   activeFilter === role
                     ? "bg-primary text-white border-primary shadow-sm"
-                    : "bg-muted/40 text-muted-foreground border-border hover:text-foreground"
+                    : "bg-white text-slate-600 border-purple-200 hover:bg-purple-50 hover:text-purple-700"
                 }`}
               >
                 {role}
@@ -673,8 +673,8 @@ const Dashboard = () => {
               onClick={() => setIsCampusFilterActive(!isCampusFilterActive)}
               className={`px-3 py-1 rounded-full text-xs font-medium transition-all whitespace-nowrap border flex items-center gap-1 ${
                 isCampusFilterActive
-                  ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/40"
-                  : "bg-muted/40 text-muted-foreground border-border hover:text-foreground"
+                  ? "bg-purple-100 text-purple-800 border-purple-300"
+                  : "bg-white text-slate-600 border-purple-200 hover:bg-purple-50 hover:text-purple-700"
               }`}
             >
               <MapPin className="w-3 h-3" /> Same Campus
@@ -758,13 +758,13 @@ const Dashboard = () => {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 onClick={() => setRightSidebarOpen(false)}
-                className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40"
+                className="fixed inset-0 bg-purple-950/20 backdrop-blur-sm z-40"
               />
               <motion.aside
                 initial={{ x: "100%" }}
                 animate={{ x: 0 }}
                 exit={{ x: "100%" }}
-                className="fixed right-0 top-0 h-full w-[350px] bg-background border-l border-border z-50 p-6 shadow-2xl overflow-y-auto"
+                className="fixed right-0 top-0 h-full w-[350px] bg-white border-l border-purple-100 z-50 p-6 shadow-2xl overflow-y-auto"
               >
                 <div className="flex justify-between items-center mb-6">
                   <h2 className="font-bold text-lg">Hacker Overview</h2>
@@ -817,7 +817,7 @@ const Dashboard = () => {
       {/* GitHub Integration Modal */}
       <AnimatePresence>
         {showGithubModal && (
-          <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="fixed inset-0 z-[60] flex items-center justify-center bg-purple-950/25 backdrop-blur-sm p-4">
             <motion.div
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}

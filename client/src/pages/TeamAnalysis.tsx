@@ -183,10 +183,10 @@ export default function TeamAnalysis() {
                         outerRadius="80%"
                         data={chartData}
                       >
-                        <PolarGrid stroke="#374151" />
+                        <PolarGrid stroke="#DDD6FE" />
                         <PolarAngleAxis
                           dataKey="subject"
-                          tick={{ fill: "#9CA3AF", fontSize: 12 }}
+                          tick={{ fill: "#4C1D95", fontSize: 12, fontWeight: 600 }}
                         />
                         <PolarRadiusAxis
                           angle={30}
@@ -196,20 +196,20 @@ export default function TeamAnalysis() {
                         />
                         <Tooltip
                           contentStyle={{
-                            backgroundColor: "#1f2937",
-                            border: "none",
+                            backgroundColor: "#ffffff",
+                            border: "1px solid #ddd6fe",
                             borderRadius: "8px",
-                            color: "#fff",
+                            color: "#1e1b4b",
                           }}
-                          itemStyle={{ color: "#fff" }}
+                          itemStyle={{ color: "#7c3aed" }}
                         />
                         <Radar
                           name="Team Strength"
                           dataKey="A"
-                          stroke="#8b5cf6"
+                          stroke="#7c3aed"
                           strokeWidth={3}
                           fill="#8b5cf6"
-                          fillOpacity={0.4}
+                          fillOpacity={0.35}
                         />
                       </RadarChart>
                     </ResponsiveContainer>
@@ -238,11 +238,11 @@ export default function TeamAnalysis() {
                   </div>
                   <div className="mt-4">
                     {teamScore > 70 ? (
-                      <Badge className="bg-green-500/20 text-green-400 border-green-500/50 px-3 py-1">
+                      <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200 px-3 py-1">
                         <Zap className="w-4 h-4 mr-2" /> Hackathon Ready
                       </Badge>
                     ) : (
-                      <Badge className="bg-yellow-500/20 text-yellow-400 border-yellow-500/50 px-3 py-1">
+                      <Badge className="bg-amber-50 text-amber-700 border-amber-200 px-3 py-1">
                         <AlertTriangle className="w-4 h-4 mr-2" /> Needs Balance
                       </Badge>
                     )}
@@ -383,8 +383,8 @@ export default function TeamAnalysis() {
                           variant="outline"
                           className={
                             d.A >= 40
-                              ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30 text-[11px]"
-                              : "bg-muted/40 text-muted-foreground border-border text-[11px]"
+                              ? "bg-emerald-50 text-emerald-700 border-emerald-200 text-[11px]"
+                              : "bg-purple-50 text-slate-600 border-purple-200 text-[11px]"
                           }
                         >
                           {d.subject}: {d.A}%
