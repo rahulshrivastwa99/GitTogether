@@ -1,210 +1,209 @@
-# GitTogether — Complete Hinglish Storytelling, Architecture & Viva Guide
+# GitTogether — Complete Hinglish Storytelling, Architecture & Viva Master Guide
 
-> **Ek Line Mein Project:** *"From 'Mujhe Hackathon Karna Hai' to 'Hamari Squad Build Karne Ke Liye Ready Hai' — ek AI-assisted, consent-based hackathon team formation aur collaboration platform."*
+> **Ek Line Mein Project:** *"From 'Mujhe Hackathon Karna Hai' to 'Hamari Squad Build Karne Ke Liye Ready Hai' — ek AI-assisted, proof-of-work verified, aur consent-based hackathon team formation platform."*
 
-Bhai, yeh guide specifically kal ke **practical viva** ke liye likhi hai. Isko padh ke tu external examiner ko ek **story ki tarah** poora project explain kar sakta hai — starting from onboarding par resume parsing se lekar, end-to-end team banane, contract sign karne, aur project idea ship karne tak.
+Bhai, yeh updated guide kal ke **practical viva** ke liye ekdam **100% latest features ke hisaab se** ready ki hai. Isme **Hinglish storytelling script**, **updated System Architecture diagram**, **complete Tech Stack + Formulas**, **12 Examiner Q&As**, aur **exact 5-minute live demo flow** hai.
 
 ---
 
 ## 1. Opening Hook (Pehle 30 Seconds Mein Examiner Ko Impress Kaise Karein)
 
-Examiner jab bole *"Apne project ke baare mein batao"*, toh aise start karna:
+Examiner jab bole *"Apne project ke baare mein batao"*, toh bilkul confident hokar story ki tarah start karna:
 
-> *"Sir/Ma'am, college students jab hackathon mein participate karna chahte hain, toh sabse badi problem coding nahi hoti — **sahi team banana** hota hai. Aaj ke time pe students random WhatsApp aur Discord groups mein spam karte hain ki 'Frontend dev hoon, kisi ko team member chahiye?' Result yeh hota hai ki ya toh 3 designers ek hi team mein aa jaate hain aur backend koi nahi kar paata, ya beech hackathon mein teammates ghost kar jaate hain, ya baad mein project ownership aur prize split pe ladai hoti hai.*
+> *"Sir/Ma'am, college students jab hackathon mein participate karna chahte hain, toh sabse badi problem coding nahi hoti — **ek balanced aur reliable team banana** hota hai. Aaj ke time pe students random WhatsApp ya Discord groups mein message daalte rehte hain ki 'Frontend dev hoon, team chahiye?' Result yeh hota hai ki ya toh 3 frontend devs ek saath aa jaate hain aur backend koi nahi kar paata, ya fake profiles aa jaati hain, ya beech hackathon mein teammates ghost kar dete hain, ya phir last mein ownership aur prize split pe issue hota hai.*
 >
-> *Isi real-world problem ko solve karne ke liye humne **GitTogether** banaya hai. Yeh sirf ek team finder nahi, balki ek **complete end-to-end hackathon pipeline** hai: **AI Resume Onboarding → Smart Skill-Gap Matching → Real-Time Chat → Hackathon Radar & Calendar Sync → Team Balance Analytics → Live Digital Team Contract → AI Idea Forge.***"
+> *Isi real-world problem ko solve karne ke liye humne **GitTogether** banaya hai. Yeh sirf ek team finder nahi, balki ek **complete end-to-end hackathon collaboration pipeline** hai: **Resume + Mandatory GitHub Verification → Skill-Gap Swipe Matching & `Ctrl+K` Discovery → Auto-Greeting Socket.io Chat → Hackathon Radar & `.ics` Calendar Sync → 6-Axis Team Balance → Live Signed Team Contract → AI Idea Forge.***"
 
 ---
 
-## 2. Poora End-to-End Workflow (Aarav Ki Story Ke Saath)
+## 2. Poora End-to-End Workflow (Hinglish Storytelling Script — Aarav Ki Journey)
 
-Examiner ko poora app ek student **Aarav** (2nd year CS student, React developer) ki journey se samjhao:
+Examiner ko poora flow ek student **Aarav** (CS student, React & Node builder) ki real story se samjhao:
 
-### Chapter 1: Frictionless Entry (`Landing` → `AuthPage`)
-* **Pages:** `/` → `/auth`
-* **Story:** Aarav platform par aata hai aur **"Start Matching"** click karta hai. Wahan uske paas 2 options hain:
-  1. **1-Click Google Login** (Firebase OAuth → backend `POST /api/google-login`), ya
-  2. **Email/Password Sign Up & Login** (`POST /api/signup` aur `/api/login` — `bcryptjs` password hashing + 24-hour signed JWT token).
-* **Smart Check:** Hamara `AuthContext` frontend pe JWT token ki expiry (`exp`) automatic check karta hai. Agar user pehli baar aaya hai (`isOnboarded: false`), toh woh seedha `/onboarding` par jaata hai; agar already onboarded hai, toh seedha `/dashboard` par.
-
----
-
-### Chapter 2: Sabse Bada Highlight — Simple 3-Step Onboarding, Resume Hyperlink Parser & GitHub Dev Score (`/onboarding`)
-*(Yahan examiner sabse zyada dhyan deta hai — isko solid tareeke se bolna!)*
-
-Aksar students 15-field ka lamba form dekh ke onboarding chhod dete hain. Isliye humne ek **super-clean 3-Step Onboarding Wizard** banaya hai:
-
-1. **Step 1 — Basics & College:**
-   * Aarav apna naam, primary role, short bio aur college daalta hai. **OpenStreetMap Nominatim API** college ke exact **Latitude aur Longitude** nikaalti hai, jo MongoDB mein **GeoJSON `[longitude, latitude]`** format mein `2dsphere` index ke saath save hote hain.
-2. **Step 2 — Resume Extractor & Mandatory GitHub Proof-of-Work:**
-   * **Resume PDF Parsing (`POST /api/resume/parse`):** Aarav bas apna **PDF Resume** drop karta hai (ya viva demo ke liye *"Test live extraction with Sample Resume"* click karta hai).
-     * Backend (`multer.memoryStorage`) **3-Layer Hybrid Pipeline** chalata hai:
-       1. **`pdf-parse`** raw text extract karta hai **+ `extractPdfUriLinks`** PDF ke hidden clickable `/URI` annotations (jaise resume ke clickable GitHub/LinkedIn icon links) bhi nikaalta hai!
-       2. **Instant Heuristic Parser (`< 10 ms`)** 80+ tech keywords (`React`, `Node.js`, `Python`, `Docker`, `MongoDB`, etc.) aur links scan karta hai.
-       3. **Google Gemini Flash** (JSON mode, `4.5s` timeout) skills, role, bio, college enrich karta hai — aur scanned/Canva PDF ke liye `parseResumeFromPdfBuffer` fallback ready hai.
-   * **Mandatory GitHub Analyzer & Dev Score (`POST /api/github/analyze`):**
-     * GitTogether par fake profiles rokne ke liye **GitHub Mandatory** hai — aur UI par clear message hai: *"Don't have a GitHub account? Make one on github.com/signup to get your Dev Score!"*
-     * Jaise hi GitHub URL PDF se detect hota hai ya user daalta hai, hamara **`githubService.js`** GitHub REST API (`/users/{username}` & `/repos`) + GitHub contributions graph (`/users/{username}/contributions`) se real metrics nikaalta hai:
-       * **Public Repos**, **Total Stars**, **365-Day Commits**, **Active Days**, aur **Top Languages** (jo automatic skills mein add ho jaati hain!).
-       * In sab ke base par ek **0–100 Dev Score** aur **Activity Level (`High` / `Medium` / `Low`)** calculate hokar MongoDB mein save hota hai!
-3. **Step 3 — Skills & Hackathon Mode:**
-   * Resume + GitHub Top Languages se auto-populated tech stack verify karke Aarav apna vibe mode choose karta hai (**Beast** 🔥 / **Chill** ☕ / **Newbie** 🎓) aur **"Start Matching"** click karta hai.
-   * Kyunki resume Step 2 pe hi parse ho chuka tha, Step 3 `skipAiParsing: "true"` bhejta hai aur **`POST /api/onboarding`** sirf **~100 ms** mein save ho jaata hai!
+### Chapter 1: Polished Entry & Global Theme System (`/` → `/auth`)
+* **Pages:** `Landing` (`/`) → `AuthPage` (`/auth`)
+* **Hinglish Script:**
+  > *"Sir, Aarav jab GitTogether open karta hai toh sabse pehle use ek clean Dark-first glassmorphic interface milta hai — saath mein navbar aur sidebar par ek **Global Light/Dark Theme Toggle** hai jo `ThemeProvider` ke through `localStorage` mein user ki preference save rakhta hai.*
+  > *`"Start Matching"` click karke Aarav `/auth` page par aata hai. Yahan 2 fast paths hain: **1-Click Google OAuth** (`Firebase → POST /api/google-login`) ya **Email/Password Signup/Login** (`bcryptjs` 12-round salt hashing + 24h JWT token).*
+  > *Hamara `AuthContext` frontend pe JWT token expiry (`exp`) automatic check karta hai. Agar user pehli baar aaya hai (`isOnboarded: false`), toh woh automatic `/onboarding` pe redirect hota hai; otherwise seedha `/dashboard` par."*
 
 ---
 
-### Chapter 3: Smart Discovery, Squad Fit & Real-Time Chat (`/dashboard`)
-  * **Cards Kaise Rank Hote Hain (`Squad Score` + `Dev Score`):**
-  * Aarav jab Dashboard par aata hai, toh cards random nahi aate! Har candidate ke liye **Squad Score (%)** calculate hota hai **Set-Theoretic Skill-Gap Complementarity ($C \setminus U$)** + **Role Diversity Bonus** + **GitHub Dev Score proof boost** se.
-  * Har `SwipeCard` par clear dikhta hai: **`92% Squad Fit`**, **`⚡ 100 Karma`**, **`💻 84 Dev`**, aur **`Fills gap: Node.js, Docker`**. Avatar click karne par modal mein **GitHub Proof-of-Work Stats** (`Repos`, `Stars`, `Commits`, `Active Days`) aur **"Why You Match"** breakdown dono dikhte hain.
-* **Filters, Shortcuts & Search:**
-  * Role pills (`All`, `Frontend`, `Backend`, `FullStack`, `AI/ML`, `Design`), **Same Campus** toggle (GeoJSON `2dsphere` `/api/users/nearby`), **Keyboard Shortcuts** (`←` Pass, `→` Connect), empty deck par **Restore Deck** (`POST /api/users/reset-swipes`), aur global **UserSearch** (`Ctrl`/Sidebar Search se kisi bhi page se open hota hai).
-* **Mutual Consent Swipe & Socket.io Celebration:**
-  * Aarav right swipe karta hai (`POST /api/swipe`). Jab **dono** users ek-doosre ko right swipe karte hain, tabhi MongoDB mein mutual match banta hai aur **Socket.io** turant `match_found` event fire karta hai — jisse **"IT'S A MATCH!"** confetti popup + sound play hota hai!
-  * **Connections Drawer (`MatchesSidebar`)** mein Aarav searchable **Matches**, **Received Requests**, aur **Sent Requests** (`GET /api/requests`) dekh sakta hai, aur **1-on-1 Real-Time Chat** (`ChatInterface`) start kar sakta hai — jisme chat history MongoDB mein save hoti hai aur files share karne ke liye `/api/upload-chat-file` built-in hai.
+### Chapter 2: Smart 3-Step Onboarding — Instant College Search, GenZ Bio, Resume Parser & Mandatory GitHub Score (`/onboarding`)
+*(Viva mein yeh aapka **sabse strong highlight** hai — har technical detail confidence ke saath bolna!)*
+
+* **Step 1 — Basics & Instant College Lookup:**
+  > *"Sir, aksar students lamba form dekh kar chhod dete hain. Isliye humne sirf **3 clean steps** rakhe hain.*
+  > *Step 1 par Aarav apna naam, role aur **College** choose karta hai. Yahan humne **Hybrid Autocomplete (`LocationSearch`)** banaya hai: 60+ major Indian & global colleges (IIT, NIT, IIIT, DTU, VIT, NSUT, BITS, etc.) built-in curated hain jo **`0 ms`** mein abbreviation (`dtu`, `vit`, `nsut`) type karte hi results dete hain, aur agar koi rare college ho toh background mein **OpenStreetMap Nominatim API** (`180 ms` debounce) se coordinates nikaal leti hai. Yeh `[longitude, latitude]` MongoDB mein **GeoJSON Point (`2dsphere` index)** ke roop mein save hote hain nearby campus matching ke liye!*
+  > *Time bachane ke liye humne **Short Bio** mein **1-Click GenZ Coding Bio Presets** dropdown bhi diya hai (jaise `'Built on coffee, git commits & 2AM debugging'`), jisse user 1 second mein vibe-ready bio pick ya customize kar sakta hai."*
+
+* **Step 2 — Resume PDF + Mandatory GitHub Proof-of-Work (`POST /api/resume/parse` & `POST /api/github/analyze`):**
+  > *"Step 2 mein humne UI bilkul clean rakha hai. Aarav apna **PDF Resume** drop karta hai (ya demo ke liye **'Try Sample PDF'** click karta hai) aur chahe toh apna **Portfolio URL** aur **LinkedIn** bhi add kar sakta hai.*
+  > *PDF drop hote hi backend (`multer.memoryStorage`) **3-Layer Hybrid Extraction Pipeline** chalata hai:*
+  > 1. *`pdf-parse` raw text nikaalta hai **+ `extractPdfUriLinks`** PDF ke `/Annots` / `/URI` objects scan karke hidden clickable GitHub/LinkedIn icon links bhi dhoondh leta hai!*
+  > 2. *Ek **`<10 ms` Deterministic Heuristic Parser** 80+ tech keywords (`React`, `Python`, `Docker`, `MongoDB`, etc.) aur URLs turant extract karta hai.*
+  > 3. *Parallel mein **Google Gemini Flash** (JSON mode, `4.5s` timeout) role, bio, aur skills enrich karta hai — aur Canva/scanned PDFs ke liye native `parseResumeFromPdfBuffer` fallback rehta hai.*
+  > *Iske baad aata hai hamara **Anti-Fake-Profile Check — Mandatory GitHub Profile (`*`)**! Agar kisi ke paas account nahi hai, toh UI par seedha `'No GitHub? Create one →'` (`github.com/signup`) link dikhta hai. Jaise hi username/URL milta hai, hamara **`githubService.js`** GitHub REST API + Contributions Graph se **Public Repos, Total Stars, 365-Day Commits, Active Days, aur Top Languages** nikaal kar **0–100 Dev Score** aur **Activity Level (`High`/`Medium`/`Low`)** compute karta hai!"*
+
+* **Step 3 — Auto-Populated Skills & Mode Selection (`POST /api/onboarding`):**
+  > *"Step 3 par Resume + GitHub Top Languages se skills pehle se auto-selected milti hain. Aarav apna mode choose karta hai (**Beast** 🔥 / **Chill** ☕ / **Newbie** 🎓) aur **'Start Matching'** dabata hai. Kyunki resume Step 2 pe hi parse ho chuka tha, frontend `skipAiParsing: 'true'` bhejta hai — aur final profile + Base64 Resume PDF Data URL MongoDB mein **`~100 ms`** mein save ho jaata hai!"*
+
+---
+
+### Chapter 3: Smart Squad Ranking, In-App Resume & Portfolio Preview, `Ctrl+K` Hub & Auto-Chat (`/dashboard`)
+* **1. Ranking Algorithm (`Squad Score` + `Dev Score`):**
+  > *"Dashboard par cards random nahi aate. Har developer card ke liye frontend pe **Squad Score (%)** calculate hota hai **Set-Theoretic Skill-Gap Complementarity ($C \setminus U$)** + **Role Diversity Bonus** (e.g., Frontend + Backend) + **GitHub Dev Score boost** se.*
+  > *Card ke front par clearly **`93% Squad Fit`**, **`💻 Dev Score`**, **`⚡ Karma Score`**, aur **`Fills gap: Figma, UI/UX`** dikhta hai."*
+
+* **2. In-App Resume Preview & Portfolio Action Pills (`SwipeCard`):**
+  > *"Examiner ko sabse acchi cheez jo swipe card par dikhti hai: har card ke footer aur profile modal par **clickable `Resume` aur `Portfolio` pill buttons** hain! **`Resume`** click karte hi ek **in-app PDF Preview Modal** open hota hai jo MongoDB mein saved Base64 PDF Data URL ko clean client-side `Blob URL` mein convert karke `<iframe>` mein dikha deta hai — bina kisi page leave kiye user teammate ka resume aur live portfolio check kar sakta hai."*
+
+* **3. `Ctrl+K` Developer Discovery & Top Dev Leaderboard (`UserSearch`):**
+  > *"Tinder-style swiping ke saath humne sidebar par **Spotify/Spotlight-style `Ctrl+K` Search Hub** bhi diya hai! Isse Aarav kisi bhi developer ko **Name, College (`DTU`, `VIT`), Role, ya Skill (`React`, `PyTorch`)** se turant dhoondh sakta hai, **`🏆 Top Dev Score`** chip dabake platform ke top GitHub coders ki leaderboard ranking dekh sakta hai, ya Quick Actions se seedha Idea Forge / Hackathons par jump kar sakta hai."*
+
+* **4. Mutual Consent Match, 7.5s Confetti Celebration & Auto-Greeting Socket Room (`POST /api/swipe` + `MatchDialog` + `ChatInterface`):**
+  > *"Aarav `←` Pass / `→` Connect (ya swipe) karta hai. Jab **dono** users ek-doosre ko right swipe karte hain:*
+  > 1. *Backend mutual match save karke **Socket.io** se real-time **`match_found`** event fire karta hai.*
+  > 2. *Saath hi backend automatically MongoDB mein ek **initial `"Hi! 👋 We matched on GitTogether — let's build something awesome together!"`** message save karke **dono users ke Socket rooms (`io.to(userId)`) mein turant bhej deta hai**, taaki chat room ready mile!*
+  > 3. *Screen par **7.5-second continuous confetti celebration + Web Audio major-chord sound** pop hota hai aur **'Start Chatting'** dabate hi real-time chat + file sharing + 1-tap icebreakers open ho jaate hain."*
 
 ---
 
 ### Chapter 4: Hackathon Radar & Synced Personal Calendar (`/dashboard/hackathons` & `/dashboard/calendar`)
-* **Hackathon Radar:**
-  * Aarav **"Initialize Scan"** click karta hai → `GET /api/live-hackathons` (`findHack.js` — Gemini Flash + curated India hackathons fallback) upcoming hackathons laata hai.
-  * Result **24 hours ke liye localStorage mein cache** rehta hai taaki baar-baar API calls waste na hon.
-* **1-Click Calendar Sync & `.ICS` Export:**
-  * Kisi bhi hackathon par **"Save"** click karne par `POST /api/calendar` usko MongoDB ke `Calendar` AND `Event` dono collections mein save kar deta hai — toh woh turant **My Calendar** (`/dashboard/calendar`) mein dikhne lagta hai!
-  * **My Calendar** par Aarav ko **Countdown Badges** (`Today`, `Tomorrow`, `In 16d`), **Type Filter Pills** (`All`, `Hackathon`, `Meeting`, `Deadline`), custom events + notes add karne ka form, aur **1-Click `Export .ICS`** milta hai jisse woh poora schedule Google Calendar ya Outlook mein import kar sakta hai.
+> *"Team banne ke baad Aarav **Hackathon Radar** par **'Initialize Scan'** dabata hai (`GET /api/live-hackathons` — Gemini Flash + curated India hackathon fallback, **24-hour localStorage cache** ke saath). Kisi bhi hackathon par **'Save'** dabate hi backend `POST /api/calendar` us event ko MongoDB ke `Calendar` aur `Event` dono collections mein sync kar deta hai — toh woh turant **My Calendar** mein countdown badge (`Today`, `In 5d`), type filters (`Hackathon`, `Meeting`, `Deadline`), aur **`Export .ICS`** button (Google Calendar/Outlook import ke liye) ke saath dikhta hai."*
 
 ---
 
 ### Chapter 5: Team Balance Analytics (`/dashboard/team-analysis`)
-* Match karne ke baad Aarav check karta hai ki unki team balanced hai ya nahi.
-* **Team Balance** page **Aarav ki khud ki profile** (`/api/user/me`) + **matched teammates** (`/api/matches`) ko combine karke **Recharts 6-Axis Radar Chart** banata hai: **Frontend, Backend, Design, DevOps, AI, Communication**.
-* Saath mein **Squad Score / 100**, **Domain Coverage pills**, weak-area alerts (*"Backend gap detected"*), aur direct buttons (**`Idea Forge →`** aur **`Team Contract →`**) milte hain.
+> *"**Team Balance** page par Aarav ki khud ki profile (`/api/user/me`) + uske saare matches (`/api/matches`) combine karke ek **Recharts 6-Axis Radar Chart** banta hai: **Frontend, Backend, Design, DevOps, AI, Communication**. Niche **Domain Coverage pills** aur actionable alerts (*e.g., 'Backend gap detected'*) dikhte hain, aur wahin se **Idea Forge** ya **Team Contract** par jaane ke direct buttons hain."*
 
 ---
 
-### Chapter 6: Real-Time Digital Team Contract & Karma Score (`/dashboard/contract`)
-* **Team Formation:** Aarav apne matches select karke official squad banata hai (`POST /api/team/create`). Teammates ko Socket.io se live `team_formed` notification jaata hai.
-* **Live Co-Editing:** Saare members ek shared Socket.io room (`team_<teamId>`) join karte hain:
-  * **Article I:** Har member ka Role & Responsibility set hota hai.
-  * **Article II:** IP Ownership (`Open Source`, `Joint Ownership`, `Leader Owned`) aur Decision Rule (`Majority Vote`, `Leader Decides`, `Unanimous`) lock hota hai.
-  * **Save & Broadcast** (`PUT /api/team/:teamId/contract`) dabate hi sabhi teammates ki screen par real-time `contract_updated` update aa jaata hai.
-* **Digital Signature & Accountability:**
-  * **Article III** mein **Live Signature Progress Bar** (`Signed: 1 / 3`) dikhta hai. Jab saare members **"I Agree & Sign Contract"** (`POST /api/team/:teamId/sign`) kar dete hain, contract `Signed` status pe lock ho jaata hai — aur **A4 Printable PDF Export** + **One-Click GitHub Repo** unlock ho jaata hai!
-  * **Karma Score System:** Har user **100 Karma** se start karta hai. Agar koi member ek **Signed** team ko beech mein chhod ke bhaagta hai (`DELETE /api/team/leave`), toh backend automatically uske **-20 Karma** deduct kar deta hai!
+### Chapter 6: Live Digital Team Contract & Karma Score (`/dashboard/contract`)
+> *"Yahan team formalities hoti hain:*
+> * *Aarav matched teammates ko select karke squad create karta hai (`POST /api/team/create`) — teammates ko live Socket.io notification jaata hai.*
+> * *Saare members ek shared team Socket room (`team_<teamId>`) join karte hain: **Article I (Roles)**, **Article II (IP Ownership & Decision Rule)** live sync hote hain.*
+> * ***Article III** par **Live Signature Progress Bar (`Signed: 2 / 3`)** chalta hai. Sabhi ke sign hote hi (`POST /api/team/:teamId/sign`) contract **`Signed`** status par lock ho jaata hai aur **Printable A4 PDF Export + GitHub Repo Launch** unlock hota hai.*
+> * ***Accountability (Karma Score):** Har builder **100 Karma** se start karta hai. Agar koi `Signed` contract tod kar team chhodta hai (`DELETE /api/team/leave`), toh backend uska **-20 Karma** deduct kar deta hai jo sabke Swipe Cards par dikhta hai!"*
 
 ---
 
 ### Chapter 7: The Idea Forge (`/dashboard/ideas`)
-* Ab team ready hai, contract signed hai — ab **"Banayein Kya?"**
-* **Idea Spark** page automatically **Aarav aur uske matched teammates ki combined skills** pre-load kar leta hai!
-* Aarav sector (`Fintech`, `Health`, `EdTech`, `Web3`, `AI`, `Open`) aur squad size (`1–6`) select karke **"Initialize Forge"** dabata hai.
-* `aiService.js` squad size ke hisaab se prompt adjust karta hai (1–2 devs ke liye fast API/low-code MVP, 4+ devs ke liye full multi-platform ecosystem) aur Gemini Flash JSON mode se 3 complete Project Blueprints laata hai (server fallback ke saath).
-* Blueprint kholne par 2 killer buttons milte hain:
-  1. **`Add Milestone to Calendar`** → seedha `MyCalendar` mein sprint deadline add ho jaati hai!
-  2. **`Initialize Repository`** → Markdown blueprint clipboard pe copy karke GitHub New Repo page pre-filled open kar deta hai!
+> *"Last step: **'Banayein Kya?'** — **Idea Spark** page automatic aapke squad ki combined tech stack load kar leta hai. Sector (`AI`, `Fintech`, `Health`, `Web3`, etc.) aur Squad Size (`1–6`) select karke **'Initialize Forge'** click karne par `aiService.js` squad size ke hisaab se realistic 3 Project Blueprints generate karta hai. Har blueprint ke andar 2 direct integration buttons hain:*
+> * ***`Add Milestone to Calendar`*** → seedha `MyCalendar` mein sprint deadline save karta hai.
+> * ***`Initialize Repository`*** → Markdown README blueprint clipboard par copy karke pre-filled GitHub New Repo page open kar deta hai."*
 
 ---
 
-## 3. Complete System Architecture (Exam Board Par Banane Ke Liye)
+## 3. Complete System Architecture Diagram (Board / Slide Par Banane Ke Liye)
 
 ```
-+-----------------------------------------------------------------------------+
-|                    FRONTEND (React 18 + TypeScript + Vite)                  |
-|  Pages: Landing, AuthPage, Onboarding, Dashboard, HackathonPage,            |
-|         MyCalendar, IdeaSpark, TeamAnalysis, TeamAgreement, Settings        |
-|  State: AuthContext (JWT + Expiry Check), Socket.io Client, React Router    |
-|  UI:    Tailwind CSS, shadcn/ui (Radix), Framer Motion, Recharts, Sonner    |
-+--------------------------------------+--------------------------------------+
-                                       |  HTTPS REST + WebSockets (Socket.io)
-+--------------------------------------v--------------------------------------+
-|                  BACKEND API (Node.js + Express 5 + Socket.io)              |
-|  • Middleware: CORS allowlist, express.json, verifyToken (JWT)              |
-|  • File Layer: Multer memoryStorage (5 MB PDF & chat file uploads)          |
-|  • Socket.io:  Personal rooms (userId) + Team rooms (team_<teamId>)         |
-|  • Core APIs:                                                               |
-|     - Auth:       POST /api/signup, /api/login, /api/google-login           |
-|     - Onboarding: POST /api/resume/parse, POST /api/onboarding              |
-|     - Matching:   GET /api/users, /api/users/nearby, /api/requests,         |
-|                   POST /api/swipe, POST /api/users/reset-swipes             |
-|     - Chat/Team:  GET /api/messages/:id, POST /api/upload-chat-file,        |
-|                   GET/POST/PUT/DELETE /api/team/*                           |
-|     - AI & Plan:  POST /api/idea-spark, GET /api/live-hackathons,           |
-|                   POST /api/calendar, GET/POST/DELETE /api/events           |
-+------------------+-----------------------------------+----------------------+
-                   |                                   |
-                   v                                   v
-+--------------------------------------+  +-----------------------------------+
-|      DATABASE (MongoDB + Mongoose)   |  |    EXTERNAL AI & GEO SERVICES     |
-|  • users (GeoJSON 2dsphere index,    |  |  • Google Gemini Flash API        |
-|    skills[], swipedRight/Left,       |  |    - Resume JSON & PDF vision     |
-|    matches[], karmaScore, resume)    |  |    - Idea Forge & Hackathon Radar |
-|  • teams (embedded agreement schema) |  |  • Firebase Auth (Google OAuth)   |
-|  • messages, events, calendars       |  |  • OpenStreetMap Nominatim Geo    |
-+--------------------------------------+  +-----------------------------------+
++-----------------------------------------------------------------------------------+
+|                      FRONTEND (React 18 + TypeScript + Vite)                      |
+|  • Contexts: AuthContext (JWT + Expiry), ThemeContext (Global Dark/Light Storage) |
+|  • Core Views: Landing, AuthPage, Onboarding (3-Step), Dashboard (Swipe Arena),   |
+|                Ctrl+K UserSearch, HackathonPage, MyCalendar, TeamAnalysis,        |
+|                TeamAgreement (Socket Live Co-Edit), IdeaSpark, Settings           |
+|  • UI Stack: Tailwind CSS, shadcn/ui (Radix), Framer Motion, Recharts, Confetti   |
++-----------------------------------------+-----------------------------------------+
+                                          |  HTTPS REST + Socket.io WebSockets
++-----------------------------------------v-----------------------------------------+
+|                    BACKEND API (Node.js + Express 5 + Socket.io)                  |
+|  • Security:    CORS allowlist, verifyToken JWT middleware, bcryptjs (12 rounds)  |
+|  • File Layer:  Multer memoryStorage (5MB PDF Base64 + Chat File uploads)         |
+|  • Socket.io:   Personal rooms (userId) + Team rooms (team_<teamId>)              |
+|  • Core APIs:                                                                     |
+|     - Auth:       POST /api/signup, /api/login, /api/google-login                 |
+|     - Onboarding: POST /api/resume/parse, POST /api/github/analyze, /api/onboarding|
+|     - Matching:   GET /api/users, /api/users/nearby, /api/requests,               |
+|                   POST /api/swipe (+ Auto-"Hi!" Socket Greeting), reset-swipes    |
+|     - Chat/Team:  GET /api/messages/:id, /api/upload-chat-file, /api/team/*       |
+|     - Plan & AI:  POST /api/idea-spark, GET /api/live-hackathons,                 |
+|                   POST /api/calendar, GET/POST/DELETE /api/events                 |
++--------------------+------------------------------------------+-------------------+
+                     |                                          |
+                     v                                          v
++----------------------------------------+    +-------------------------------------+
+|        DATABASE (MongoDB + Mongoose)   |    |    EXTERNAL AI, GIT & GEO APIs      |
+|  • users (GeoJSON 2dsphere index,      |    |  • GitHub REST + Contributions Graph|
+|    skills[], devScore, githubStats{},  |    |    (Repos, Stars, Commits, 0-100)   |
+|    karmaScore, portfolio, resume Data) |    |  • Google Gemini Flash API          |
+|  • teams (embedded agreement + signs)  |    |    (Resume, Idea Forge, Hackathons) |
+|  • messages, events, calendars         |    |  • OpenStreetMap Nominatim + Local  |
+|                                        |    |  • Firebase Google OAuth            |
++----------------------------------------+    +-------------------------------------+
 ```
 
 ---
 
-## 4. Tech Stack Breakdown (Har Technology Kyun Use Kari?)
+## 4. Tech Stack & Core Logic Summary
 
-| Layer | Technology | Kaam Kya Hai? | Kyun Choose Kiya? |
+| Layer | Technology | Role in GitTogether | Why Selected? |
 |---|---|---|---|
-| **Frontend** | **React 18 + TypeScript + Vite** | Fast SPA UI, type-safe API models, fast builds (`esbuild` production build mein `console`/`debugger` drop karta hai). | TypeScript bugs ko compile time pe pakad leta hai; Vite CRA se 10x fast hai. |
-| **UI & Motion** | **Tailwind CSS + shadcn/ui + Framer Motion** | Dark glassmorphic UI, accessible dialogs/selects, aur smooth swipe-card drag physics. | Custom styling control + Tinder-like card physics bina heavy external libs ke. |
-| **Charts** | **Recharts (`RadarChart`)** | `TeamAnalysis` par 6-axis squad skill balance graph dikhata hai. | Responsive SVG charts jo React state update hote hi animate hote hain. |
-| **Backend** | **Node.js + Express 5** | Saare REST APIs, JWT auth middleware, file upload aur AI orchestration handle karta hai. | Event-driven non-blocking I/O concurrent chat aur AI calls ke liye best hai. |
-| **Real-Time** | **Socket.io v4** | Live match popups (`match_found`), 1-on-1 chat (`send_message`), aur team contract sync (`contract_updated`, `member_signed`). | Personal rooms (`userId`) aur team rooms (`team_<id>`) easily manage hote hain. |
-| **Database** | **MongoDB + Mongoose (`2dsphere`)** | User profiles, skill arrays, swipe history, nested team contracts, messages, events store karta hai. | Document schema nested `agreement` objects ke liye natural hai + `2dsphere` native `$near` geo queries deta hai. |
-| **Resume & AI** | **`pdf-parse` + `multer` + `@google/generative-ai`** | In-memory PDF text extraction + `<10 ms` heuristic scan + Gemini Flash (`4.5 s` timeout, JSON mode) + native PDF buffer fallback. | Hybrid pipeline speed bhi deta hai aur Gemini down/slow hone par bhi fail nahi hota. |
-| **Auth** | **Firebase Google OAuth + JWT + `bcryptjs`** | 1-click Google login + salted password hashing (12 rounds) + stateless 24h JWT tokens. | Fast onboarding + har backend route `verifyToken` se secure rehta hai. |
-| **Geolocation** | **OpenStreetMap Nominatim** | College autocomplete aur `[lng, lat]` coordinates nikaalta hai bina paid Google Maps key ke. | Free, open-source geocoding jo seedha MongoDB GeoJSON ke saath work karta hai. |
+| **Frontend** | **React 18 + TypeScript + Vite** | SPA architecture, type-safe state, `esbuild` console/debugger stripping | Compile-time type safety + ultra-fast HMR & small prod chunks. |
+| **Styling & UX** | **Tailwind CSS + shadcn/ui + Framer Motion** | Global `ThemeContext` (Dark default + Light toggle), Tinder swipe drag physics, Confetti | Accessible Radix primitives + zero-lag spring swipe gestures. |
+| **Analytics** | **Recharts (`RadarChart`)** | 6-axis Team Balance radar & coverage analysis | Declarative, responsive SVG visualization. |
+| **Backend & Sockets** | **Node.js + Express 5 + Socket.io v4** | REST APIs, real-time match notifications, auto-Hi room broadcast, live contracts | Persistent room-based pub/sub (`userId` & `team_<id>`). |
+| **Database** | **MongoDB + Mongoose (`2dsphere`)** | User profiles, GeoJSON coordinates, embedded contracts, chat messages, events | Schema flexibility + native `$near` campus geospatial queries. |
+| **PDF & AI Pipeline** | **`pdf-parse` + `multer` + Gemini Flash** | Text + `/URI` hyperlink extraction, `<10ms` regex scan + `4.5s` Gemini + PDF buffer fallback | Never blocks onboarding even if AI API is slow/offline. |
+| **Proof-of-Work** | **GitHub REST + Contributions Scraper (`githubService.js`)** | Calculates real `Dev Score (0–100)` from repos, stars, commits, active days | Prevents fake profiles; verifies real coding consistency. |
+| **Geolocation** | **Hybrid 60+ College Index + Nominatim** | Instant `0ms` college autocomplete + coordinate geocoding | Works on short names (`DTU`, `VIT`) without paid Maps keys. |
 
 ---
 
-## 5. Top 10 Examiner Viva Questions (Hinglish + Crisp Technical Answers)
+## 5. Top 12 Examiner Viva Questions & Crisp Answers
 
-1. **Q: Onboarding pe resume parsing kaise hoti hai aur fast kaise banaya?**
-   * **A:** *"Sir, Step 2 pe PDF drop hote hi humara dedicated `POST /api/resume/parse` endpoint chalta hai `multer.memoryStorage` ke saath. Pehle `pdf-parse` text nikaalta hai, phir ek `<10 ms` heuristic parser 80+ tech keywords aur GitHub/LinkedIn links scan karta hai, aur parallel mein Gemini Flash JSON mode (`4.5s` timeout) se role, bio aur skills enrich hoti hain. Agar kisi PDF mein XRef error aaye toh `parseResumeFromPdfBuffer` fallback chalta hai. Step 4 pe `skipAiParsing: true` bhejte hain toh final save ~100 ms mein ho jaata hai."*
+1. **Q: Onboarding par Resume Parsing + GitHub Extraction kaise kaam karta hai?**
+   * **A:** *"Sir, Step 2 par PDF upload hote hi `POST /api/resume/parse` memory buffer par `pdf-parse` se text aur `extractPdfUriLinks` se PDF ke `/URI` annotations (hidden icon links) nikaalta hai. `<10 ms` regex heuristic + Gemini Flash (`4.5s` timeout) se skills aur links nikaal kar backend automatically GitHub metrics analyze karta hai aur Step 3 par `skipAiParsing: true` bhej ke `~100 ms` mein save kar deta hai."*
 
-2. **Q: Auto team-assignment ki jagah Swipe UI kyun banaya?**
-   * **A:** *"Sir, forced team assignment se participants unsatisfied rehte hain aur dropout badhta hai. Humne hybrid approach li hai: algorithm **Squad Score** se best complementary logon ko upar rank karta hai, lekin team tabhi banti hai jab dono humans mutually right-swipe karke consent dein."*
+2. **Q: GitHub ko mandatory kyun kiya aur Dev Score (0–100) kaise nikalta hai?**
+   * **A:** *"Sir, hackathons mein kaafi log fake skills likh dete hain. `githubService.js` GitHub REST API se `public_repos`, `stargazers_count`, `followers`, aur contribution graph se 365-day `commits` & `activeDays` laata hai — aur weighted formula se `0–100` Dev Score deta hai. Agar account nahi hai, toh onboarding par direct `github.com/signup` prompt diya hai."*
 
-3. **Q: Squad Score kaise calculate hota hai?**
-   * **A:** *"Set-theoretic complementarity ($C \setminus U$) se — matlab candidate ke paas kitni aisi skills hain jo mere paas nahi hain, plus role diversity bonus (Frontend + Backend) aur thoda overlap synergy. Isi wajah se card pe '92% Squad Fit' aur 'Fills gap: Node.js, Docker' dikhta hai."*
+3. **Q: College search fast kaise kiya? Nominatim slow nahi padta kya?**
+   * **A:** *"Bilkul sir, pehle pure Nominatim par lag tha — isliye humne **Hybrid Search** lagaya: 60+ major engineering colleges & abbreviations (`DTU`, `VIT`, `NSUT`, `BITS`, `IIT`, `NIT`) local memory mein indexed hain jo `0 ms` par match karte hain, aur background Nominatim sirf rare colleges ke liye chalta hai."*
 
-4. **Q: Location-based matching kaise kaam karti hai?**
-   * **A:** *"Onboarding mein OpenStreetMap Nominatim se college ke coordinates `[longitude, latitude]` lekar MongoDB mein GeoJSON `Point` ke roop mein store karte hain with `2dsphere` index, jisse `$near` operator se nearby candidates milte hain."*
+4. **Q: Squad Score formula kaise decide karta hai ki kaun best teammate hai?**
+   * **A:** *"Set-Theoretic Complementarity ($C \setminus U$) se — yaani candidate ki unique skills jo mere paas nahi hain, plus role diversity bonus (Frontend + Backend), aur verified GitHub Dev Score boost. Card par clearly `Fills gap: ...` bhi dikhta hai."*
 
-5. **Q: Real-time chat aur contract ke liye Socket.io hi kyun, polling kyun nahi?**
-   * **A:** *"Polling server par unnecessary load daalti hai aur latency hoti hai. Socket.io persistent WebSocket connection rakhta hai: user `join_room(userId)` se instant match alerts aur DM messages leta hai, aur `join_team('team_' + teamId)` se live contract updates."*
+5. **Q: Resume PDF ko bina extra external storage (AWS S3/disk) ke profile card par kaise preview karte ho?**
+   * **A:** *"Cloud servers par local `uploads/` restart par delete ho jaata hai. Hum 5 MB PDF ko Data URL mein MongoDB mein store karte hain, aur `SwipeCard` par `'Resume'` click hone par frontend `atob` se `Blob` aur `URL.createObjectURL` bana kar safe in-app `<iframe>` modal mein preview karta hai."*
 
-6. **Q: Koi teammate beech hackathon mein bhaag gaya toh kya hoga?**
-   * **A:** *"Iske liye hamara **Digital Team Contract** aur **Karma Score** hai. Contract sign hone ke baad roles aur IP rules lock ho jaate hain, aur agar koi `Signed` team ko chhodta hai toh server-side uska **Karma Score 100 se -20** deduct ho jaata hai, jo uski public profile badge par dikhta hai."*
+6. **Q: Match hone par Socket.io mein kya-kya hota hai?**
+   * **A:** *"Mutual right-swipe par backend dono users ko `matches` array mein add karta hai, `io.to(targetUserId).emit('match_found')` se 7.5-second confetti celebration trigger karta hai, aur automatically MongoDB mein initial `'Hi!'` greeting message save karke dono users ke Socket rooms mein broadcast kar deta hai."*
 
-7. **Q: Agar viva demo ke time Gemini API slow ho ya quota khatam ho jaaye toh app crash hogi kya?**
-   * **A:** *"Nahi sir, humne har AI service mein strict timeout (`4.5s–7s`) aur deterministic fallback lagaya hai: Resume Parser heuristic mode pe switch ho jaata hai, Idea Forge curated fallback blueprints deta hai, aur Hackathon Radar curated upcoming hackathons + 24h cache use karta hai."*
+7. **Q: Auto team-assignment ki jagah Swipe UI + `Ctrl+K` Search dono kyun rakhe?**
+   * **A:** *"Swipe UI algorithmically ranked **consent-based discovery** deta hai, aur **`Ctrl+K` UserSearch Hub** ek Spotlight command palette + **Top Dev Score Leaderboard** ki tarah kaam karta hai taaki aap specific college (`DTU`), skill (`PyTorch`), ya highest-scoring developer ko directly find kar sakein."*
 
-8. **Q: Hackathon Radar aur My Calendar aapas mein kaise connected hain?**
-   * **A:** *"Hackathon Radar pe 'Save' click karne par `POST /api/calendar` hackathon ko `Calendar` aur `Event` dono MongoDB collections mein sync kar deta hai. Phir `MyCalendar` mein woh countdown badge (`In Xd`) ke saath dikhta hai aur user poora schedule `.ics` file ke roop mein Google Calendar ke liye export bhi kar sakta hai."*
+8. **Q: Team Balance aur Team Contract features kya solve karte hain?**
+   * **A:** *"**Team Balance** 6-axis Recharts Radar se skill gaps dikhata hai (e.g. 'Backend missing'), aur **Team Contract** real-time Socket.io room (`team_<teamId>`) par Roles, IP rules aur Digital Signatures lock karta hai. Agar koi Signed team chhodta hai toh **Karma Score `-20`** penalize hota hai."*
 
-9. **Q: Resume PDF ko disk folder ki jagah MongoDB mein Base64 Data URL kyun store kiya?**
-   * **A:** *"Cloud servers jaise Render par local filesystem ephemeral hota hai — restart par `uploads/` delete ho jaata hai. 5 MB limit ke saath Data URL MongoDB mein safely persist rehta hai, aur frontend `SwipeCard` usko `Blob` URL mein convert karke securely new tab mein open karta hai."*
+9. **Q: Hackathon Radar aur My Calendar kaise synced hain?**
+   * **A:** *"**Hackathon Radar** 24h cached events dikhata hai; 'Save' par `POST /api/calendar` hackathon ko `Calendar` + `Event` collections mein store karta hai, jo **My Calendar** par countdown pills ke saath dikhta hai aur `.ics` file bankar Google Calendar mein export ho sakta hai."*
 
-10. **Q: Production console errors zero rakhne ke liye kya kiya?**
-    * **A:** *"Saare debug `console.log`s hata diye, Radix dialogs mein proper `DialogDescription` add kiya, `AuthContext` mein expired JWT handling lagayi, aur `vite.config.ts` mein production build ke liye `esbuild: { drop: ['console', 'debugger'] }` configure kiya."*
+10. **Q: Agar Gemini API quota ya internet issue aaye viva demo mein toh?**
+    * **A:** *"Har AI call mein `4.5s–7s` timeout + deterministic fallback hai: Resume heuristic mode mein chalta hai, Hackathon Radar curated list deta hai, aur Idea Forge squad-size-tuned fallback blueprints serve karta hai — app kabhi crash nahi hoti."*
+
+11. **Q: Global Dark/Light Theme kaise implement kiya hai?**
+    * **A:** *"Ek centralized `ThemeContext` `localStorage` (`'gittogether-theme'`) se default `'dark'` state manage karta hai aur root `<html>` classlist toggle karta hai; saare pages Semantic CSS tokens (`bg-background`, `text-foreground`, `dark:*`) use karte hain."*
+
+12. **Q: Console warnings/errors aur security kaise handle kari?**
+    * **A:** *"Saare debug `console.*` hata diye, Vite prod config mein `esbuild: { drop: ['console', 'debugger'] }` lagaya, passwords `bcryptjs` (12 rounds) se hash hote hain, har private endpoint `verifyToken` JWT middleware se protected hai, aur Radix modals mein proper `DialogDescription` hai."*
 
 ---
 
-## 6. Kal Ka 5-Minute Live Demo Flow (Bas Yeh Steps Follow Karna)
+## 6. Kal Ka Exact 5-Minute Live Demo Script
 
-1. **Landing (`/`) → Auth (`/auth`):** Problem batao → **Create Account** (ya Google Login) karke seedha Onboarding mein jao.
-2. **Onboarding (`/onboarding`):**
-   * **Step 1:** Name, College search (dropdown se select karo taaki lat/lng save ho), Role, Bio.
-   * **Step 2:** **"Test live extraction with Sample Resume"** click karo (ya apna PDF drop karo) → examiner ko **<1 sec extraction + hidden PDF link detection + live GitHub Dev Score Card (`Repos`, `Stars`, `Commits`, `Active Days`, `Dev Score/100`)** dikhao! Agar kisi ka GitHub nahi hai toh `github.com/signup` link bhi dikhao.
-   * **Step 3:** Resume + GitHub se auto-populated Skills verify karo, **Beast Mode** select karo, aur **Start Matching** click karo (~100 ms save!).
-3. **Dashboard (`/dashboard`):** **`XX% Squad Fit`**, **`Fills gap:`**, role filters, `←`/`→` keyboard swipe, **Connections** drawer, aur **Chat** dikhao.
-4. **Hackathons → My Calendar:** **Initialize Scan** → kisi hackathon pe **Save** → sidebar se **My Calendar** khol ke synced event + countdown + **Export .ICS** dikhao.
-5. **Team Balance → Idea Forge → Team Contract → Settings:**
-   * Radar chart + Domain Coverage dikhao → **Idea Forge →** click karo.
-   * Auto-loaded squad skills se **Initialize Forge** chalao → Blueprint mein **Add Milestone to Calendar** dikhao.
-   * **Team Contract** pe Article I/II/III + Signature Progress Bar + PDF Export explain karo, aur **Settings** mein Karma Score (`100/100`) dikhao!
+1. **Intro (30s):** Landing (`/`) dikhao → Navbar mein **Light/Dark Theme Toggle** flip karke dark par wapas aao → **Auth (`/auth`)** se Create Account / Login.
+2. **Onboarding Spotlight (90s):**
+   * **Step 1:** Name daalo → College box mein sirf `"dtu"` ya `"vit"` type karo aur **0ms instant dropdown** dikhao → **⚡ GenZ Bio** dropdown se 1-click bio choose karo → Next.
+   * **Step 2:** **Try Sample PDF** (ya apna PDF) upload karo → `<1s` skill extraction + **Preview** dikhao → GitHub **`Analyze`** se **live Dev Score Card (`Repos`, `Stars`, `Commits`, `Active`, `/100 Score`)** aur Portfolio URL dikhao → Next.
+   * **Step 3:** Auto-selected skills + Mode (**Beast**) → **Start Matching**.
+3. **Dashboard, Resume Preview & `Ctrl+K` (60s):**
+   * Card par **`XX% Squad Fit`**, **`Fills gap`**, aur bottom **`Resume`** button click karke **in-app PDF Preview Modal** + **`Portfolio`** button dikhao.
+   * Sidebar se **Search (`Ctrl+K`)** khol ke **`🏆 Top Dev Score`** leaderboard filter dikhao.
+   * Right swipe (`→`) par mutual match dikha ke **7.5s Confetti + Auto `"Hi!"` in Socket Chat Room** dikhao.
+4. **End-to-End Collaboration Suite (60s):**
+   * **Hackathons → Save → My Calendar (`In Xd` badge + `Export .ICS`)**.
+   * **Team Balance** (6-axis Radar) → **Idea Forge** (`Initialize Forge` + `Add Milestone to Calendar`) → **Team Contract** (Live Progress Bar + PDF Export) → **Settings** (Karma Score `100/100` & Resume upload).
+
+> **Last Tip:** Calm rehna, examiner ko code ki files nahi balki **user story + architecture flow** pe le jaana — jab aap *Hybrid Resume Parser + Mandatory GitHub Dev Score + In-App Blob Preview + Socket Auto-Greeting + Signed Contract Karma System* ek saath connect karke bologe, viva 10/10 jaayega!
