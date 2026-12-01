@@ -1,0 +1,6 @@
+30% of hackathon participants drop out due to skill mismatch and team chaos.
+
+Meet GitTogether 🚀: Drop your resume, let Google Gemini extract your skills, find your squad with GeoJSON proximity, and lock your expectations with a Digital Working Agreement before you write a single line of code.
+
+Live Demo: https://gittogether-epg7.onrender.com
+Code: https://github.com/rahulshrivastwa99/GitTogether
