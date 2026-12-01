@@ -1,0 +1,376 @@
+{
+  "version": 1,
+  "historyId": "142dc6a5-3bf8-41cb-89bb-55800001382d",
+  "currentRevision": "2a53c945-e0fe-40bd-8d96-ffafdeada897",
+  "pendingChanges": false,
+  "files": {
+    ".media/manifest.jsonl": {
+      "hash": "448f17fb928b9b8d11134fc3960ddaf815c637be75ceb8f588de843e9df65269",
+      "content": "C:\\Users\\Lenovo PC\\.cache\\hyperframes\\history\\142dc6a5-3bf8-41cb-89bb-55800001382d\\blobs\\44\\448f17fb928b9b8d11134fc3960ddaf815c637be75ceb8f588de843e9df65269"
+    },
+    "AGENTS.md": {
+      "hash": "729e31835a21c7b42ee006e2aacc63016abc05d26883f871ad3bf206943f2cfb",
+      "content": "C:\\Users\\Lenovo PC\\.cache\\hyperframes\\history\\142dc6a5-3bf8-41cb-89bb-55800001382d\\blobs\\72\\729e31835a21c7b42ee006e2aacc63016abc05d26883f871ad3bf206943f2cfb"
+    },
+    "CLAUDE.md": {
+      "hash": "729e31835a21c7b42ee006e2aacc63016abc05d26883f871ad3bf206943f2cfb",
+      "content": "C:\\Users\\Lenovo PC\\.cache\\hyperframes\\history\\142dc6a5-3bf8-41cb-89bb-55800001382d\\blobs\\72\\729e31835a21c7b42ee006e2aacc63016abc05d26883f871ad3bf206943f2cfb"
+    },
+    "hyperframes.json": {
+      "hash": "53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50",
+      "content": "C:\\Users\\Lenovo PC\\.cache\\hyperframes\\history\\142dc6a5-3bf8-41cb-89bb-55800001382d\\blobs\\53\\53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50"
+    },
+    "index.html": {
+      "hash": "0b6ec2bbd9e2a0a0573fb04320a2b0f4fc1ef0f2c40ed65f96e787e246c9eb5c",
+      "content": "C:\\Users\\Lenovo PC\\.cache\\hyperframes\\history\\142dc6a5-3bf8-41cb-89bb-55800001382d\\blobs\\0b\\0b6ec2bbd9e2a0a0573fb04320a2b0f4fc1ef0f2c40ed65f96e787e246c9eb5c"
+    },
+    "meta.json": {
+      "hash": "504d9b0447d7f9988a697a97f32bfd95437926304bc658f5739cbf7fcc0f99a3",
+      "content": "C:\\Users\\Lenovo PC\\.cache\\hyperframes\\history\\142dc6a5-3bf8-41cb-89bb-55800001382d\\blobs\\50\\504d9b0447d7f9988a697a97f32bfd95437926304bc658f5739cbf7fcc0f99a3"
+    },
+    "package.json": {
+      "hash": "6832de37bc7b9697af1fa875f7a23c259375803fd4b2d2ecd7fb08d206508dba",
+      "content": "C:\\Users\\Lenovo PC\\.cache\\hyperframes\\history\\142dc6a5-3bf8-41cb-89bb-55800001382d\\blobs\\68\\6832de37bc7b9697af1fa875f7a23c259375803fd4b2d2ecd7fb08d206508dba"
+    },
+    "ref-audio.m4a": {
+      "hash": "6ad4eb4d77cb1e3249a230156093ad818c90297c942559e345bb7711eda2dcad",
+      "content": "C:\\Users\\Lenovo PC\\.cache\\hyperframes\\history\\142dc6a5-3bf8-41cb-89bb-55800001382d\\blobs\\6a\\6ad4eb4d77cb1e3249a230156093ad818c90297c942559e345bb7711eda2dcad"
+    }
+  },
+  "revisions": {
+    "011e0e75-3e3e-4cec-95ab-2b024b4fd9c2": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1796139101303,
+      "endedAt": 1796139101306,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\Lenovo PC\\.cache\\hyperframes\\history\\142dc6a5-3bf8-41cb-89bb-55800001382d\\blobs\\1a\\1aeb2eee72a1dad9cc12b95dded3ea925bcf7533ec07fb41de69e03aa267bb88",
+          "after": "C:\\Users\\Lenovo PC\\.cache\\hyperframes\\history\\142dc6a5-3bf8-41cb-89bb-55800001382d\\blobs\\e0\\e02295d180e448da69a1205c654a9d1438f89dd508744a86f1cb0e464f949de0"
+        }
+      }
+    },
+    "2a53c945-e0fe-40bd-8d96-ffafdeada897": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1796139203368,
+      "endedAt": 1796139203371,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\Lenovo PC\\.cache\\hyperframes\\history\\142dc6a5-3bf8-41cb-89bb-55800001382d\\blobs\\e0\\e02295d180e448da69a1205c654a9d1438f89dd508744a86f1cb0e464f949de0",
+          "after": "C:\\Users\\Lenovo PC\\.cache\\hyperframes\\history\\142dc6a5-3bf8-41cb-89bb-55800001382d\\blobs\\0b\\0b6ec2bbd9e2a0a0573fb04320a2b0f4fc1ef0f2c40ed65f96e787e246c9eb5c"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": {
+      "revision": "2a53c945-e0fe-40bd-8d96-ffafdeada897",
+      "id": "1d7d1f16-1911-45c4-8243-2178e79a54d4"
+    },
+    "revisions": {
+      "011e0e75-3e3e-4cec-95ab-2b024b4fd9c2": [
+        {
+          "id": "d1402c66-38a8-4a99-98b4-6a3062ea9059",
+          "scope": "project",
+          "metadata": {
+            "ok": true,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 45000,
+              "cache": true,
+              "contrast": true,
+              "craft": true,
+              "strict": false,
+              "snapshots": false,
+              "safeZones": [
+                "tiktok",
+                "reels",
+                "shorts"
+              ],
+              "browserGpuMode": "auto",
+              "includeUnmounted": false
+            }
+          },
+          "createdAt": 1796139116840,
+          "contentHash": "6262005f6ef681ec14374e5908fa6c075bfccc2d810d695f9e4c0cc249a66b01",
+          "revision": "011e0e75-3e3e-4cec-95ab-2b024b4fd9c2",
+          "inputFingerprint": "16b82cc87d025b32bc243c6470e62b8a34d9fda93dca2883f1ecebaef3c0c1c8",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "12f52f18-9bd3-49e0-b77a-bf5a94eb8d21"
+        }
+      ],
+      "2a53c945-e0fe-40bd-8d96-ffafdeada897": [
+        {
+          "id": "1d7d1f16-1911-45c4-8243-2178e79a54d4",
+          "scope": "project",
+          "report": "D:\\GitTogether\\brag-project\\.hyperframes\\artifacts\\checks\\1d7d1f16-1911-45c4-8243-2178e79a54d4.json",
+          "metadata": {
+            "ok": true,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 45000,
+              "cache": true,
+              "contrast": true,
+              "craft": true,
+              "strict": false,
+              "snapshots": false,
+              "safeZones": [
+                "tiktok",
+                "reels",
+                "shorts"
+              ],
+              "browserGpuMode": "auto",
+              "includeUnmounted": false
+            }
+          },
+          "createdAt": 1796139370744,
+          "contentHash": "0f8a963ee9cf00561a5ecbf982bec347d16b4e5187feae671eaa8d13d09a0b0b",
+          "revision": "2a53c945-e0fe-40bd-8d96-ffafdeada897",
+          "inputFingerprint": "fcb6e1a0619c708ca2fded66db4bd222b41c53a482a7775735c257a75f7ac2cb",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ]
+    },
+    "unversioned": [
+      {
+        "id": "27e84c79-eae0-4a79-b655-9f6be4c65779",
+        "scope": "project",
+        "report": "D:\\GitTogether\\brag-project\\.hyperframes\\artifacts\\checks\\27e84c79-eae0-4a79-b655-9f6be4c65779.json",
+        "metadata": {
+          "ok": false,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 45000,
+            "cache": true,
+            "contrast": true,
+            "craft": true,
+            "strict": false,
+            "snapshots": false,
+            "safeZones": [
+              "tiktok",
+              "reels",
+              "shorts"
+            ],
+            "browserGpuMode": "auto",
+            "includeUnmounted": false
+          }
+        },
+        "createdAt": 1796139040595,
+        "contentHash": "6918808eefd72e71ae5db03255110ce1a56930b62bea6e6f8e8fa27f51f83c4f",
+        "revision": null,
+        "inputFingerprint": "55d7dc638ad2ce0e8ec41edc6ff0507dcc6ad82c71f6bc63717d7176e984751d",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": {
+      "revision": "011e0e75-3e3e-4cec-95ab-2b024b4fd9c2",
+      "id": "126b5517-5ba3-4857-a0bc-441911b52460-7"
+    },
+    "revisions": {
+      "011e0e75-3e3e-4cec-95ab-2b024b4fd9c2": [
+        {
+          "scope": "full",
+          "id": "126b5517-5ba3-4857-a0bc-441911b52460-0",
+          "image": "C:\\Users\\Lenovo PC\\.gemini\\antigravity\\brain\\2abdfc7d-8f15-4a34-973e-00517b88e4b7\\scratch\\brag_snaps\\frame-00-at-4s.png",
+          "time": 4,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796139131059,
+          "contentHash": "e0b9dfb2cb4a10367accf062ba3c9659fd00c2e5c9f41ff050f008a65e82e531",
+          "revision": "011e0e75-3e3e-4cec-95ab-2b024b4fd9c2",
+          "inputFingerprint": "16b82cc87d025b32bc243c6470e62b8a34d9fda93dca2883f1ecebaef3c0c1c8",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "126b5517-5ba3-4857-a0bc-441911b52460-1",
+          "image": "C:\\Users\\Lenovo PC\\.gemini\\antigravity\\brain\\2abdfc7d-8f15-4a34-973e-00517b88e4b7\\scratch\\brag_snaps\\frame-01-at-14s.png",
+          "time": 14,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796139131059,
+          "contentHash": "32fee8fcca7d49ae114dd0756151f728de3bb228a4db9b7ddb3757cb9ffcc191",
+          "revision": "011e0e75-3e3e-4cec-95ab-2b024b4fd9c2",
+          "inputFingerprint": "16b82cc87d025b32bc243c6470e62b8a34d9fda93dca2883f1ecebaef3c0c1c8",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "126b5517-5ba3-4857-a0bc-441911b52460-2",
+          "image": "C:\\Users\\Lenovo PC\\.gemini\\antigravity\\brain\\2abdfc7d-8f15-4a34-973e-00517b88e4b7\\scratch\\brag_snaps\\frame-02-at-23s.png",
+          "time": 23,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796139131059,
+          "contentHash": "97ec8fba6e13f32b4306753ecd79a31e61044a2164d21a212a1ecb46233d3493",
+          "revision": "011e0e75-3e3e-4cec-95ab-2b024b4fd9c2",
+          "inputFingerprint": "16b82cc87d025b32bc243c6470e62b8a34d9fda93dca2883f1ecebaef3c0c1c8",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "126b5517-5ba3-4857-a0bc-441911b52460-3",
+          "image": "C:\\Users\\Lenovo PC\\.gemini\\antigravity\\brain\\2abdfc7d-8f15-4a34-973e-00517b88e4b7\\scratch\\brag_snaps\\frame-03-at-32s.png",
+          "time": 32,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796139131059,
+          "contentHash": "04ca3e08edeb90132509ce9201f07e441d7d13a854f569804eb67c4c873074cc",
+          "revision": "011e0e75-3e3e-4cec-95ab-2b024b4fd9c2",
+          "inputFingerprint": "16b82cc87d025b32bc243c6470e62b8a34d9fda93dca2883f1ecebaef3c0c1c8",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "126b5517-5ba3-4857-a0bc-441911b52460-4",
+          "image": "C:\\Users\\Lenovo PC\\.gemini\\antigravity\\brain\\2abdfc7d-8f15-4a34-973e-00517b88e4b7\\scratch\\brag_snaps\\frame-04-at-41s.png",
+          "time": 41,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796139131060,
+          "contentHash": "61034aee8b86da49e0a9acd5fc02d178dcb4b6669b5ffd1b252ab39bd15f7cf2",
+          "revision": "011e0e75-3e3e-4cec-95ab-2b024b4fd9c2",
+          "inputFingerprint": "16b82cc87d025b32bc243c6470e62b8a34d9fda93dca2883f1ecebaef3c0c1c8",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "126b5517-5ba3-4857-a0bc-441911b52460-5",
+          "image": "C:\\Users\\Lenovo PC\\.gemini\\antigravity\\brain\\2abdfc7d-8f15-4a34-973e-00517b88e4b7\\scratch\\brag_snaps\\frame-05-at-50s.png",
+          "time": 50,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796139131060,
+          "contentHash": "a91baa4012a4a9f5b669dc0f0a8bd272b6fc0f59307e88f316765033ff868494",
+          "revision": "011e0e75-3e3e-4cec-95ab-2b024b4fd9c2",
+          "inputFingerprint": "16b82cc87d025b32bc243c6470e62b8a34d9fda93dca2883f1ecebaef3c0c1c8",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "126b5517-5ba3-4857-a0bc-441911b52460-6",
+          "image": "C:\\Users\\Lenovo PC\\.gemini\\antigravity\\brain\\2abdfc7d-8f15-4a34-973e-00517b88e4b7\\scratch\\brag_snaps\\frame-06-at-57s.png",
+          "time": 57,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796139131060,
+          "contentHash": "35be86dacce2e1c73a3723bf42fb8883d27db3525dc0830056289f518248d755",
+          "revision": "011e0e75-3e3e-4cec-95ab-2b024b4fd9c2",
+          "inputFingerprint": "16b82cc87d025b32bc243c6470e62b8a34d9fda93dca2883f1ecebaef3c0c1c8",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "126b5517-5ba3-4857-a0bc-441911b52460-7",
+          "image": "C:\\Users\\Lenovo PC\\.gemini\\antigravity\\brain\\2abdfc7d-8f15-4a34-973e-00517b88e4b7\\scratch\\brag_snaps\\frame-07-at-60.25s.png",
+          "time": 60.25,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796139131061,
+          "contentHash": "b0ea1c565b3a007b3018667c609dc3c3515d3eede7dd305c7e1e6b5bdc487cb6",
+          "revision": "011e0e75-3e3e-4cec-95ab-2b024b4fd9c2",
+          "inputFingerprint": "16b82cc87d025b32bc243c6470e62b8a34d9fda93dca2883f1ecebaef3c0c1c8",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ]
+    },
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "12f52f18-9bd3-49e0-b77a-bf5a94eb8d21",
+      "completedAt": 1796139328873,
+      "output": "D:\\GitTogether\\brag-output\\brag.mp4",
+      "status": "completed",
+      "revision": "2a53c945-e0fe-40bd-8d96-ffafdeada897"
+    },
+    "retainedRevisions": [
+      "2a53c945-e0fe-40bd-8d96-ffafdeada897"
+    ]
+  },
+  "pendingArtifactCleanup": []
+}
