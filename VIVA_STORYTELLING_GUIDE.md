@@ -29,32 +29,34 @@ Examiner ko poora app ek student **Aarav** (2nd year CS student, React developer
 
 ---
 
-### Chapter 2: Sabse Bada Highlight — Onboarding & AI Resume Parsing (`/onboarding`)
+### Chapter 2: Sabse Bada Highlight — Simple 3-Step Onboarding, Resume Hyperlink Parser & GitHub Dev Score (`/onboarding`)
 *(Yahan examiner sabse zyada dhyan deta hai — isko solid tareeke se bolna!)*
 
-Aksar students 15-field ka lamba form dekh ke onboarding chhod dete hain. Isliye humne **4-Step Smart Onboarding Wizard** banaya hai:
+Aksar students 15-field ka lamba form dekh ke onboarding chhod dete hain. Isliye humne ek **super-clean 3-Step Onboarding Wizard** banaya hai:
 
-1. **Step 1 (Identity & Geolocation):** Aarav apna naam, role, short bio aur college daalta hai. Jaise hi woh college search karta hai, **OpenStreetMap Nominatim API** uske college ke exact **Latitude aur Longitude** nikaal leti hai, jo MongoDB mein **GeoJSON `[longitude, latitude]`** format mein `2dsphere` index ke saath save hote hain.
-2. **Step 2 (The Magic Moment — Instant Resume Parsing):**
-   * Aarav bas apna **PDF Resume** drop karta hai (ya viva demo ke liye *"Test live extraction with Sample Resume"* click karta hai).
-   * Request jaati hai hamare dedicated **`POST /api/resume/parse`** endpoint par (`multer.memoryStorage`, 5 MB limit — server disk pe koi kachra file save nahi hoti).
-   * Backend pe **3-Layer Hybrid Extraction Pipeline** chalti hai:
-     * **Layer 1 (`pdf-parse`):** PDF buffer se raw text layer extract karta hai.
-     * **Layer 2 (Instant Heuristic Parser — `< 10 ms`):** Text mein se 80+ curated tech skills (`React`, `Node.js`, `Python`, `Docker`, `MongoDB`, etc.) aur GitHub/LinkedIn URLs regex se turant nikaal leta hai, aur primary role infer karta hai.
-     * **Layer 3 (Google Gemini Flash + Native PDF Fallback):** Gemini Flash ko `responseMimeType: "application/json"` aur strict `4.5 second` timeout ke saath call karke `name`, `college`, `role`, `bio`, `links`, aur `skills` enrich karta hai. Aur agar kisi student ka PDF Canva-exported ya scanned hai (jahan `pdf-parse` XRef error de), toh **`parseResumeFromPdfBuffer`** automatically Gemini ke native PDF reader + buffer scanner par fallback kar jaata hai!
-   * Step 2 par hi Aarav ko turant **AI Extracted Profile Preview** dikh jaata hai — uska role, auto-filled GitHub/LinkedIn links, aur skill pills!
-3. **Step 3 (Vibe Mode):** Aarav apni hackathon energy choose karta hai — **Beast Mode** 🔥 (here to win), **Chill Mode** ☕ (learn & vibe), ya **Newbie Mode** 🎓 (first-timer).
-4. **Step 4 (Tech Stack Review & Ultra-Fast Save):**
-   * Extracted skills pehle se selected milti hain; Aarav bas verify karke **"Start Matching"** click karta hai.
-   * Kyunki resume Step 2 pe hi parse ho chuka tha, Step 4 `skipAiParsing: "true"` bhejta hai aur **`POST /api/onboarding`** sirf **~100 ms** mein profile MongoDB mein save kar deta hai — **zero delay, zero double parsing!**
+1. **Step 1 — Basics & College:**
+   * Aarav apna naam, primary role, short bio aur college daalta hai. **OpenStreetMap Nominatim API** college ke exact **Latitude aur Longitude** nikaalti hai, jo MongoDB mein **GeoJSON `[longitude, latitude]`** format mein `2dsphere` index ke saath save hote hain.
+2. **Step 2 — Resume Extractor & Mandatory GitHub Proof-of-Work:**
+   * **Resume PDF Parsing (`POST /api/resume/parse`):** Aarav bas apna **PDF Resume** drop karta hai (ya viva demo ke liye *"Test live extraction with Sample Resume"* click karta hai).
+     * Backend (`multer.memoryStorage`) **3-Layer Hybrid Pipeline** chalata hai:
+       1. **`pdf-parse`** raw text extract karta hai **+ `extractPdfUriLinks`** PDF ke hidden clickable `/URI` annotations (jaise resume ke clickable GitHub/LinkedIn icon links) bhi nikaalta hai!
+       2. **Instant Heuristic Parser (`< 10 ms`)** 80+ tech keywords (`React`, `Node.js`, `Python`, `Docker`, `MongoDB`, etc.) aur links scan karta hai.
+       3. **Google Gemini Flash** (JSON mode, `4.5s` timeout) skills, role, bio, college enrich karta hai — aur scanned/Canva PDF ke liye `parseResumeFromPdfBuffer` fallback ready hai.
+   * **Mandatory GitHub Analyzer & Dev Score (`POST /api/github/analyze`):**
+     * GitTogether par fake profiles rokne ke liye **GitHub Mandatory** hai — aur UI par clear message hai: *"Don't have a GitHub account? Make one on github.com/signup to get your Dev Score!"*
+     * Jaise hi GitHub URL PDF se detect hota hai ya user daalta hai, hamara **`githubService.js`** GitHub REST API (`/users/{username}` & `/repos`) + GitHub contributions graph (`/users/{username}/contributions`) se real metrics nikaalta hai:
+       * **Public Repos**, **Total Stars**, **365-Day Commits**, **Active Days**, aur **Top Languages** (jo automatic skills mein add ho jaati hain!).
+       * In sab ke base par ek **0–100 Dev Score** aur **Activity Level (`High` / `Medium` / `Low`)** calculate hokar MongoDB mein save hota hai!
+3. **Step 3 — Skills & Hackathon Mode:**
+   * Resume + GitHub Top Languages se auto-populated tech stack verify karke Aarav apna vibe mode choose karta hai (**Beast** 🔥 / **Chill** ☕ / **Newbie** 🎓) aur **"Start Matching"** click karta hai.
+   * Kyunki resume Step 2 pe hi parse ho chuka tha, Step 3 `skipAiParsing: "true"` bhejta hai aur **`POST /api/onboarding`** sirf **~100 ms** mein save ho jaata hai!
 
 ---
 
 ### Chapter 3: Smart Discovery, Squad Fit & Real-Time Chat (`/dashboard`)
-* **Cards Kaise Rank Hote Hain (`Squad Score`):**
-  * Aarav jab Dashboard par aata hai, toh cards random nahi aate! Har candidate ke liye **Squad Score (%)** calculate hota hai **Set-Theoretic Skill-Gap Complementarity ($C \setminus U$)** se.
-  * Matlab: *Candidate ke paas aisi kaun-kaun si skills hain jo Aarav ke paas NAHI hain?* + **Role Diversity Bonus** (jaise Frontend + Backend ko zyada score milta hai bajaye Frontend + Frontend ke).
-  * Har `SwipeCard` par clear dikhta hai: **`92% Squad Fit`** aur **`Fills gap: Node.js, Docker`**. Avatar click karne par modal mein poora **"Why You Match"** breakdown bhi dikhta hai.
+  * **Cards Kaise Rank Hote Hain (`Squad Score` + `Dev Score`):**
+  * Aarav jab Dashboard par aata hai, toh cards random nahi aate! Har candidate ke liye **Squad Score (%)** calculate hota hai **Set-Theoretic Skill-Gap Complementarity ($C \setminus U$)** + **Role Diversity Bonus** + **GitHub Dev Score proof boost** se.
+  * Har `SwipeCard` par clear dikhta hai: **`92% Squad Fit`**, **`⚡ 100 Karma`**, **`💻 84 Dev`**, aur **`Fills gap: Node.js, Docker`**. Avatar click karne par modal mein **GitHub Proof-of-Work Stats** (`Repos`, `Stars`, `Commits`, `Active Days`) aur **"Why You Match"** breakdown dono dikhte hain.
 * **Filters, Shortcuts & Search:**
   * Role pills (`All`, `Frontend`, `Backend`, `FullStack`, `AI/ML`, `Design`), **Same Campus** toggle (GeoJSON `2dsphere` `/api/users/nearby`), **Keyboard Shortcuts** (`←` Pass, `→` Connect), empty deck par **Restore Deck** (`POST /api/users/reset-swipes`), aur global **UserSearch** (`Ctrl`/Sidebar Search se kisi bhi page se open hota hai).
 * **Mutual Consent Swipe & Socket.io Celebration:**
@@ -198,9 +200,8 @@ Aksar students 15-field ka lamba form dekh ke onboarding chhod dete hain. Isliye
 1. **Landing (`/`) → Auth (`/auth`):** Problem batao → **Create Account** (ya Google Login) karke seedha Onboarding mein jao.
 2. **Onboarding (`/onboarding`):**
    * **Step 1:** Name, College search (dropdown se select karo taaki lat/lng save ho), Role, Bio.
-   * **Step 2:** **"Test live extraction with Sample Resume"** click karo (ya apna PDF drop karo) → examiner ko **<1 sec extraction + AI Extracted Profile Preview** dikhao!
-   * **Step 3:** **Beast Mode** select karo.
-   * **Step 4:** Auto-selected skills dikhao → **Start Matching** click karo (~100 ms save!).
+   * **Step 2:** **"Test live extraction with Sample Resume"** click karo (ya apna PDF drop karo) → examiner ko **<1 sec extraction + hidden PDF link detection + live GitHub Dev Score Card (`Repos`, `Stars`, `Commits`, `Active Days`, `Dev Score/100`)** dikhao! Agar kisi ka GitHub nahi hai toh `github.com/signup` link bhi dikhao.
+   * **Step 3:** Resume + GitHub se auto-populated Skills verify karo, **Beast Mode** select karo, aur **Start Matching** click karo (~100 ms save!).
 3. **Dashboard (`/dashboard`):** **`XX% Squad Fit`**, **`Fills gap:`**, role filters, `←`/`→` keyboard swipe, **Connections** drawer, aur **Chat** dikhao.
 4. **Hackathons → My Calendar:** **Initialize Scan** → kisi hackathon pe **Save** → sidebar se **My Calendar** khol ke synced event + countdown + **Export .ICS** dikhao.
 5. **Team Balance → Idea Forge → Team Contract → Settings:**

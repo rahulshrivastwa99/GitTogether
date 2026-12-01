@@ -31,7 +31,9 @@ const {
   extractSkillsFromPDF,
   parseResumeData,
   parseResumeFromPdfBuffer,
+  extractPdfUriLinks,
 } = require("./services/geminiService");
+const { analyzeGitHubProfile } = require("./services/githubService");
 
 // -------------------- GITHUB HELPERS --------------------
 function slugifyRepoName(input) {
@@ -115,6 +117,17 @@ const userSchema = new mongoose.Schema({
   isOnboarded: { type: Boolean, default: false },
   avatarGradient: { type: String },
   karmaScore: { type: Number, default: 100 }, // 🔥 ADDED KARMA SCORE
+  devScore: { type: Number, default: 0 },
+  githubStats: {
+    username: { type: String, default: "" },
+    publicRepos: { type: Number, default: 0 },
+    totalStars: { type: Number, default: 0 },
+    followers: { type: Number, default: 0 },
+    totalCommits: { type: Number, default: 0 },
+    activeDays: { type: Number, default: 0 },
+    topLanguages: [String],
+    activityLevel: { type: String, default: "Medium" },
+  },
   swipedRight: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
   swipedLeft: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
   matches: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
@@ -284,6 +297,8 @@ function formatUserResponse(user) {
     mode: user.mode || "Chill",
     avatarGradient: user.avatarGradient || "",
     karmaScore: user.karmaScore ?? 100,
+    devScore: user.devScore ?? 0,
+    githubStats: user.githubStats || null,
   };
 }
 
@@ -418,7 +433,27 @@ app.use("/uploads", express.static("uploads"));
 // Initialize Gemini
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
-// 3. FAST RESUME PARSING ENDPOINT (No DB side-effects, <5s max with instant heuristic fallback)
+// 3A. GITHUB PROFILE ANALYZER ENDPOINT
+app.post("/api/github/analyze", verifyToken, async (req, res) => {
+  try {
+    const { github } = req.body;
+    if (!github || !String(github).trim()) {
+      return res.status(400).json({
+        valid: false,
+        message: "GitHub profile is required. Create one at github.com/signup to get your Dev Score.",
+      });
+    }
+    const stats = await analyzeGitHubProfile(github);
+    if (!stats.valid) {
+      return res.status(400).json(stats);
+    }
+    return res.status(200).json({ valid: true, stats });
+  } catch (error) {
+    return res.status(500).json({ valid: false, message: "GitHub analysis failed" });
+  }
+});
+
+// 3B. FAST RESUME PARSING ENDPOINT (Text + PDF /URI Hyperlinks + Auto GitHub Analysis)
 app.post(
   "/api/resume/parse",
   verifyToken,
@@ -439,6 +474,7 @@ app.post(
         });
       }
 
+      const pdfLinks = extractPdfUriLinks(req.file.buffer);
       const parsePdf = typeof pdf === "function" ? pdf : pdf.default;
       let extractedText = "";
       try {
@@ -450,12 +486,29 @@ app.post(
 
       const extracted =
         extractedText.length >= 25
-          ? await parseResumeData(extractedText)
-          : await parseResumeFromPdfBuffer(req.file.buffer);
+          ? await parseResumeData(extractedText, pdfLinks)
+          : await parseResumeFromPdfBuffer(req.file.buffer, pdfLinks);
+
+      let githubStats = null;
+      if (extracted.github) {
+        const ghResult = await analyzeGitHubProfile(extracted.github);
+        if (ghResult.valid) {
+          githubStats = ghResult;
+          // Merge top GitHub languages cleanly into suggested skills
+          const merged = new Map();
+          [...(extracted.skills || []), ...(ghResult.topLanguages || [])].forEach((s) => {
+            const key = String(s).toLowerCase();
+            if (!merged.has(key)) merged.set(key, s);
+          });
+          extracted.skills = Array.from(merged.values()).slice(0, 18);
+        }
+      }
 
       return res.status(200).json({
         message: "Resume parsed successfully",
         extracted,
+        githubStats,
+        pdfLinksCount: pdfLinks.length,
         aiSuggestedSkills: extracted.skills || [],
         parserMode: extracted.parserMode,
         textLength: extractedText.length,
@@ -469,7 +522,7 @@ app.post(
   },
 );
 
-// 4. ONBOARDING FINAL SAVE
+// 4. ONBOARDING FINAL SAVE (GitHub Mandatory + Dev Score Storage)
 app.post(
   "/api/onboarding",
   verifyToken,
@@ -488,9 +541,17 @@ app.post(
         mode,
         avatarGradient,
         skipAiParsing,
+        githubStats: rawGithubStats,
         lat,
         lng,
       } = req.body;
+
+      if (!github || !String(github).trim()) {
+        return res.status(400).json({
+          message:
+            "GitHub profile is mandatory. Create an account on github.com/signup to get your Dev Score.",
+        });
+      }
 
       let resumeData = "";
       let aiSuggestedSkills = [];
@@ -499,9 +560,10 @@ app.post(
         const shouldParse = skipAiParsing !== "true";
         if (shouldParse) {
           try {
+            const pdfLinks = extractPdfUriLinks(req.file.buffer);
             const parsePdf = typeof pdf === "function" ? pdf : pdf.default;
             const data = await parsePdf(req.file.buffer);
-            const extracted = await parseResumeData(data.text || "");
+            const extracted = await parseResumeData(data.text || "", pdfLinks);
             aiSuggestedSkills = extracted.skills || [];
           } catch (aiErr) {
             console.error(
@@ -524,6 +586,22 @@ app.post(
         }
       }
 
+      let resolvedGithubStats = null;
+      if (rawGithubStats) {
+        try {
+          resolvedGithubStats =
+            typeof rawGithubStats === "string"
+              ? JSON.parse(rawGithubStats)
+              : rawGithubStats;
+        } catch {
+          resolvedGithubStats = null;
+        }
+      }
+      if (!resolvedGithubStats) {
+        const ghCheck = await analyzeGitHubProfile(github);
+        if (ghCheck.valid) resolvedGithubStats = ghCheck;
+      }
+
       const updateData = {
         isOnboarded: true,
       };
@@ -531,12 +609,25 @@ app.post(
       if (college !== undefined) updateData.college = college;
       if (role !== undefined) updateData.role = role;
       if (bio !== undefined) updateData.bio = bio;
-      if (github !== undefined) updateData.github = github;
+      if (github !== undefined) updateData.github = resolvedGithubStats?.profileUrl || github;
       if (linkedin !== undefined) updateData.linkedin = linkedin;
       if (portfolio !== undefined) updateData.portfolio = portfolio;
       if (mode !== undefined) updateData.mode = normalizeMode(mode);
       if (Array.isArray(parsedSkills)) updateData.skills = parsedSkills;
       if (avatarGradient) updateData.avatarGradient = avatarGradient;
+      if (resolvedGithubStats) {
+        updateData.devScore = resolvedGithubStats.devScore || 0;
+        updateData.githubStats = {
+          username: resolvedGithubStats.username || "",
+          publicRepos: resolvedGithubStats.publicRepos || 0,
+          totalStars: resolvedGithubStats.totalStars || 0,
+          followers: resolvedGithubStats.followers || 0,
+          totalCommits: resolvedGithubStats.totalCommits || 0,
+          activeDays: resolvedGithubStats.activeDays || 0,
+          topLanguages: resolvedGithubStats.topLanguages || [],
+          activityLevel: resolvedGithubStats.activityLevel || "Medium",
+        };
+      }
 
       if (lat !== undefined && lng !== undefined) {
         const parsedLat = parseFloat(lat);
@@ -726,7 +817,7 @@ app.get("/api/requests", verifyToken, async (req, res) => {
     const received = await User.find({
       swipedRight: myId,
       _id: { $nin: [...matchIds, ...leftIds, myId] },
-    }).select("name college role bio skills avatarGradient karmaScore mode github linkedin portfolio");
+    }).select("name college role bio skills avatarGradient karmaScore devScore githubStats mode github linkedin portfolio");
 
     const sent = await User.find({
       _id: {
@@ -734,7 +825,7 @@ app.get("/api/requests", verifyToken, async (req, res) => {
           (id) => !matchIds.includes(id.toString()),
         ),
       },
-    }).select("name college role bio skills avatarGradient karmaScore mode github linkedin portfolio");
+    }).select("name college role bio skills avatarGradient karmaScore devScore githubStats mode github linkedin portfolio");
 
     res.json({ received, sent });
   } catch (err) {
@@ -812,7 +903,7 @@ app.get("/api/matches", verifyToken, async (req, res) => {
   try {
     const currentUser = await User.findById(req.user.id).populate(
       "matches",
-      "name college role bio skills avatarGradient karmaScore github linkedin portfolio mode",
+      "name college role bio skills avatarGradient karmaScore devScore githubStats github linkedin portfolio mode",
     );
 
     if (!currentUser) {
@@ -1622,6 +1713,50 @@ app.put("/api/user/update", verifyToken, async (req, res) => {
   } catch (error) {
     console.error("Profile update error:", error);
     res.status(500).json({ message: "Update failed" });
+  }
+});
+
+// REFRESH GITHUB STATS & DEV SCORE
+app.post("/api/user/refresh-github", verifyToken, async (req, res) => {
+  try {
+    const githubInput = req.body?.github;
+    const currentUser = await User.findById(req.user.id);
+    if (!currentUser) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    const targetGithub = githubInput || currentUser.github;
+    if (!targetGithub) {
+      return res.status(400).json({
+        message: "GitHub profile is required. Create one at github.com/signup to get your Dev Score.",
+      });
+    }
+    const stats = await analyzeGitHubProfile(targetGithub);
+    if (!stats.valid) {
+      return res.status(400).json({ message: stats.message });
+    }
+    const updatedUser = await User.findByIdAndUpdate(
+      req.user.id,
+      {
+        $set: {
+          github: stats.profileUrl,
+          devScore: stats.devScore,
+          githubStats: {
+            username: stats.username,
+            publicRepos: stats.publicRepos,
+            totalStars: stats.totalStars,
+            followers: stats.followers,
+            totalCommits: stats.totalCommits,
+            activeDays: stats.activeDays,
+            topLanguages: stats.topLanguages,
+            activityLevel: stats.activityLevel,
+          },
+        },
+      },
+      { new: true },
+    ).select("-password");
+    return res.json({ message: "GitHub score updated", user: updatedUser, stats });
+  } catch (error) {
+    return res.status(500).json({ message: "Failed to refresh GitHub stats" });
   }
 });
 

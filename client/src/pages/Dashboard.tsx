@@ -49,6 +49,17 @@ export interface UserProfile {
   mode?: string;
   college: string;
   karmaScore?: number;
+  devScore?: number;
+  githubStats?: {
+    username?: string;
+    publicRepos?: number;
+    totalStars?: number;
+    followers?: number;
+    totalCommits?: number;
+    activeDays?: number;
+    topLanguages?: string[];
+    activityLevel?: "High" | "Medium" | "Low";
+  };
   squadScore?: number;
   complementSkills?: string[];
   stats: {
@@ -64,21 +75,23 @@ function computeSquadScore(
   mySkills: string[],
   myRole: string,
   candidateSkills: string[],
-  candidateRole: string
+  candidateRole: string,
+  devScore = 0
 ): { score: number; complementSkills: string[] } {
   const mySet = new Set(mySkills.map((s) => s.toLowerCase()));
   const complement = candidateSkills.filter((s) => !mySet.has(s.toLowerCase()));
   const overlap = candidateSkills.filter((s) => mySet.has(s.toLowerCase()));
 
-  // Set-theoretic skill-gap complementarity + baseline synergy
+  // Set-theoretic skill-gap complementarity + role diversity + GitHub proof boost
   const gapRatio =
     candidateSkills.length > 0 ? complement.length / candidateSkills.length : 0.5;
   const roleBonus =
     myRole && candidateRole && myRole.toLowerCase() !== candidateRole.toLowerCase()
-      ? 14
+      ? 13
       : 4;
-  const overlapBonus = Math.min(overlap.length * 4, 12);
-  const raw = Math.round(58 + gapRatio * 26 + roleBonus + overlapBonus);
+  const overlapBonus = Math.min(overlap.length * 4, 10);
+  const githubBoost = devScore > 0 ? Math.min(6, Math.round(devScore / 18)) : 0;
+  const raw = Math.round(55 + gapRatio * 24 + roleBonus + overlapBonus + githubBoost);
   return {
     score: Math.min(99, Math.max(62, raw)),
     complementSkills: complement.slice(0, 4),
@@ -117,6 +130,7 @@ const Dashboard = () => {
     college: string;
     skills: string[];
     karmaScore: number;
+    devScore: number;
     avatarGradient: string;
     github: string;
   }>({
@@ -125,6 +139,7 @@ const Dashboard = () => {
     college: localStorage.getItem("userCollege") || "Campus",
     skills: [],
     karmaScore: 100,
+    devScore: 0,
     avatarGradient: localStorage.getItem("userAvatar") || "",
     github: "",
   });
@@ -175,11 +190,13 @@ const Dashboard = () => {
     (u: any, me?: typeof myUser): UserProfile => {
       const skills: string[] = u.skills || [];
       const refProfile = me || myUser;
+      const devScore = u.devScore ?? u.githubStats?.devScore ?? 0;
       const { score, complementSkills } = computeSquadScore(
         refProfile.skills,
         refProfile.role,
         skills,
-        u.role || ""
+        u.role || "",
+        devScore
       );
 
       return {
@@ -196,12 +213,18 @@ const Dashboard = () => {
         resume: u.resume,
         mode: u.mode,
         karmaScore: u.karmaScore ?? 100,
+        devScore,
+        githubStats: u.githubStats || undefined,
         squadScore: score,
         complementSkills,
         achievements: [],
         avatarGradient:
           u.avatarGradient || "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-        stats: { completionRate: 90, activityLevel: "High", availability: 24 },
+        stats: {
+          completionRate: 90,
+          activityLevel: u.githubStats?.activityLevel || "Medium",
+          availability: 24,
+        },
       };
     },
     [myUser]
@@ -221,6 +244,7 @@ const Dashboard = () => {
         college: u.college || "Campus",
         skills: Array.isArray(u.skills) ? u.skills : [],
         karmaScore: u.karmaScore ?? 100,
+        devScore: u.devScore ?? 0,
         avatarGradient: u.avatarGradient || "",
         github: u.github || "",
       };
@@ -538,14 +562,18 @@ const Dashboard = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 mb-4">
-        <div className="p-2.5 rounded-lg bg-muted/30 border border-border/50 text-center">
-          <div className="text-lg font-bold text-primary">{matches.length}</div>
-          <div className="text-[10px] text-muted-foreground uppercase">Matches</div>
+      <div className="grid grid-cols-3 gap-2 mb-4">
+        <div className="p-2 rounded-lg bg-muted/30 border border-border/50 text-center">
+          <div className="text-base font-bold text-primary">{matches.length}</div>
+          <div className="text-[9px] text-muted-foreground uppercase">Matches</div>
         </div>
-        <div className="p-2.5 rounded-lg bg-muted/30 border border-border/50 text-center">
-          <div className="text-lg font-bold text-emerald-400">{myUser.karmaScore}</div>
-          <div className="text-[10px] text-muted-foreground uppercase">Karma</div>
+        <div className="p-2 rounded-lg bg-muted/30 border border-border/50 text-center">
+          <div className="text-base font-bold text-emerald-500">{myUser.karmaScore}</div>
+          <div className="text-[9px] text-muted-foreground uppercase">Karma</div>
+        </div>
+        <div className="p-2 rounded-lg bg-muted/30 border border-border/50 text-center">
+          <div className="text-base font-bold text-indigo-500">{myUser.devScore || "—"}</div>
+          <div className="text-[9px] text-muted-foreground uppercase">Dev Score</div>
         </div>
       </div>
 
@@ -619,6 +647,14 @@ const Dashboard = () => {
               </p>
             </div>
             <div className="flex items-center gap-2.5">
+              {myUser.devScore > 0 && (
+                <Badge
+                  variant="outline"
+                  className="hidden md:inline-flex border-indigo-200 bg-indigo-50 text-indigo-700 text-xs py-1 px-2.5"
+                >
+                  💻 {myUser.devScore} Dev Score
+                </Badge>
+              )}
               <Badge
                 variant="outline"
                 className="hidden sm:inline-flex border-emerald-200 bg-emerald-50 text-emerald-700 text-xs py-1 px-2.5"

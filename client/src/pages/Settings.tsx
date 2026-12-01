@@ -36,6 +36,7 @@ export default function Settings() {
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [refreshingGithub, setRefreshingGithub] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   // Form State
@@ -50,6 +51,7 @@ export default function Settings() {
     mode: "Chill",
     skills: [] as string[],
     karmaScore: 100,
+    devScore: 0,
   });
 
   const [newSkill, setNewSkill] = useState("");
@@ -80,6 +82,7 @@ export default function Settings() {
           mode: normalizeMode(u.mode),
           skills: Array.isArray(u.skills) ? u.skills : [],
           karmaScore: u.karmaScore ?? 100,
+          devScore: u.devScore ?? 0,
         });
       } catch {
         toast.error("Failed to load profile");
@@ -226,6 +229,12 @@ export default function Settings() {
                   >
                     ⚡ Karma: {formData.karmaScore ?? 100}/100
                   </Badge>
+
+                  {(formData.devScore ?? 0) > 0 && (
+                    <Badge className="border text-indigo-700 bg-indigo-50 border-indigo-200">
+                      💻 Dev Score: {formData.devScore}/100
+                    </Badge>
+                  )}
                 </div>
               </div>
             </div>
@@ -316,15 +325,46 @@ export default function Settings() {
               <div className="grid md:grid-cols-3 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="github">GitHub Profile</Label>
-                  <div className="relative">
-                    <Github className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                    <Input
-                      id="github"
-                      value={formData.github}
-                      onChange={handleChange}
-                      className="pl-9"
-                      placeholder="https://github.com/..."
-                    />
+                  <div className="flex gap-1.5">
+                    <div className="relative flex-1">
+                      <Github className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                      <Input
+                        id="github"
+                        value={formData.github}
+                        onChange={handleChange}
+                        className="pl-9"
+                        placeholder="https://github.com/..."
+                      />
+                    </div>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={refreshingGithub || !formData.github.trim()}
+                      onClick={async () => {
+                        setRefreshingGithub(true);
+                        try {
+                          const res = await axios.post(
+                            `${API_BASE_URL}/api/user/refresh-github`,
+                            { github: formData.github },
+                            { headers: { Authorization: `Bearer ${token}` } }
+                          );
+                          setFormData((prev) => ({
+                            ...prev,
+                            github: res.data.user.github || prev.github,
+                            devScore: res.data.stats?.devScore ?? prev.devScore,
+                          }));
+                          toast.success(`Dev Score updated: ${res.data.stats?.devScore}/100`);
+                        } catch (err: any) {
+                          toast.error(err.response?.data?.message || "Failed to refresh GitHub score");
+                        } finally {
+                          setRefreshingGithub(false);
+                        }
+                      }}
+                      className="shrink-0 h-10"
+                    >
+                      {refreshingGithub ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Score"}
+                    </Button>
                   </div>
                 </div>
                 <div className="space-y-2">

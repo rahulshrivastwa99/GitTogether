@@ -193,6 +193,11 @@ export const SwipeCard = forwardRef<HTMLDivElement, SwipeCardProps>(
                   >
                     ⚡ {user.karmaScore ?? 100} Karma
                   </Badge>
+                  {(user.devScore ?? 0) > 0 && (
+                    <Badge className="bg-indigo-50 text-indigo-700 border-indigo-200 text-[9px] w-fit border">
+                      💻 {user.devScore} Dev
+                    </Badge>
+                  )}
                 </div>
               </div>
               {typeof user.squadScore === "number" ? (
@@ -350,6 +355,11 @@ export const SwipeCard = forwardRef<HTMLDivElement, SwipeCardProps>(
                           >
                             ⚡ {user.karmaScore ?? 100} Karma
                           </Badge>
+                          {(user.devScore ?? 0) > 0 && (
+                            <Badge className="bg-indigo-50 text-indigo-700 border-indigo-200 border">
+                              💻 {user.devScore}/100 Dev Score
+                            </Badge>
+                          )}
                           {user.stats && (
                             <Badge
                               variant="outline"
@@ -395,6 +405,32 @@ export const SwipeCard = forwardRef<HTMLDivElement, SwipeCardProps>(
                             ))}
                           </div>
                         </div>
+
+                        {user.githubStats && (user.githubStats.publicRepos || user.githubStats.totalCommits) ? (
+                          <div className="mt-6 p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <p className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-3 flex items-center gap-1.5">
+                              <Github className="w-3.5 h-3.5" /> GitHub Proof-of-Work
+                            </p>
+                            <div className="grid grid-cols-4 gap-2 text-center">
+                              <div className="p-2 rounded-lg bg-white border border-slate-200">
+                                <div className="text-sm font-bold text-slate-900">{user.githubStats.publicRepos ?? 0}</div>
+                                <div className="text-[10px] text-slate-500">Repos</div>
+                              </div>
+                              <div className="p-2 rounded-lg bg-white border border-slate-200">
+                                <div className="text-sm font-bold text-amber-600">{user.githubStats.totalStars ?? 0}</div>
+                                <div className="text-[10px] text-slate-500">Stars</div>
+                              </div>
+                              <div className="p-2 rounded-lg bg-white border border-slate-200">
+                                <div className="text-sm font-bold text-indigo-600">{user.githubStats.totalCommits ?? 0}</div>
+                                <div className="text-[10px] text-slate-500">Commits</div>
+                              </div>
+                              <div className="p-2 rounded-lg bg-white border border-slate-200">
+                                <div className="text-sm font-bold text-emerald-600">{user.githubStats.activeDays ?? 0}d</div>
+                                <div className="text-[10px] text-slate-500">Active</div>
+                              </div>
+                            </div>
+                          </div>
+                        ) : null}
 
                         {user.complementSkills && user.complementSkills.length > 0 && (
                           <div className="mt-6 p-4 rounded-xl bg-purple-50 border border-purple-200">

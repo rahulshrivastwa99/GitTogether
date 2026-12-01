@@ -24,8 +24,27 @@ function escapeRegex(str) {
   return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-function heuristicResumeExtract(pdfText) {
+function extractPdfUriLinks(buffer) {
+  if (!buffer) return [];
+  try {
+    const raw = buffer.toString("latin1");
+    const uris = new Set();
+    const matches = raw.matchAll(/\/URI\s*\(([^)]+)\)/g);
+    for (const m of matches) {
+      const uri = String(m[1] || "").trim();
+      if (uri.startsWith("http") || uri.includes("github.com") || uri.includes("linkedin.com")) {
+        uris.add(uri);
+      }
+    }
+    return Array.from(uris);
+  } catch {
+    return [];
+  }
+}
+
+function heuristicResumeExtract(pdfText, pdfLinks = []) {
   const text = String(pdfText || "");
+  const combinedSource = `${text}\n${pdfLinks.join("\n")}`;
   const skills = [];
 
   for (const skill of KNOWN_SKILLS) {
@@ -35,8 +54,17 @@ function heuristicResumeExtract(pdfText) {
     }
   }
 
-  const githubMatch = text.match(/https?:\/\/(?:www\.)?github\.com\/[A-Za-z0-9_-]+|github\.com\/[A-Za-z0-9_-]+/i);
-  const linkedinMatch = text.match(/https?:\/\/(?:www\.)?linkedin\.com\/in\/[A-Za-z0-9_-]+|linkedin\.com\/in\/[A-Za-z0-9_-]+/i);
+  const githubMatch = combinedSource.match(
+    /https?:\/\/(?:www\.)?github\.com\/[A-Za-z0-9_-]+|github\.com\/[A-Za-z0-9_-]+/i
+  );
+  const linkedinMatch = combinedSource.match(
+    /https?:\/\/(?:www\.)?linkedin\.com\/in\/[A-Za-z0-9_-]+|linkedin\.com\/in\/[A-Za-z0-9_-]+/i
+  );
+  const portfolioLink = pdfLinks.find(
+    (u) =>
+      /^https?:\/\//i.test(u) &&
+      !/(github\.com|linkedin\.com|mailto:|google\.com|gmail\.com)/i.test(u)
+  );
 
   const normalizeUrl = (u) => {
     if (!u) return "";
@@ -76,7 +104,7 @@ function heuristicResumeExtract(pdfText) {
     bio: skills.length > 0 ? `Builder experienced in ${skills.slice(0, 4).join(", ")}.` : "",
     github: normalizeUrl(githubMatch?.[0] || ""),
     linkedin: normalizeUrl(linkedinMatch?.[0] || ""),
-    portfolio: "",
+    portfolio: portfolioLink || "",
     skills,
   };
 }
@@ -93,8 +121,8 @@ const VALID_ROLES = [
   "Design",
 ];
 
-const parseResumeData = async (pdfText) => {
-  const heuristic = heuristicResumeExtract(pdfText);
+const parseResumeData = async (pdfText, pdfLinks = []) => {
+  const heuristic = heuristicResumeExtract(pdfText, pdfLinks);
   const trimmedText = String(pdfText || "").slice(0, 7000).trim();
 
   if (!trimmedText || !genAI) {
@@ -188,10 +216,10 @@ function extractReadableTextFromBuffer(buffer) {
   return raw.replace(/[^\x20-\x7E\n]+/g, " ").replace(/\s+/g, " ");
 }
 
-const parseResumeFromPdfBuffer = async (buffer) => {
+const parseResumeFromPdfBuffer = async (buffer, pdfLinks = []) => {
   if (!genAI) {
     return {
-      ...heuristicResumeExtract(extractReadableTextFromBuffer(buffer)),
+      ...heuristicResumeExtract(extractReadableTextFromBuffer(buffer), pdfLinks),
       parserMode: "heuristic",
     };
   }
@@ -239,23 +267,29 @@ const parseResumeFromPdfBuffer = async (buffer) => {
       ? parsed.skills.map((s) => String(s).trim()).filter(Boolean)
       : [];
 
+    const fallback = heuristicResumeExtract(extractReadableTextFromBuffer(buffer), pdfLinks);
     return {
-      name: String(parsed?.name || "").trim(),
-      college: String(parsed?.college || "").trim(),
-      role: VALID_ROLES.includes(parsed?.role) ? parsed.role : "FullStack",
-      bio: String(parsed?.bio || "").slice(0, 160).trim(),
-      github: String(parsed?.github || "").trim(),
-      linkedin: String(parsed?.linkedin || "").trim(),
-      portfolio: String(parsed?.portfolio || "").trim(),
-      skills: skills.slice(0, 18),
+      name: String(parsed?.name || fallback.name || "").trim(),
+      college: String(parsed?.college || fallback.college || "").trim(),
+      role: VALID_ROLES.includes(parsed?.role) ? parsed.role : fallback.role,
+      bio: String(parsed?.bio || fallback.bio || "").slice(0, 160).trim(),
+      github: String(parsed?.github || fallback.github || "").trim(),
+      linkedin: String(parsed?.linkedin || fallback.linkedin || "").trim(),
+      portfolio: String(parsed?.portfolio || fallback.portfolio || "").trim(),
+      skills: skills.length ? skills.slice(0, 18) : fallback.skills,
       parserMode: "ai+pdf-vision",
     };
   } catch {
     return {
-      ...heuristicResumeExtract(extractReadableTextFromBuffer(buffer)),
+      ...heuristicResumeExtract(extractReadableTextFromBuffer(buffer), pdfLinks),
       parserMode: "heuristic",
     };
   }
 };
 
-module.exports = { extractSkillsFromPDF, parseResumeData, parseResumeFromPdfBuffer };
+module.exports = {
+  extractSkillsFromPDF,
+  parseResumeData,
+  parseResumeFromPdfBuffer,
+  extractPdfUriLinks,
+};

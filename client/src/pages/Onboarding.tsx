@@ -26,6 +26,11 @@ import {
   Smartphone,
   Sparkles,
   CheckCircle2,
+  Star,
+  GitCommit,
+  Flame,
+  ExternalLink,
+  AlertCircle,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -41,7 +46,6 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import LocationSearch from "../components/LocationSearch";
 import { Textarea } from "@/components/ui/textarea";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
   SelectContent,
@@ -52,10 +56,25 @@ import {
 
 const BACKEND_URL = API_BASE_URL;
 
+interface GitHubStats {
+  valid: boolean;
+  username: string;
+  profileUrl: string;
+  avatarUrl?: string;
+  publicRepos: number;
+  totalStars: number;
+  followers: number;
+  totalCommits: number;
+  activeDays: number;
+  topLanguages: string[];
+  devScore: number;
+  activityLevel: "High" | "Medium" | "Low";
+}
+
 const suggestedTech = [
   "React", "Python", "TypeScript", "Node.js", "Flutter",
   "Swift", "Rust", "Go", "Java", "C++", "Machine Learning",
-  "Web3", "DevOps", "UI/UX", "Mobile", "Next.js", "Docker",
+  "Web3", "DevOps", "UI/UX", "Next.js", "Docker",
   "Kubernetes", "AWS", "Firebase", "MongoDB", "PostgreSQL", "Tailwind CSS"
 ];
 
@@ -83,7 +102,7 @@ const modes = [
   },
 ];
 
-const stepLabels = ["Identity", "Resume & Links", "Vibe Mode", "Tech Stack"];
+const stepLabels = ["Basics & College", "Resume & GitHub", "Skills & Mode"];
 
 const avatarGradients = [
   "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
@@ -106,24 +125,24 @@ const Onboarding = () => {
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
 
-  // Resume Parsing State (Runs cleanly on Step 2 with zero forced delay)
+  // Resume Parsing State
   const [analyzing, setAnalyzing] = useState(false);
   const [resumeParsed, setResumeParsed] = useState(false);
   const [extractedSummary, setExtractedSummary] = useState<string | null>(null);
-  const [extractedPreview, setExtractedPreview] = useState<{
-    role?: string;
-    skills: string[];
-    linksDetected: number;
-  } | null>(null);
   const [terminalLogs, setTerminalLogs] = useState<string[]>([]);
 
+  // GitHub Analyzer State
+  const [analyzingGithub, setAnalyzingGithub] = useState(false);
+  const [githubStats, setGithubStats] = useState<GitHubStats | null>(null);
+  const [githubError, setGithubError] = useState<string | null>(null);
+
+  // Skills & Mode State
   const [selectedMode, setSelectedMode] = useState<string | null>("Chill");
   const [selectedTech, setSelectedTech] = useState<string[]>([]);
   const [manualTechInput, setManualTechInput] = useState("");
 
   const [isDragging, setIsDragging] = useState(false);
   const [resumeFile, setResumeFile] = useState<File | null>(null);
-  const [noGithub, setNoGithub] = useState(false);
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
 
   const [profileData, setProfileData] = useState({
@@ -139,7 +158,7 @@ const Onboarding = () => {
 
   const particles = useMemo(
     () =>
-      Array.from({ length: 18 }, () => ({
+      Array.from({ length: 16 }, () => ({
         y: Math.random() * 100,
         x: Math.random() * 50 - 25,
         duration: Math.random() * 10 + 10,
@@ -150,6 +169,20 @@ const Onboarding = () => {
     []
   );
 
+  const mergeSkills = (incoming: string[]) => {
+    if (!incoming || incoming.length === 0) return;
+    setSelectedTech((prev) => {
+      const map = new Map<string, string>();
+      [...prev, ...incoming].forEach((s) => {
+        const clean = String(s).trim();
+        if (clean && !map.has(clean.toLowerCase())) {
+          map.set(clean.toLowerCase(), clean);
+        }
+      });
+      return Array.from(map.values());
+    });
+  };
+
   const canProceed = () => {
     if (step === 1) {
       return (
@@ -157,9 +190,12 @@ const Onboarding = () => {
         profileData.college.trim().length > 0
       );
     }
-    if (step === 2) return profileData.github.trim().length > 0 || noGithub;
-    if (step === 3) return selectedMode !== null;
-    if (step === 4) return selectedTech.length > 0;
+    if (step === 2) {
+      return profileData.github.trim().length > 0 && !githubError;
+    }
+    if (step === 3) {
+      return selectedTech.length > 0 && selectedMode !== null;
+    }
     return false;
   };
 
@@ -180,13 +216,51 @@ const Onboarding = () => {
     }
   };
 
+  const verifyGithubProfile = async (inputUrl?: string) => {
+    const target = (inputUrl ?? profileData.github).trim();
+    if (!target) {
+      setGithubError("GitHub profile is required to calculate your Dev Score.");
+      setGithubStats(null);
+      return null;
+    }
+
+    setAnalyzingGithub(true);
+    setGithubError(null);
+
+    try {
+      const res = await axios.post(
+        `${BACKEND_URL}/api/github/analyze`,
+        { github: target },
+        { headers: { Authorization: `Bearer ${token}` }, timeout: 10000 }
+      );
+      const stats: GitHubStats = res.data.stats;
+      setGithubStats(stats);
+      setProfileData((prev) => ({ ...prev, github: stats.profileUrl }));
+      if (stats.topLanguages?.length > 0) {
+        mergeSkills(stats.topLanguages);
+      }
+      toast.success(`GitHub verified! Dev Score: ${stats.devScore}/100`);
+      return stats;
+    } catch (err: any) {
+      const msg =
+        err.response?.data?.message ||
+        "Could not verify GitHub username. Check the link or create an account.";
+      setGithubStats(null);
+      setGithubError(msg);
+      toast.error(msg);
+      return null;
+    } finally {
+      setAnalyzingGithub(false);
+    }
+  };
+
   const analyzeResume = async (file: File) => {
     const isPdf =
       file.type === "application/pdf" ||
       file.name.toLowerCase().endsWith(".pdf");
 
     if (!isPdf) {
-      toast.warning("Please upload a PDF file for instant AI skill extraction.");
+      toast.warning("Please upload a PDF file for instant AI extraction.");
       return;
     }
 
@@ -197,8 +271,8 @@ const Onboarding = () => {
     setResumeParsed(false);
     setExtractedSummary(null);
     setTerminalLogs([
-      "Reading PDF buffer...",
-      "Extracting technical stack & profile links...",
+      "Scanning PDF text & hidden /URI hyperlinks...",
+      "Extracting skills, links & GitHub profile...",
     ]);
 
     try {
@@ -211,26 +285,17 @@ const Onboarding = () => {
             Authorization: `Bearer ${token}`,
             "Content-Type": "multipart/form-data",
           },
-          timeout: 12000,
+          timeout: 15000,
         }
       );
 
       const elapsedSec = ((performance.now() - startedAt) / 1000).toFixed(1);
       const extracted = response.data?.extracted || {};
       const skills: string[] = response.data?.aiSuggestedSkills || extracted.skills || [];
+      const ghStats: GitHubStats | null = response.data?.githubStats || null;
 
-      if (skills.length > 0) {
-        setSelectedTech((prev) => {
-          const map = new Map<string, string>();
-          [...prev, ...skills].forEach((s) => {
-            const key = s.toLowerCase();
-            if (!map.has(key)) map.set(key, s);
-          });
-          return Array.from(map.values());
-        });
-      }
+      mergeSkills(skills);
 
-      // Non-destructively enrich profile fields if missing
       setProfileData((prev) => ({
         ...prev,
         name: prev.name.trim() || extracted.name || prev.name,
@@ -238,46 +303,31 @@ const Onboarding = () => {
         location: prev.location.trim() || extracted.college || prev.location,
         role: extracted.role || prev.role,
         bio: prev.bio.trim() || extracted.bio || prev.bio,
-        github: prev.github.trim() || extracted.github || prev.github,
+        github: prev.github.trim() || ghStats?.profileUrl || extracted.github || prev.github,
         linkedin: prev.linkedin.trim() || extracted.linkedin || prev.linkedin,
         portfolio: prev.portfolio.trim() || extracted.portfolio || prev.portfolio,
       }));
 
-      if (extracted.github) {
-        setNoGithub(false);
+      if (ghStats && ghStats.valid) {
+        setGithubStats(ghStats);
+        setGithubError(null);
       }
-
-      const modeLabel =
-        response.data?.parserMode === "ai+heuristic"
-          ? "Gemini AI + Smart Parser"
-          : "Instant Smart Parser";
 
       setTerminalLogs((prev) => [
         ...prev,
-        `Detected ${skills.length} skills via ${modeLabel} (${elapsedSec}s).`,
+        `Extracted ${skills.length} skills${ghStats ? ` & GitHub Dev Score (${ghStats.devScore}/100)` : ""} in ${elapsedSec}s.`,
       ]);
       setResumeParsed(true);
-      setExtractedPreview({
-        role: extracted.role,
-        skills: skills.slice(0, 8),
-        linksDetected: [extracted.github, extracted.linkedin, extracted.portfolio].filter(Boolean).length,
-      });
       setExtractedSummary(
-        skills.length > 0
-          ? `Extracted ${skills.length} skills${extracted.role ? ` • Role: ${extracted.role}` : ""} in ${elapsedSec}s`
-          : `Resume attached (${elapsedSec}s) — add your skills on Step 4.`
+        `Extracted ${skills.length} skills${extracted.role ? ` • ${extracted.role}` : ""} in ${elapsedSec}s`
       );
-      toast.success(
-        skills.length > 0
-          ? `Extracted ${skills.length} skills from your resume!`
-          : "Resume attached! Add your skills on the final step."
-      );
+      toast.success("Resume & links extracted!");
     } catch {
       setTerminalLogs((prev) => [
         ...prev,
-        "Parser fallback active — select skills manually on Step 4.",
+        "PDF attached — enter your GitHub URL below to score your profile.",
       ]);
-      toast.info("Resume attached. You can confirm your skills on Step 4.");
+      toast.info("Resume attached. Verify your GitHub URL below.");
     } finally {
       setAnalyzing(false);
     }
@@ -285,7 +335,7 @@ const Onboarding = () => {
 
   const handleSampleResume = () => {
     const content =
-      "BT /F1 12 Tf 72 720 Td (Aarav Sharma - FullStack & AI Engineer) Tj 0 -20 Td (Skills: React, TypeScript, Node.js, MongoDB, Docker, Python, Tailwind CSS, AWS) Tj 0 -20 Td (GitHub: https://github.com/aarav-dev) Tj 0 -20 Td (LinkedIn: https://linkedin.com/in/aarav-dev) Tj ET";
+      "BT /F1 12 Tf 72 720 Td (Aarav Sharma - FullStack & AI Engineer) Tj 0 -20 Td (Skills: React, TypeScript, Node.js, MongoDB, Docker, Python, Tailwind CSS, AWS) Tj 0 -20 Td (GitHub: https://github.com/octocat) Tj 0 -20 Td (LinkedIn: https://linkedin.com/in/aarav-dev) Tj ET";
     const obj1 = "1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n";
     const obj2 = "2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n";
     const obj3 =
@@ -327,6 +377,12 @@ const Onboarding = () => {
         return;
       }
 
+      if (!profileData.github.trim()) {
+        toast.error("GitHub profile is mandatory to get your Dev Score.");
+        setStep(2);
+        return;
+      }
+
       const randomGradient =
         avatarGradients[Math.floor(Math.random() * avatarGradients.length)];
 
@@ -336,13 +392,16 @@ const Onboarding = () => {
       formData.append("location", profileData.location.trim() || profileData.college.trim());
       formData.append("bio", profileData.bio.trim());
       formData.append("role", profileData.role);
-      formData.append("github", noGithub ? "" : profileData.github.trim());
+      formData.append("github", profileData.github.trim());
       formData.append("linkedin", profileData.linkedin.trim());
       formData.append("portfolio", profileData.portfolio.trim());
       formData.append("mode", selectedMode || "Chill");
       formData.append("skills", JSON.stringify(selectedTech));
       formData.append("avatarGradient", randomGradient);
       formData.append("skipAiParsing", resumeParsed ? "true" : "false");
+      if (githubStats) {
+        formData.append("githubStats", JSON.stringify(githubStats));
+      }
 
       if (
         coords &&
@@ -377,7 +436,7 @@ const Onboarding = () => {
       }
 
       completeOnboarding();
-      toast.success("Profile setup complete! Welcome aboard 🚀");
+      toast.success("Profile & Dev Score saved! Welcome aboard 🚀");
       navigate("/dashboard");
     } catch (error: any) {
       const msg =
@@ -389,8 +448,12 @@ const Onboarding = () => {
     }
   };
 
-  const handleNext = () => {
-    if (step < 4) setStep(step + 1);
+  const handleNext = async () => {
+    if (step === 2 && profileData.github.trim() && !githubStats) {
+      const verified = await verifyGithubProfile();
+      if (!verified) return;
+    }
+    if (step < 3) setStep(step + 1);
     else handleProfileSubmit();
   };
 
@@ -399,40 +462,32 @@ const Onboarding = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#FAF8FF] via-white to-[#F3ECFF] text-slate-900 relative overflow-hidden selection:bg-purple-200 font-sans flex flex-col">
-      {/* 1. Soft Lavender Moving Grid Background */}
+    <div className="min-h-screen bg-[#050505] text-foreground relative overflow-hidden selection:bg-primary/30 font-sans flex flex-col">
+      {/* 1. Animated Moving Grid Background */}
       <motion.div
         initial={{ opacity: 0 }}
-        animate={{ opacity: 0.7 }}
-        transition={{ duration: 1.5 }}
+        animate={{ opacity: 0.4 }}
+        transition={{ duration: 2 }}
         className="fixed inset-0 z-0 pointer-events-none"
       >
         <motion.div
           animate={{ backgroundPosition: ["0px 0px", "40px 40px"] }}
-          transition={{ repeat: Infinity, duration: 6, ease: "linear" }}
-          className="absolute inset-0 bg-[linear-gradient(to_right,#8b5cf614_1px,transparent_1px),linear-gradient(to_bottom,#8b5cf614_1px,transparent_1px)] bg-[size:40px_40px] [mask-image:radial-gradient(ellipse_65%_55%_at_50%_50%,#000_70%,transparent_100%)]"
+          transition={{ repeat: Infinity, duration: 5, ease: "linear" }}
+          className="absolute inset-0 bg-[linear-gradient(to_right,#4f4f4f2e_1px,transparent_1px),linear-gradient(to_bottom,#4f4f4f2e_1px,transparent_1px)] bg-[size:40px_40px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)]"
         />
       </motion.div>
 
-      {/* 2. Soft Pastel Purple Ambient Blobs */}
+      {/* 2. Ambient Color Glow Blobs */}
       <div className="fixed inset-0 z-0 pointer-events-none">
         <motion.div
-          animate={{
-            scale: [1, 1.15, 1],
-            opacity: [0.45, 0.65, 0.45],
-            rotate: [0, 90, 0],
-          }}
+          animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.5, 0.3], rotate: [0, 90, 0] }}
           transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute top-[-20%] left-[-10%] w-[700px] h-[700px] bg-purple-200/50 rounded-full blur-[120px]"
+          className="absolute top-[-20%] left-[-10%] w-[800px] h-[800px] bg-primary/20 rounded-full blur-[120px] mix-blend-screen"
         />
         <motion.div
-          animate={{
-            scale: [1, 1.1, 1],
-            opacity: [0.4, 0.6, 0.4],
-            x: [0, 80, 0],
-          }}
+          animate={{ scale: [1, 1.1, 1], opacity: [0.3, 0.5, 0.3], x: [0, 100, 0] }}
           transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute bottom-[-20%] right-[-10%] w-[600px] h-[600px] bg-violet-200/50 rounded-full blur-[120px]"
+          className="absolute bottom-[-20%] right-[-10%] w-[600px] h-[600px] bg-purple-500/20 rounded-full blur-[120px] mix-blend-screen"
         />
       </div>
 
@@ -442,32 +497,23 @@ const Onboarding = () => {
           <motion.div
             key={i}
             initial={{ opacity: 0, y: p.y }}
-            animate={{
-              opacity: [0, 0.6, 0],
-              y: -100,
-              x: p.x,
-            }}
-            transition={{
-              duration: p.duration,
-              repeat: Infinity,
-              delay: p.delay,
-            }}
-            className="absolute w-1.5 h-1.5 bg-purple-400/50 rounded-full"
+            animate={{ opacity: [0, 1, 0], y: -100, x: p.x }}
+            transition={{ duration: p.duration, repeat: Infinity, delay: p.delay }}
+            className="absolute w-1 h-1 bg-white rounded-full blur-[1px]"
             style={{ top: p.top, left: p.left }}
           />
         ))}
       </div>
 
-      {/* CONTENT AREA */}
       <div className="relative z-10 w-full min-h-screen flex flex-col">
         <Navbar />
 
         <div className="flex-1 flex items-center justify-center p-4 pt-24 pb-8">
           <div className="w-full max-w-2xl">
-            {/* Progress Bar Container */}
-            <div className="max-w-lg mx-auto mb-10 relative">
+            {/* Clean 3-Step Progress Bar */}
+            <div className="max-w-md mx-auto mb-8 relative">
               <div className="flex items-center justify-between relative z-10">
-                {[1, 2, 3, 4].map((s) => (
+                {[1, 2, 3].map((s) => (
                   <div key={s} className="flex flex-col items-center gap-1.5">
                     <button
                       type="button"
@@ -477,18 +523,18 @@ const Onboarding = () => {
                       className={cn(
                         "w-10 h-10 rounded-full flex items-center justify-center font-bold transition-all border-2 text-sm backdrop-blur-md",
                         s === step
-                          ? "border-primary bg-primary text-white shadow-lg shadow-purple-500/30 scale-110"
+                          ? "border-primary bg-primary text-primary-foreground shadow-[0_0_15px_rgba(139,92,246,0.5)] scale-110"
                           : s < step
-                          ? "border-purple-300 bg-purple-100 text-purple-700 cursor-pointer hover:bg-purple-200"
-                          : "border-purple-200 bg-white text-slate-400 cursor-default"
+                          ? "border-primary/50 bg-primary/20 text-primary cursor-pointer hover:bg-primary/30"
+                          : "border-white/10 bg-black/40 text-muted-foreground cursor-default"
                       )}
                     >
                       {s < step ? <Check className="w-5 h-5" /> : s}
                     </button>
                     <span
                       className={cn(
-                        "text-[10px] font-semibold tracking-wider uppercase",
-                        s === step ? "text-purple-900" : "text-slate-400"
+                        "text-[10px] font-medium tracking-wider uppercase",
+                        s === step ? "text-white" : "text-muted-foreground/70"
                       )}
                     >
                       {stepLabels[s - 1]}
@@ -496,22 +542,23 @@ const Onboarding = () => {
                   </div>
                 ))}
               </div>
-              <div className="absolute top-5 left-4 right-4 h-0.5 bg-purple-200/80 rounded-full -z-0">
+              <div className="absolute top-5 left-6 right-6 h-0.5 bg-white/10 rounded-full -z-0">
                 <motion.div
-                  className="h-full bg-gradient-to-r from-primary to-purple-400 rounded-full"
+                  className="h-full bg-gradient-to-r from-primary to-purple-500 rounded-full"
                   initial={{ width: "0%" }}
-                  animate={{ width: `${((step - 1) / 3) * 100}%` }}
+                  animate={{ width: `${((step - 1) / 2) * 100}%` }}
                   transition={{ duration: 0.4, ease: "easeInOut" }}
                 />
               </div>
             </div>
 
             {/* Dynamic Glass Card */}
-            <div className="bg-white/90 backdrop-blur-xl border border-purple-200/80 rounded-[2.5rem] p-8 md:p-10 shadow-[0_20px_60px_-15px_rgba(124,58,237,0.16)] relative overflow-hidden">
-              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-purple-400 via-primary to-violet-400 opacity-80" />
+            <div className="bg-black/40 backdrop-blur-xl border border-white/10 rounded-[2.5rem] p-7 md:p-10 shadow-2xl relative overflow-hidden">
+              <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
 
               <div className="min-h-[420px] flex flex-col justify-between">
                 <AnimatePresence mode="wait">
+                  {/* STEP 1: BASICS & COLLEGE */}
                   {step === 1 && (
                     <motion.div
                       key="step1"
@@ -520,42 +567,39 @@ const Onboarding = () => {
                       exit={{ opacity: 0, x: -20 }}
                       className="w-full"
                     >
-                      <div className="text-center mb-8">
-                        <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-950 via-purple-700 to-violet-600 mb-2">
+                      <div className="text-center mb-7">
+                        <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-br from-white via-white to-white/60 mb-2">
                           Tell Us About You
                         </h1>
-                        <p className="text-slate-500">
-                          Build your hacker identity.
+                        <p className="text-muted-foreground/80 text-sm">
+                          Basic identity & campus location for nearby squad matching.
                         </p>
                       </div>
 
                       <div className="space-y-5">
                         <div className="space-y-1.5">
-                          <Label className="text-xs font-semibold uppercase tracking-wider text-slate-500 ml-1">
+                          <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/70 ml-1">
                             Full Name
                           </Label>
                           <div className="relative group">
-                            <User className="absolute left-3.5 top-3.5 h-4 w-4 text-slate-400 group-focus-within:text-primary transition-colors duration-300" />
+                            <User className="absolute left-3.5 top-3.5 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors duration-300" />
                             <Input
                               placeholder="Enter Your Name"
-                              className="bg-purple-50/40 border-purple-200 pl-10 h-11 text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-primary transition-all rounded-xl"
+                              className="bg-black/20 border-white/10 pl-10 h-11 focus:bg-black/40 focus:border-primary/50 transition-all rounded-xl"
                               value={profileData.name}
                               onChange={(e) =>
-                                setProfileData({
-                                  ...profileData,
-                                  name: e.target.value,
-                                })
+                                setProfileData({ ...profileData, name: e.target.value })
                               }
                             />
                           </div>
                         </div>
 
                         <div className="space-y-1.5">
-                          <Label className="text-xs font-semibold uppercase tracking-wider text-slate-500 ml-1">
+                          <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/70 ml-1">
                             College / University
                           </Label>
                           <div className="relative group">
-                            <GraduationCap className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-primary z-20 pointer-events-none transition-colors duration-300" />
+                            <GraduationCap className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary z-20 pointer-events-none transition-colors duration-300" />
                             <LocationSearch
                               placeholder="Search or type your College..."
                               defaultValue={profileData.college}
@@ -567,8 +611,7 @@ const Onboarding = () => {
                                 }))
                               }
                               onSelect={(val) => {
-                                const fullName = val.name || "";
-                                const shortName = fullName.split(",")[0];
+                                const shortName = (val.name || "").split(",")[0];
                                 setProfileData((prev) => ({
                                   ...prev,
                                   college: shortName,
@@ -576,14 +619,14 @@ const Onboarding = () => {
                                 }));
                                 setCoords({ lat: val.lat, lng: val.lng });
                               }}
-                              className="pl-10 h-11 bg-purple-50/40 border-purple-200 text-slate-900 placeholder:text-slate-400 rounded-xl focus:bg-white focus:border-primary transition-all w-full flex items-center"
+                              className="pl-10 h-11 bg-black/20 border-white/10 rounded-xl focus:bg-black/40 focus:border-primary/50 transition-all w-full flex items-center"
                             />
                           </div>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                           <div className="space-y-1.5">
-                            <Label className="text-xs font-semibold uppercase tracking-wider text-slate-500 ml-1">
+                            <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/70 ml-1">
                               Primary Role
                             </Label>
                             <Select
@@ -592,77 +635,56 @@ const Onboarding = () => {
                                 setProfileData({ ...profileData, role: val })
                               }
                             >
-                              <SelectTrigger className="bg-purple-50/40 border-purple-200 text-slate-900 h-11 rounded-xl focus:ring-primary/30 focus:border-primary transition-all">
+                              <SelectTrigger className="bg-black/20 border-white/10 h-11 rounded-xl focus:ring-primary/50 focus:border-primary/50 transition-all">
                                 <SelectValue />
                               </SelectTrigger>
-                              <SelectContent className="bg-white border-purple-200 text-slate-900">
+                              <SelectContent className="bg-black/95 border-white/10 backdrop-blur-xl">
                                 <SelectItem value="Frontend">
-                                  <div className="flex items-center gap-2">
-                                    <Code className="w-4 h-4 text-blue-600" /> <span>Frontend Dev</span>
-                                  </div>
+                                  <div className="flex items-center gap-2"><Code className="w-4 h-4 text-blue-400" /><span>Frontend Dev</span></div>
                                 </SelectItem>
                                 <SelectItem value="Backend">
-                                  <div className="flex items-center gap-2">
-                                    <Server className="w-4 h-4 text-green-600" /> <span>Backend Dev</span>
-                                  </div>
+                                  <div className="flex items-center gap-2"><Server className="w-4 h-4 text-green-400" /><span>Backend Dev</span></div>
                                 </SelectItem>
                                 <SelectItem value="FullStack">
-                                  <div className="flex items-center gap-2">
-                                    <Layers className="w-4 h-4 text-purple-600" /> <span>Full Stack</span>
-                                  </div>
+                                  <div className="flex items-center gap-2"><Layers className="w-4 h-4 text-purple-400" /><span>Full Stack</span></div>
                                 </SelectItem>
                                 <SelectItem value="AI/ML">
-                                  <div className="flex items-center gap-2">
-                                    <Brain className="w-4 h-4 text-pink-600" /> <span>AI / ML Engineer</span>
-                                  </div>
+                                  <div className="flex items-center gap-2"><Brain className="w-4 h-4 text-pink-400" /><span>AI / ML Engineer</span></div>
                                 </SelectItem>
                                 <SelectItem value="Data">
-                                  <div className="flex items-center gap-2">
-                                    <Database className="w-4 h-4 text-amber-600" /> <span>Data Engineer</span>
-                                  </div>
+                                  <div className="flex items-center gap-2"><Database className="w-4 h-4 text-yellow-400" /><span>Data Engineer</span></div>
                                 </SelectItem>
                                 <SelectItem value="Cybersecurity">
-                                  <div className="flex items-center gap-2">
-                                    <Shield className="w-4 h-4 text-red-600" /> <span>Cybersecurity</span>
-                                  </div>
+                                  <div className="flex items-center gap-2"><Shield className="w-4 h-4 text-red-400" /><span>Cybersecurity</span></div>
                                 </SelectItem>
                                 <SelectItem value="Mobile">
-                                  <div className="flex items-center gap-2">
-                                    <Smartphone className="w-4 h-4 text-orange-600" /> <span>Mobile Dev</span>
-                                  </div>
+                                  <div className="flex items-center gap-2"><Smartphone className="w-4 h-4 text-orange-400" /><span>Mobile Dev</span></div>
                                 </SelectItem>
                                 <SelectItem value="DevOps">
-                                  <div className="flex items-center gap-2">
-                                    <Terminal className="w-4 h-4 text-slate-600" /> <span>DevOps Engineer</span>
-                                  </div>
+                                  <div className="flex items-center gap-2"><Terminal className="w-4 h-4 text-gray-400" /><span>DevOps Engineer</span></div>
                                 </SelectItem>
                                 <SelectItem value="Design">
-                                  <div className="flex items-center gap-2">
-                                    <Sparkles className="w-4 h-4 text-violet-600" /> <span>UI / UX Designer</span>
-                                  </div>
+                                  <div className="flex items-center gap-2"><Sparkles className="w-4 h-4 text-cyan-400" /><span>UI / UX Designer</span></div>
                                 </SelectItem>
                               </SelectContent>
                             </Select>
                           </div>
 
                           <div className="space-y-1.5">
-                            <Label className="text-xs font-semibold uppercase tracking-wider text-slate-500 ml-1">
+                            <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/70 ml-1">
                               Short Bio
                             </Label>
                             <div className="relative">
                               <Textarea
                                 placeholder="Build scalable systems..."
                                 maxLength={160}
-                                className="bg-purple-50/40 border-purple-200 text-slate-900 placeholder:text-slate-400 h-11 min-h-[44px] rounded-xl transition-all resize-none pt-2.5 pr-12 focus:bg-white focus:border-primary"
+                                className="bg-black/20 border-white/10 h-11 min-h-[44px] rounded-xl transition-all resize-none pt-2.5 pr-12 focus:bg-black/40 focus:border-primary/50"
                                 value={profileData.bio}
                                 onChange={(e) =>
-                                  setProfileData({
-                                    ...profileData,
-                                    bio: e.target.value,
-                                  })
+                                  setProfileData({ ...profileData, bio: e.target.value })
                                 }
                               />
-                              <span className="absolute bottom-2 right-3 text-[10px] text-slate-400">
+                              <span className="absolute bottom-2 right-3 text-[10px] text-muted-foreground/50">
                                 {profileData.bio.length}/160
                               </span>
                             </div>
@@ -672,6 +694,7 @@ const Onboarding = () => {
                     </motion.div>
                   )}
 
+                  {/* STEP 2: RESUME PARSER + MANDATORY GITHUB ANALYZER */}
                   {step === 2 && (
                     <motion.div
                       key="step2"
@@ -680,98 +703,29 @@ const Onboarding = () => {
                       exit={{ opacity: 0, x: -20 }}
                       className="w-full"
                     >
-                      <div className="text-center mb-8">
-                        <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-950 via-purple-700 to-violet-600 mb-2">
-                          Professional Profile
+                      <div className="text-center mb-6">
+                        <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-br from-white via-white to-white/60 mb-1.5">
+                          Resume & GitHub Proof
                         </h1>
-                        <p className="text-slate-500">
-                          Drop your PDF resume to auto-extract skills, role & links.
+                        <p className="text-muted-foreground/80 text-sm">
+                          Upload your resume to auto-extract skills & links, then verify GitHub for your Dev Score.
                         </p>
                       </div>
 
-                      <div className="space-y-6">
-                        <div className="space-y-2">
-                          <div className="flex justify-between items-center">
-                            <Label className="text-xs uppercase tracking-widest text-slate-500 ml-1">
-                              GitHub Profile
-                            </Label>
-                            <div className="flex items-center gap-2">
-                              <Checkbox
-                                id="no-github"
-                                checked={noGithub}
-                                onCheckedChange={(c) => {
-                                  setNoGithub(!!c);
-                                  if (c)
-                                    setProfileData({ ...profileData, github: "" });
-                                }}
-                              />
-                              <Label htmlFor="no-github" className="text-xs text-slate-500 cursor-pointer">
-                                I don't have one
-                              </Label>
-                            </div>
-                          </div>
-                          <div className="relative group">
-                            <Github className="absolute left-3.5 top-3.5 h-4 w-4 text-slate-400 group-focus-within:text-primary transition-colors" />
-                            <Input
-                              disabled={noGithub}
-                              placeholder="https://github.com/username"
-                              className="bg-purple-50/40 border-purple-200 text-slate-900 placeholder:text-slate-400 pl-10 h-11 rounded-xl focus:border-primary focus:bg-white transition-all"
-                              value={profileData.github}
-                              onChange={(e) =>
-                                setProfileData({ ...profileData, github: e.target.value })
-                              }
-                            />
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                          <div className="space-y-1.5">
-                            <Label className="text-xs font-semibold uppercase tracking-wider text-slate-500 ml-1">
-                              LinkedIn
-                            </Label>
-                            <div className="relative group">
-                              <Linkedin className="absolute left-3.5 top-3.5 h-4 w-4 text-slate-400 group-focus-within:text-blue-600 transition-colors" />
-                              <Input
-                                placeholder="linkedin.com/in/..."
-                                className="bg-purple-50/40 border-purple-200 text-slate-900 placeholder:text-slate-400 pl-10 h-11 rounded-xl focus:border-blue-500 focus:bg-white transition-all"
-                                value={profileData.linkedin}
-                                onChange={(e) =>
-                                  setProfileData({ ...profileData, linkedin: e.target.value })
-                                }
-                              />
-                            </div>
-                          </div>
-                          <div className="space-y-1.5">
-                            <Label className="text-xs font-semibold uppercase tracking-wider text-slate-500 ml-1">
-                              Portfolio / Website
-                            </Label>
-                            <div className="relative group">
-                              <Globe className="absolute left-3.5 top-3.5 h-4 w-4 text-slate-400 group-focus-within:text-emerald-600 transition-colors" />
-                              <Input
-                                placeholder="mywebsite.com"
-                                className="bg-purple-50/40 border-purple-200 text-slate-900 placeholder:text-slate-400 pl-10 h-11 rounded-xl focus:border-emerald-500 focus:bg-white transition-all"
-                                value={profileData.portfolio}
-                                onChange={(e) =>
-                                  setProfileData({ ...profileData, portfolio: e.target.value })
-                                }
-                              />
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Resume Upload + Instant Live Extraction */}
-                        <div className="space-y-3 pt-4 border-t border-purple-100">
+                      <div className="space-y-5">
+                        {/* Resume Upload */}
+                        <div className="space-y-2.5">
                           <div className="flex items-center justify-between">
-                            <Label className="text-xs uppercase tracking-widest text-slate-500 ml-1">
-                              Resume / CV (PDF)
+                            <Label className="text-xs uppercase tracking-widest text-muted-foreground ml-1">
+                              Resume / CV (PDF — Optional Fast-Track)
                             </Label>
-                            <span className="text-[11px] font-medium text-primary flex items-center gap-1">
-                              <Sparkles className="w-3 h-3" /> Instant AI Extraction
+                            <span className="text-[11px] text-primary flex items-center gap-1">
+                              <Sparkles className="w-3 h-3" /> Text + Hyperlink Extractor
                             </span>
                           </div>
 
                           {!resumeFile ? (
-                            <div className="space-y-2.5">
+                            <div className="space-y-2">
                               <motion.div
                                 whileHover={{ scale: 1.01 }}
                                 onDragOver={(e) => {
@@ -782,10 +736,10 @@ const Onboarding = () => {
                                 onDrop={handleDrop}
                                 onClick={() => fileInputRef.current?.click()}
                                 className={cn(
-                                  "border-2 border-dashed rounded-3xl p-7 text-center cursor-pointer transition-all",
+                                  "border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition-all",
                                   isDragging
-                                    ? "border-primary bg-purple-100/70"
-                                    : "border-purple-200 bg-purple-50/30 hover:border-purple-400 hover:bg-purple-50/70"
+                                    ? "border-primary bg-primary/10"
+                                    : "border-white/10 hover:border-white/20 hover:bg-white/5"
                                 )}
                               >
                                 <input
@@ -795,35 +749,35 @@ const Onboarding = () => {
                                   accept=".pdf,application/pdf"
                                   onChange={handleFileSelect}
                                 />
-                                <Upload className="w-8 h-8 text-primary mx-auto mb-3" />
-                                <h3 className="text-sm font-semibold text-slate-800">
+                                <Upload className="w-7 h-7 text-primary mx-auto mb-2" />
+                                <h3 className="text-sm font-semibold">
                                   Drop PDF resume or click to upload
                                 </h3>
-                                <p className="text-xs text-slate-500 mt-1">
-                                  Automatically extracts skills, links & role (max 5MB)
+                                <p className="text-xs text-muted-foreground mt-0.5">
+                                  Auto-detects skills, hidden GitHub/LinkedIn links & role
                                 </p>
                               </motion.div>
                               <div className="flex justify-center">
                                 <button
                                   type="button"
                                   onClick={handleSampleResume}
-                                  className="text-xs font-medium text-primary hover:text-purple-700 underline underline-offset-4 flex items-center gap-1.5 transition-colors"
+                                  className="text-xs text-primary/90 hover:text-primary underline underline-offset-4 flex items-center gap-1.5 transition-colors"
                                 >
                                   <Sparkles className="w-3 h-3" /> No PDF handy? Test live extraction with Sample Resume
                                 </button>
                               </div>
                             </div>
                           ) : (
-                            <div className="space-y-3">
-                              <div className="flex items-center justify-between p-4 border border-purple-200 bg-purple-50/60 rounded-2xl">
+                            <div className="space-y-2.5">
+                              <div className="flex items-center justify-between p-3.5 border border-primary/20 bg-primary/5 rounded-2xl">
                                 <div className="flex items-center gap-3 min-w-0">
                                   <FileText className="w-5 h-5 text-primary shrink-0" />
                                   <div className="min-w-0">
-                                    <p className="text-sm font-semibold text-slate-800 truncate max-w-[260px]">
+                                    <p className="text-sm font-medium truncate max-w-[260px]">
                                       {resumeFile.name}
                                     </p>
                                     {extractedSummary && (
-                                      <p className="text-xs text-emerald-700 font-medium flex items-center gap-1 mt-0.5">
+                                      <p className="text-xs text-emerald-400 flex items-center gap-1 mt-0.5">
                                         <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                                         {extractedSummary}
                                       </p>
@@ -838,163 +792,283 @@ const Onboarding = () => {
                                     setResumeFile(null);
                                     setResumeParsed(false);
                                     setExtractedSummary(null);
-                                    setExtractedPreview(null);
                                     setTerminalLogs([]);
                                   }}
-                                  className="h-8 w-8 hover:bg-red-50 text-slate-400 hover:text-red-600"
+                                  className="h-8 w-8 hover:bg-red-500/10 text-muted-foreground hover:text-red-500"
                                 >
                                   <X className="h-4 w-4" />
                                 </Button>
                               </div>
 
-                              {/* Live Inline Extraction Terminal */}
                               {analyzing && (
-                                <div className="bg-purple-50 border border-purple-200 rounded-xl p-4 font-mono text-xs space-y-1.5">
-                                  <div className="flex items-center gap-2 text-primary pb-1.5 border-b border-purple-200/70 font-semibold">
+                                <div className="bg-black/60 border border-primary/30 rounded-xl p-3.5 font-mono text-xs space-y-1">
+                                  <div className="flex items-center gap-2 text-primary pb-1 border-b border-white/10">
                                     <Cpu className="w-3.5 h-3.5 animate-spin" />
-                                    <span>PARSING RESUME...</span>
+                                    <span>EXTRACTING RESUME & GITHUB...</span>
                                   </div>
                                   {terminalLogs.map((log, i) => (
-                                    <div key={i} className="text-purple-800">
-                                      &gt; {log}
-                                    </div>
+                                    <div key={i} className="text-emerald-400">&gt; {log}</div>
                                   ))}
-                                </div>
-                              )}
-
-                              {/* Extracted Preview Chips */}
-                              {!analyzing && extractedPreview && (
-                                <div className="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200 space-y-2">
-                                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-emerald-800 font-semibold">
-                                    <span>AI Extracted Profile Preview</span>
-                                    <div className="flex items-center gap-2">
-                                      {extractedPreview.role && (
-                                        <span className="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 border border-purple-200">
-                                          Role: {extractedPreview.role}
-                                        </span>
-                                      )}
-                                      {extractedPreview.linksDetected > 0 && (
-                                        <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
-                                          {extractedPreview.linksDetected} Link(s) Auto-Filled
-                                        </span>
-                                      )}
-                                    </div>
-                                  </div>
-                                  {extractedPreview.skills.length > 0 && (
-                                    <div className="flex flex-wrap gap-1.5">
-                                      {extractedPreview.skills.map((skill) => (
-                                        <span
-                                          key={skill}
-                                          className="px-2 py-0.5 rounded-md bg-white border border-purple-200 text-purple-800 text-[11px] font-medium"
-                                        >
-                                          {skill}
-                                        </span>
-                                      ))}
-                                    </div>
-                                  )}
                                 </div>
                               )}
                             </div>
                           )}
                         </div>
+
+                        {/* Mandatory GitHub Input + Live Dev Score Card */}
+                        <div className="space-y-2 pt-3 border-t border-white/10">
+                          <div className="flex items-center justify-between">
+                            <Label className="text-xs uppercase tracking-widest text-white font-semibold ml-1 flex items-center gap-1.5">
+                              GitHub Profile <span className="text-red-400">*</span>
+                            </Label>
+                            <span className="text-[11px] text-emerald-400 font-medium">
+                              Required for Dev Score
+                            </span>
+                          </div>
+
+                          <div className="flex gap-2">
+                            <div className="relative group flex-1">
+                              <Github className="absolute left-3.5 top-3.5 h-4 w-4 text-muted-foreground group-focus-within:text-white transition-colors" />
+                              <Input
+                                placeholder="https://github.com/username or username"
+                                className="bg-black/20 border-white/15 pl-10 h-11 rounded-xl focus:border-primary/50 focus:bg-black/40 transition-all"
+                                value={profileData.github}
+                                onChange={(e) => {
+                                  setProfileData({ ...profileData, github: e.target.value });
+                                  setGithubStats(null);
+                                  setGithubError(null);
+                                }}
+                              />
+                            </div>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              disabled={!profileData.github.trim() || analyzingGithub}
+                              onClick={() => verifyGithubProfile()}
+                              className="h-11 px-4 rounded-xl border-primary/40 bg-primary/10 hover:bg-primary/20 text-white font-semibold shrink-0"
+                            >
+                              {analyzingGithub ? (
+                                <Loader2 className="w-4 h-4 animate-spin" />
+                              ) : (
+                                "Analyze & Score"
+                              )}
+                            </Button>
+                          </div>
+
+                          {/* Mandatory Helper / Signup Callout */}
+                          <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs text-muted-foreground">
+                            <span>
+                              Don't have a GitHub account? Make one now to unlock your Dev Score & squad ranking.
+                            </span>
+                            <a
+                              href="https://github.com/signup"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-primary hover:underline font-semibold inline-flex items-center gap-1 shrink-0"
+                            >
+                              Create GitHub Account <ExternalLink className="w-3 h-3" />
+                            </a>
+                          </div>
+
+                          {githubError && (
+                            <div className="flex items-center gap-2 text-xs text-red-400 bg-red-500/10 border border-red-500/20 px-3 py-2 rounded-xl">
+                              <AlertCircle className="w-4 h-4 shrink-0" />
+                              <span>{githubError}</span>
+                            </div>
+                          )}
+
+                          {/* Live Extracted GitHub Dev Score Card */}
+                          {githubStats && githubStats.valid && (
+                            <div className="p-4 rounded-2xl bg-gradient-to-br from-emerald-500/10 via-primary/10 to-transparent border border-emerald-500/30 space-y-3">
+                              <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-2.5">
+                                  <Github className="w-5 h-5 text-white" />
+                                  <div>
+                                    <p className="text-sm font-bold text-white">
+                                      @{githubStats.username}
+                                    </p>
+                                    <p className="text-[11px] text-emerald-400">
+                                      Verified • {githubStats.activityLevel} Activity
+                                    </p>
+                                  </div>
+                                </div>
+                                <div className="text-right">
+                                  <div className="text-xl font-black text-emerald-400 leading-none">
+                                    {githubStats.devScore}/100
+                                  </div>
+                                  <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                                    Dev Score
+                                  </div>
+                                </div>
+                              </div>
+
+                              <div className="grid grid-cols-4 gap-2 text-center">
+                                <div className="p-2 rounded-xl bg-black/30 border border-white/5">
+                                  <div className="text-sm font-bold text-white">{githubStats.publicRepos}</div>
+                                  <div className="text-[10px] text-muted-foreground">Repos</div>
+                                </div>
+                                <div className="p-2 rounded-xl bg-black/30 border border-white/5">
+                                  <div className="text-sm font-bold text-yellow-400 flex items-center justify-center gap-1">
+                                    <Star className="w-3 h-3" />{githubStats.totalStars}
+                                  </div>
+                                  <div className="text-[10px] text-muted-foreground">Stars</div>
+                                </div>
+                                <div className="p-2 rounded-xl bg-black/30 border border-white/5">
+                                  <div className="text-sm font-bold text-cyan-400 flex items-center justify-center gap-1">
+                                    <GitCommit className="w-3 h-3" />{githubStats.totalCommits}
+                                  </div>
+                                  <div className="text-[10px] text-muted-foreground">Commits</div>
+                                </div>
+                                <div className="p-2 rounded-xl bg-black/30 border border-white/5">
+                                  <div className="text-sm font-bold text-orange-400 flex items-center justify-center gap-1">
+                                    <Flame className="w-3 h-3" />{githubStats.activeDays}d
+                                  </div>
+                                  <div className="text-[10px] text-muted-foreground">Active</div>
+                                </div>
+                              </div>
+
+                              {githubStats.topLanguages?.length > 0 && (
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <span className="text-[10px] uppercase tracking-wider text-muted-foreground mr-1">
+                                    Languages:
+                                  </span>
+                                  {githubStats.topLanguages.map((lang) => (
+                                    <span
+                                      key={lang}
+                                      className="px-2 py-0.5 rounded-md bg-white/10 text-white text-[11px]"
+                                    >
+                                      {lang}
+                                    </span>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Optional Social Links */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div className="space-y-1">
+                            <Label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/70 ml-1">
+                              LinkedIn (Optional)
+                            </Label>
+                            <div className="relative group">
+                              <Linkedin className="absolute left-3.5 top-3 h-4 w-4 text-muted-foreground group-focus-within:text-blue-500 transition-colors" />
+                              <Input
+                                placeholder="linkedin.com/in/..."
+                                className="bg-black/20 border-white/10 pl-10 h-10 rounded-xl focus:border-blue-500/50 focus:bg-black/40 transition-all text-sm"
+                                value={profileData.linkedin}
+                                onChange={(e) =>
+                                  setProfileData({ ...profileData, linkedin: e.target.value })
+                                }
+                              />
+                            </div>
+                          </div>
+                          <div className="space-y-1">
+                            <Label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/70 ml-1">
+                              Portfolio (Optional)
+                            </Label>
+                            <div className="relative group">
+                              <Globe className="absolute left-3.5 top-3 h-4 w-4 text-muted-foreground group-focus-within:text-green-500 transition-colors" />
+                              <Input
+                                placeholder="mywebsite.com"
+                                className="bg-black/20 border-white/10 pl-10 h-10 rounded-xl focus:border-green-500/50 focus:bg-black/40 transition-all text-sm"
+                                value={profileData.portfolio}
+                                onChange={(e) =>
+                                  setProfileData({ ...profileData, portfolio: e.target.value })
+                                }
+                              />
+                            </div>
+                          </div>
+                        </div>
                       </div>
                     </motion.div>
                   )}
 
+                  {/* STEP 3: SKILLS & HACKATHON MODE */}
                   {step === 3 && (
                     <motion.div
                       key="step3"
                       initial={{ opacity: 0, x: 20 }}
                       animate={{ opacity: 1, x: 0 }}
                       exit={{ opacity: 0, x: -20 }}
-                      className="w-full"
+                      className="w-full space-y-7"
                     >
-                      <div className="text-center mb-8">
-                        <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-950 via-purple-700 to-violet-600">
-                          Choose Your Mode
-                        </h1>
-                        <p className="text-slate-500 mt-1">
-                          Match with teammates who share your hackathon energy.
-                        </p>
-                      </div>
-                      <div className="grid md:grid-cols-3 gap-5">
-                        {modes.map((mode) => (
-                          <ModeCard
-                            key={mode.variant}
-                            emoji={mode.emoji}
-                            title={mode.title}
-                            description={mode.description}
-                            variant={mode.variant}
-                            selected={selectedMode === mode.value}
-                            onClick={() => setSelectedMode(mode.value)}
+                      <div>
+                        <div className="text-center mb-4">
+                          <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-br from-white via-white to-white/60">
+                            Skills & Vibe Mode
+                          </h1>
+                          <p className="text-xs text-muted-foreground mt-1.5">
+                            {resumeParsed || githubStats
+                              ? "Auto-populated from your Resume & GitHub. Refine your stack and pick your mode."
+                              : "Pick your top skills and how you want to hack."}
+                          </p>
+                        </div>
+
+                        <div className="relative max-w-sm mx-auto mb-4 group">
+                          <Plus className="absolute left-3 top-3 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                          <Input
+                            placeholder="Type a skill & press Enter (e.g. Docker)"
+                            className="pl-10 bg-black/30 border-white/10 focus:border-primary/50"
+                            value={manualTechInput}
+                            onChange={(e) => setManualTechInput(e.target.value)}
+                            onKeyDown={handleManualTechAdd}
                           />
-                        ))}
-                      </div>
-                    </motion.div>
-                  )}
+                        </div>
 
-                  {step === 4 && (
-                    <motion.div
-                      key="step4"
-                      initial={{ opacity: 0, x: 20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -20 }}
-                      className="w-full"
-                    >
-                      <div className="text-center mb-6">
-                        <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-950 via-purple-700 to-violet-600">
-                          Your Tech Stack
-                        </h1>
-                        <p className="text-xs text-slate-500 mt-2">
-                          {resumeParsed
-                            ? "AI & Smart Parser pre-selected your skills. Add or refine below."
-                            : "Select your top technologies so our Squad Score can match you."}
-                        </p>
-                      </div>
-
-                      <div className="relative max-w-sm mx-auto mb-6 group">
-                        <Plus className="absolute left-3 top-3 h-4 w-4 text-slate-400 group-focus-within:text-primary transition-colors" />
-                        <Input
-                          placeholder="Type a skill & press Enter (e.g. Docker)"
-                          className="pl-10 bg-purple-50/40 border-purple-200 text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-primary"
-                          value={manualTechInput}
-                          onChange={(e) => setManualTechInput(e.target.value)}
-                          onKeyDown={handleManualTechAdd}
-                        />
-                      </div>
-
-                      <div className="flex flex-wrap justify-center gap-2 max-h-[300px] overflow-y-auto pr-2">
-                        {selectedTech.map((tech) => (
-                          <TechTag
-                            key={tech}
-                            label={tech}
-                            selected={true}
-                            onClick={() => handleTechToggle(tech)}
-                          />
-                        ))}
-
-                        {suggestedTech
-                          .filter(
-                            (t) =>
-                              !selectedTech.some(
-                                (sel) => sel.toLowerCase() === t.toLowerCase()
-                              )
-                          )
-                          .map((tech) => (
+                        <div className="flex flex-wrap justify-center gap-2 max-h-[190px] overflow-y-auto pr-2">
+                          {selectedTech.map((tech) => (
                             <TechTag
                               key={tech}
                               label={tech}
-                              selected={false}
+                              selected={true}
                               onClick={() => handleTechToggle(tech)}
                             />
                           ))}
+
+                          {suggestedTech
+                            .filter(
+                              (t) =>
+                                !selectedTech.some(
+                                  (sel) => sel.toLowerCase() === t.toLowerCase()
+                                )
+                            )
+                            .map((tech) => (
+                              <TechTag
+                                key={tech}
+                                label={tech}
+                                selected={false}
+                                onClick={() => handleTechToggle(tech)}
+                              />
+                            ))}
+                        </div>
+                      </div>
+
+                      <div className="pt-4 border-t border-white/10">
+                        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground text-center mb-3">
+                          Choose Your Hackathon Mode
+                        </p>
+                        <div className="grid md:grid-cols-3 gap-3.5">
+                          {modes.map((mode) => (
+                            <ModeCard
+                              key={mode.variant}
+                              emoji={mode.emoji}
+                              title={mode.title}
+                              description={mode.description}
+                              variant={mode.variant}
+                              selected={selectedMode === mode.value}
+                              onClick={() => setSelectedMode(mode.value)}
+                            />
+                          ))}
+                        </div>
                       </div>
                     </motion.div>
                   )}
                 </AnimatePresence>
 
                 {/* NAVIGATION BUTTONS */}
-                <div className="w-full flex items-center justify-between mt-10 pt-6 border-t border-purple-100">
+                <div className="w-full flex items-center justify-between mt-8 pt-5 border-t border-white/5">
                   <motion.button
                     whileTap={{ scale: 0.95 }}
                     onClick={handleBack}
@@ -1002,7 +1076,7 @@ const Onboarding = () => {
                       "flex items-center gap-2 px-6 py-3 rounded-full font-medium transition-all text-sm",
                       step === 1
                         ? "opacity-0 pointer-events-none"
-                        : "text-slate-500 hover:text-purple-700 hover:bg-purple-50"
+                        : "text-muted-foreground hover:text-white hover:bg-white/5"
                     )}
                   >
                     <ArrowLeft className="w-4 h-4" /> Back
@@ -1010,22 +1084,24 @@ const Onboarding = () => {
 
                   <Button
                     onClick={handleNext}
-                    disabled={!canProceed() || loading || analyzing}
-                    className="relative h-11 px-8 rounded-full bg-gradient-to-r from-primary to-purple-500 text-white hover:opacity-95 transition-all shadow-lg shadow-purple-500/25"
+                    disabled={!canProceed() || loading || analyzing || analyzingGithub}
+                    className="relative h-11 px-8 rounded-full bg-gradient-to-r from-primary to-purple-600 hover:opacity-90 transition-all shadow-lg shadow-primary/20"
                   >
                     <span className="relative flex items-center gap-2 font-bold">
                       {loading ? (
                         <Loader2 className="w-5 h-5 animate-spin" />
-                      ) : analyzing ? (
+                      ) : analyzing || analyzingGithub ? (
                         <>
-                          <Loader2 className="w-4 h-4 animate-spin" /> Parsing...
+                          <Loader2 className="w-4 h-4 animate-spin" /> Analyzing...
                         </>
-                      ) : step === 4 ? (
+                      ) : step === 3 ? (
                         "Start Matching"
                       ) : (
                         "Continue"
                       )}
-                      {!loading && !analyzing && <ArrowRight className="w-5 h-5" />}
+                      {!loading && !analyzing && !analyzingGithub && (
+                        <ArrowRight className="w-5 h-5" />
+                      )}
                     </span>
                   </Button>
                 </div>
