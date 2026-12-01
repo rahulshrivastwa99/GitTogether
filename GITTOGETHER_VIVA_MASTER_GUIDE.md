@@ -60,20 +60,13 @@ Without GitTogether, what does Rahul do today?
 ### With GitTogether: The Structured Transformation
 Now imagine Rahul using **GitTogether**:
 1. **One-Tap Sign-In:** Rahul visits the platform and clicks **Continue with Google** (Firebase OAuth + JWT session creation).
-2. **AI-Assisted Resume Onboarding:** Instead of filling out a tedious 15-field form, Rahul drops his single-page PDF resume. The backend (`multer` memory storage + `pdf-parse`) extracts raw text and streams it to **Google Gemini 1.5 Flash**. Within 2 seconds, Gemini parses his technical skills (`React`, `JavaScript`, `CSS`, `Figma`) into structured JSON tags.
-3. **User-Controlled Review:** Rahul verifies the tags, selects his role (*Frontend Dev*), college (*DTU*), campus coordinates via OpenStreetMap Nominatim, and work intent (*Beast Mode*).
-4. **Candidate Discovery & Geospatial Radius:** The platform queries MongoDB using a **GeoJSON 2dsphere index** (`$near` operator) and excludes users already swiped. It surfaces candidates like **Sneha** (an AI/ML researcher from IIIT Hyderabad) and **Vikram** (a Node.js/PostgreSQL backend specialist in Delhi).
-5. **Squad Score (Skill-Gap Compatibility):** On each candidate card, Rahul doesn't just see a picture; he sees a **Squad Score**. When Vikram's card appears, the system indicates: *“Fills your backend & database gap (Node.js, PostgreSQL) • High Complementarity”*.
-6. **Mutual Consent Swipe:** Rahul likes Vikram's card (Swipes Right). Vikram is notified in real time. Because Vikram also needs a frontend specialist, he swipes right on Rahul. 
-7. **Mutual Match Event:** Consent is verified server-side. A mutual match is triggered!
-8. **Real-Time Collaboration & Chat:** A dedicated Socket.io communication channel opens. Rahul and Vikram discuss project scope.
-9. **Digital Team Working Agreement:** Before writing a single line of code, they open the live agreement canvas. They agree on:
-   - IP Rule: *Open Source (MIT)*
-   - Decision Rule: *Majority Vote*
-   - Commitments: *Rahul (UI/Frontend - 18 hrs), Vikram (API/Database - 18 hrs)*
-   Both electronically sign. Socket.io syncs signature state; MongoDB locks the agreement.
-10. **AI Ideation (The Idea Forge):** With their combined stack aggregated (`React`, `Node.js`, `PostgreSQL`), they trigger the **Idea Forge**. Gemini processes their combined arsenal and generates three viable hackathon architectures with MVP scopes.
-11. **"We Are Ready to Build":** In less than 15 minutes, two isolated strangers have formed a balanced, committed, contract-aligned, and ideated team ready to code.
+2. **Simple 3-Step Onboarding + Resume `/URI` & GitHub Proof-of-Work:** Instead of filling out a tedious 15-field form, Rahul completes a clean 3-step wizard:
+   - **Step 1:** Instant `0 ms` college autocomplete (`LocationSearch.tsx`, 60+ curated campuses + Nominatim GeoJSON `[lng, lat]`) and 1-click **GenZ Coding Bio Presets**.
+   - **Step 2:** Drops his PDF resume (`POST /api/resume/parse` → `multer` memory buffer + `pdf-parse` + `/URI` hyperlink scanner + `<10 ms` heuristic + Google Gemini Flash) and links his mandatory **GitHub profile** (`githubService.js`), which verifies public repos, stars, 365-day commits, and active days to generate his **0–100 Dev Score**.
+   - **Step 3:** Reviews his auto-populated skills, picks his mode (*Beast*, *Chill*, or *Newbie*), and saves in `~100 ms` (`skipAiParsing: "true"`).
+3. **Candidate Discovery, Resume Preview & Squad Score:** The platform queries MongoDB (`GET /api/users` and `GET /api/users/nearby` GeoJSON `2dsphere` `$near`), excluding swiped users, and **ranks candidates live in `Dashboard.tsx` using `computeSquadScore`** (`Fills gap: Node.js, PostgreSQL • 93% Squad Fit`), with **in-app PDF Resume Blob Preview & Portfolio buttons** right on `SwipeCard.tsx` plus a **`Ctrl+K` Top Dev Leaderboard** (`UserSearch.tsx`).
+4. **Mutual Consent Swipe, Confetti & Auto-Greeting Chat:** Rahul swipes right (`POST /api/swipe`). When both mutually swipe right, a **7.5-second confetti celebration** plays, `match_found` fires over Socket.io, and the backend automatically drops an initial `"Hi!"` greeting into their live Socket chat room (`ChatInterface.tsx`).
+5. **Hackathon Calendar, Team Balance, Signed Contract (-20 Karma) & Idea Forge:** Squads sync hackathons to `MyCalendar` (with `.ICS` Google Calendar export), inspect their 6-axis **Team Balance Radar**, lock IP/roles/signatures via a **Digital Working Agreement** (with automatic `-20` Karma penalty on mid-event abandonment), and generate tailored blueprints in **The Idea Forge**.
 
 ---
 
@@ -265,39 +258,18 @@ Where:
 
 *Key Takeaway:* Candidate 1 receives a high positive score because they fill critical architectural gaps; Candidate 2 receives a negative score because they bring zero novelty and high redundancy.
 
-### Actual Source Code Implementation Reality
-1. **Discovery API (`server/index.js` line 549):**
-   `GET /api/users` performs an exclusion query:
-   ```javascript
-   const users = await User.find({
-     _id: { $ne: myId, $nin: currentUser.swipedRight }
-   }).limit(20);
-   ```
-2. **Team Analysis Calculation (`client/src/pages/TeamAnalysis.tsx` line 75):**
-   ```javascript
-   const calculateStats = (teammates) => {
-     const stats = { Frontend: 30, Backend: 20, Design: 10, DevOps: 10, AI: 10, Communication: 50 };
-     teammates.forEach((mate) => {
-       const role = mate.role ? mate.role.toLowerCase() : "";
-       const skills = mate.skills ? mate.skills.join(" ").toLowerCase() : "";
-       if (role.includes("frontend") || skills.includes("react")) stats.Frontend += 30;
-       if (role.includes("backend") || skills.includes("node")) stats.Backend += 30;
-       if (role.includes("design") || skills.includes("figma")) stats.Design += 30;
-       if (role.includes("devops") || skills.includes("aws")) stats.DevOps += 30;
-       if (role.includes("ai") || skills.includes("python")) stats.AI += 30;
-       stats.Communication += 10;
-     });
-     const finalData = Object.keys(stats).map(key => ({ subject: key, A: Math.min(stats[key], 100), fullMark: 100 }));
-     const total = finalData.reduce((acc, curr) => acc + curr.A, 0);
-     setTeamScore(Math.round(total / finalData.length));
-   };
-   ```
+### Actual Source Code Implementation Reality (Updated V3.0 Codebase)
+1. **Discovery API (`server/index.js`) & `computeSquadScore` (`client/src/pages/Dashboard.tsx`):**
+   - `GET /api/users` excludes self, `swipedRight`, `swipedLeft`, and `matches`.
+   - `computeSquadScore()` on the frontend ranks unswiped candidates dynamically by skill-gap complementarity ($C \setminus U$), role diversity bonus, and verified GitHub `devScore`, displaying **`XX% Squad Fit`** and **`Fills gap: ...`** directly on `SwipeCard.tsx`.
+2. **Team Analysis Calculation (`client/src/pages/TeamAnalysis.tsx`):**
+   - Combines `/api/user/me` and `/api/matches` across 6 weighted dimensions (`Frontend`, `Backend`, `Design`, `DevOps`, `AI`, `Communication`) rendered via Recharts `RadarChart` alongside Domain Coverage pills.
 
 ### Safe Judge Defense Scripts
 - **Non-Technical Judge:**
-  > *"Sir, Squad Score ek compatibility indicator hai. Agar aap frontend developer hain, toh ye score un candidates ko sabse upar dikhata hai jo backend aur database jante hain, taaki aapki team mein har zaroori skill cover ho sake."*
+  > *"Sir, Squad Score ek compatibility indicator hai. Agar aap frontend developer hain, toh ye score un candidates ko sabse upar rank karke dikhata hai jo backend aur database jante hain, plus unka GitHub Dev Score verify karta hai, taaki aapki team mein har zaroori skill cover ho sake."*
 - **Technical/AI Judge:**
-  > *"The research paper specifies a set-theoretic aggregation pipeline: $S(c) = w_1|C \setminus U| - w_2|C \cap U| + w_3 I(c)$, which penalizes skill redundancy and rewards gap coverage. In the current deployed prototype, candidate cards are filtered by exclusion, and the roster's collective balance is mapped across a 6-axis radar metric in TeamAnalysis.tsx. We do not claim this is an ML model; it is a transparent recommendation heuristic."*
+  > *"The research paper specifies a set-theoretic aggregation pipeline: $S(c) = w_1|C \setminus U| - w_2|C \cap U| + w_3 I(c)$, rewarding gap coverage while penalizing redundancy. In our deployed application, `computeSquadScore()` in `Dashboard.tsx` ranks unswiped candidates by complementary skill gaps, role diversity, and verified GitHub `devScore`, while `TeamAnalysis.tsx` renders aggregate 6-axis coverage. We do not claim this is a trained ML classifier; it is a transparent deterministic heuristic."*
 
 ---
 
@@ -534,16 +506,22 @@ erDiagram
 | `POST` | `/api/signup` | No | Creates new account with bcrypt password hash | `server/index.js:260` |
 | `POST` | `/api/login` | No | Validates credentials and returns JWT bearer token | `server/index.js:289` |
 | `POST` | `/api/google-login` | No | Authenticates Firebase user & issues JWT | `server/index.js:326` |
-| `POST` | `/api/onboarding` | Yes (`verifyToken`) | Handles PDF upload, Gemini extraction & profile update | `server/index.js:377` |
-| `GET` | `/api/users` | Yes (`verifyToken`) | Fetches candidate cards excluding self and swipedRight | `server/index.js:549` |
-| `GET` | `/nearby` | Yes (`verifyToken`) | Geospatial `$near` query returning proximate hackers | `server/index.js:499` |
-| `POST` | `/api/swipe` | Yes (`verifyToken`) | Records swipe and detects mutual consent matches | `server/index.js:574` |
-| `GET` | `/api/matches` | Yes (`verifyToken`) | Returns populated mutual teammate roster | `server/index.js:622` |
-| `GET` | `/api/messages/:partnerId` | Yes (`verifyToken`) | Loads chronological chat history between users | `server/index.js:641` |
-| `POST` | `/api/team/create` | Yes (`verifyToken`) | Assembles new squad and initiates draft agreement | `server/index.js:847` |
-| `POST` | `/api/team/agreement/sign` | Yes (`verifyToken`) | Records member signature and locks agreement if full | `server/index.js:985` |
-| `POST` | `/api/idea-spark` | No | Calls Gemini 1.5 Flash to generate project blueprints | `server/index.js:663` |
-| `GET` | `/api/live-hackathons` | No | Returns curated active hackathon competitions | `server/index.js:691` |
+| `POST` | `/api/resume/parse` | Yes (`verifyToken`) | Hybrid PDF text + `/URI` link extraction + heuristic & Gemini skill parse | `server/index.js` (`geminiService.js`) |
+| `POST` | `/api/github/analyze` | Yes (`verifyToken`) | Fetches GitHub repos/stars/commits/active days & computes 0–100 Dev Score | `server/services/githubService.js` |
+| `POST` | `/api/onboarding` | Yes (`verifyToken`) | Saves 3-step onboarding profile, Resume Data URL, Dev Score & GeoJSON Point | `server/index.js` |
+| `GET` | `/api/users` | Yes (`verifyToken`) | Fetches candidate cards excluding self, swipedLeft/Right, and matches | `server/index.js` |
+| `GET` | `/api/users/nearby` | Yes (`verifyToken`) | Geospatial `$near` query returning proximate hackers (50km campus radius) | `server/index.js` |
+| `POST` | `/api/users/reset-swipes` | Yes (`verifyToken`) | Clears `swipedLeft` array to restore passed candidates to the swipe deck | `server/index.js` |
+| `POST` | `/api/swipe` | Yes (`verifyToken`) | Records swipe, detects mutual match, triggers Socket `match_found` + auto `"Hi!"` | `server/index.js` |
+| `GET` | `/api/matches` | Yes (`verifyToken`) | Returns populated mutual teammate roster (with `resume`, `portfolio`, `devScore`) | `server/index.js` |
+| `GET` | `/api/requests` | Yes (`verifyToken`) | Returns incoming & sent pending connection requests | `server/index.js` |
+| `GET` | `/api/messages/:partnerId` | Yes (`verifyToken`) | Loads chronological chat history between users | `server/index.js` |
+| `POST` | `/api/team/create` | Yes (`verifyToken`) | Assembles new squad and initiates draft agreement | `server/index.js` |
+| `POST` | `/api/team/:teamId/sign` | Yes (`verifyToken`) | Records member signature and locks agreement at 100% (`Signed`) | `server/index.js` |
+| `DELETE` | `/api/team/leave` | Yes (`verifyToken`) | Removes member & penalizes `-20` Karma Score if team contract is `Signed` | `server/index.js` |
+| `POST` | `/api/idea-spark` | No | Calls Gemini Flash to generate 3 squad-sized project blueprints (with fallback) | `server/index.js` |
+| `GET` | `/api/live-hackathons` | No | Returns upcoming hackathons (Gemini Flash + curated fallback + 24h cache) | `server/index.js` |
+| `POST` | `/api/calendar` | Yes (`verifyToken`) | Syncs hackathon/event to MongoDB `Calendar` & `Event` collections | `server/index.js` |
 
 ---
 
@@ -593,16 +571,17 @@ erDiagram
 
 ## PART 19 — RESEARCH PAPER CLAIMS VS. ACTUAL SOURCE CODE AUDIT
 
-| Research Paper Claim | Implementation Status | Code Evidence | Viva Defense Strategy |
-|----------------------|-----------------------|---------------|-----------------------|
-| **Gemini Resume Skill Parsing** | ✅ Fully Implemented | `server/index.js:390` | Confirm live execution; explain prompt sanitization and fallback. |
-| **GeoJSON 2dsphere Proximity** | ✅ Fully Implemented | `server/index.js:95, 508` | Highlight longitude/latitude storage and `$near` operator. |
-| **5-Stage Aggregation Squad Score** | ⚠️ Specified in Paper | Specified in paper Fig. 5; prototype uses `User.find` + UI balance | *"Paper defines the mathematical aggregation model; prototype executes client-side radar balance."* |
-| **Mutual Swipe Matching** | ✅ Fully Implemented | `server/index.js:574` | Emphasize human consent preservation over forced assignment. |
-| **Live WebSocket Chat** | ✅ Fully Implemented | `server/index.js:179` | Demonstrate real-time message exchange and room joining. |
-| **Digital Team Agreement** | ✅ Fully Implemented | `server/index.js:847, 985` | Clarify that it is a working agreement, not a legally binding contract. |
-| **Gemini Project Ideation** | ✅ Fully Implemented | `services/aiService.js` | Show dynamic prompt sizing and native JSON mode response. |
-| **Empirical User Study** | ❌ Not Yet Evaluated | Paper Section VI-B notes evaluation is proposed | *"Honest research: we verified functional pipelines; empirical user trials are planned for college pilot."* |
+| Research Paper Claim / Product Feature | Implementation Status | Code Evidence | Viva Defense Strategy |
+|----------------------------------------|-----------------------|---------------|-----------------------|
+| **Hybrid PDF Resume + `/URI` Parser** | ✅ Fully Implemented | `POST /api/resume/parse`, `geminiService.js` | Confirm `<10 ms` regex + `/URI` hyperlink extraction + Gemini Flash (`4.5s` timeout) + PDF buffer fallback. |
+| **Mandatory GitHub Proof-of-Work & Dev Score** | ✅ Fully Implemented | `server/services/githubService.js`, `Onboarding.tsx` | Live extraction of repos, stars, 365d commits & active days → `0–100` Dev Score. |
+| **GeoJSON `2dsphere` + `0ms` College Search** | ✅ Fully Implemented | `LocationSearch.tsx`, `server/index.js` (`$near`) | 60+ curated campuses match in `0ms` + Nominatim `[lng, lat]` coordinates stored in MongoDB `2dsphere`. |
+| **Skill-Gap Squad Score & Resume/Portfolio Preview** | ✅ Fully Implemented | `Dashboard.tsx` (`computeSquadScore`), `SwipeCard.tsx` | Ranks candidates by complementarity ($C \setminus U$) + Dev Score, with in-app PDF Blob preview & Portfolio pills. |
+| **Mutual Swipe + Confetti + Auto-Hi Socket Chat** | ✅ Fully Implemented | `server/index.js` (`/api/swipe`), `MatchDialog.tsx` | Mutual swipe creates match, plays 7.5s confetti, and auto-sends `"Hi!"` to both Socket rooms. |
+| **`Ctrl+K` Discovery, Top Dev Leaderboard & Mobile UI** | ✅ Fully Implemented | `UserSearch.tsx`, `DashboardSidebar.tsx`, `ThemeContext.tsx` | Filter by role/college/Dev Score, toggle Dark/Light globally, or navigate cleanly via Mobile Hamburger drawer. |
+| **Digital Team Contract & `-20` Karma Guard** | ✅ Fully Implemented | `TeamAgreement.tsx`, `server/index.js` (`DELETE /api/team/leave`) | Synchronizes IP, roles & signatures via Socket.io; penalizes `-20` Karma for quitting a signed squad. |
+| **Hackathon Radar `.ICS` Calendar + Idea Forge** | ✅ Fully Implemented | `HackathonPage.tsx`, `MyCalendar.tsx`, `IdeaSpark.tsx` | Syncs hackathons to Calendar with `.ICS` export and generates 3 stack-matched MVP blueprints. |
+| **Empirical Large-Scale Cohort User Study** | ❌ Not Yet Evaluated | Paper Section VI-B notes evaluation is proposed | *"Honest research: all technical pipelines are verified end-to-end; controlled multi-campus trials are planned."* |
 
 ---
 
@@ -670,7 +649,7 @@ erDiagram
 6. **Q: Why did you choose Gemini 1.5 Flash over GPT-4?**  
    *A:* Sub-2-second inference latency, native JSON mode support, and seamless integration within Google Cloud ecosystem.
 7. **Q: Does Gemini verify that the user actually knows the skills?**  
-   *A:* No. Gemini performs *information extraction*, not *competency verification*. Skill verification is a separate problem left to future GitHub code analysis.
+   *A:* No — Gemini performs *information extraction* from the resume text/PDF, not practical coding evaluation. To prevent empty or fabricated claims, GitTogether enforces **mandatory GitHub Proof-of-Work (`githubService.js`)** on onboarding to compute a real **0–100 Dev Score** from public repos, stars, commits, and active coding days, while keeping human skill review in the loop.
 8. **Q: What happens if Gemini fails or rate limits?**  
    *A:* The system degrades gracefully: resume parsing falls back to manual skill chips, and ideation serves pre-cached static architectures.
 9. **Q: How do you prevent prompt injection during resume upload?**  
@@ -680,7 +659,7 @@ erDiagram
 
 ### Category C: Matching & Squad Score
 11. **Q: Where is Squad Score calculated?**  
-    *A:* In the paper, it is formulated as a set-theoretic aggregation pipeline; in our prototype, client-side radar balance is rendered in `TeamAnalysis.tsx`.
+    *A:* Both in the Discovery Swipe feed (`computeSquadScore` in `Dashboard.tsx`, ranking candidates by skill-gap complementarity $C \setminus U$, role diversity, and verified `devScore`) and across the formed team (`calculateStats` in `TeamAnalysis.tsx` rendering the 6-axis Recharts Radar Chart).
 12. **Q: Why penalize skill intersection ($C \cap U$)?**  
     *A:* To prevent skill redundancy; a hackathon team of 4 frontend developers cannot build a full-stack product.
 13. **Q: Why use a swipe interface instead of an automatic team assigner?**  
@@ -739,8 +718,12 @@ erDiagram
 6. `client/src/components/SwipeCard.tsx` — **Physics Animation Card:** Uses Framer Motion `useMotionValue` and `useTransform` for dynamic gesture feedback.
 7. `client/src/pages/TeamAgreement.tsx` (`normalizeTeamData`) — **Digital Contract Engine:** Synchronizes IP rules, decision models, and signatures over WebSockets.
 8. `client/src/components/ChatInterface.tsx` — **Real-Time Chat Interface:** Emits and receives Socket.io messages with optimistic UI updates.
-9. `client/src/pages/IdeaSpark.tsx` (`handleGenerate`) — **The Idea Forge UI:** Sends combined team stack to backend and displays structured MVP cards.
-10. `client/src/pages/TeamAnalysis.tsx` (`calculateStats`) — **Squad Score Visualizer:** Evaluates roster balance across 6 technical pillars on a radar chart.
+9. `client/src/pages/IdeaSpark.tsx` (`handleGenerate`) — **The Idea Forge UI:** Sends combined team stack to backend, renders MVP blueprints, syncs milestones to Calendar, and launches pre-filled GitHub repos.
+10. `client/src/pages/TeamAnalysis.tsx` (`calculateStats`) — **Squad Score Visualizer:** Evaluates roster balance across 6 technical pillars on a Recharts radar chart.
+11. `server/services/githubService.js` (`analyzeGitHubProfile`) — **Proof-of-Work Engine:** Queries GitHub REST & contributions graph to compute public repos, stars, 365-day commits, active days, and `0–100` Dev Score.
+12. `client/src/components/LocationSearch.tsx` — **Hybrid College Autocomplete:** Matches 60+ curated campuses in `0ms` with background Nominatim fallback and GeoJSON `[lng, lat]` mapping.
+13. `client/src/components/UserSearch.tsx` — **`Ctrl+K` Discovery & Leaderboard:** Command palette searching Name/College/Skills + Top Dev Score sorting & quick navigation.
+14. `client/src/components/DashboardSidebar.tsx` & `client/src/context/ThemeContext.tsx` — **Responsive Navigation & Global Theme:** Mobile Hamburger `<Sheet>` drawer + desktop collapsible sidebar + persisted Dark/Light toggle.
 
 ---
 
