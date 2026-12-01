@@ -110,7 +110,14 @@ export const DashboardSidebar = ({
             {index === 1 && (
               <button onClick={handleSearch} className={itemClasses}>
                 <Search className="w-5 h-5 flex-shrink-0 group-hover:text-primary transition-colors" />
-                {!collapsed && <span className="font-medium">Search</span>}
+                {!collapsed && (
+                  <div className="flex items-center justify-between flex-1">
+                    <span className="font-medium">Search</span>
+                    <kbd className="text-[10px] px-1.5 py-0.5 rounded bg-muted/70 border border-border text-muted-foreground font-mono">
+                      Ctrl+K
+                    </kbd>
+                  </div>
+                )}
               </button>
             )}
 

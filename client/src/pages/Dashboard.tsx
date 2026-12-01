@@ -162,9 +162,15 @@ const Dashboard = () => {
     }
   }, [searchParams, setSearchParams]);
 
-  // Keyboard shortcuts for Swipe Arena (← Pass, → Connect)
+  // Keyboard shortcuts: Ctrl/Cmd+K Search & ← Pass, → Connect
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+        return;
+      }
+
       const target = e.target as HTMLElement | null;
       const isTyping =
         target &&
