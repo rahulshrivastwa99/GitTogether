@@ -156,55 +156,65 @@ Students want to build innovative software at hackathons, but they fail to form 
 ## PART 5 — SYSTEM ARCHITECTURE
 
 ```mermaid
-graph TD
-    subgraph ClientLayer ["1. Client Layer (React 18 + Vite + Tailwind)"]
-        UI_Auth["AuthPage.tsx<br/>(Firebase/JWT)"]
-        UI_Onboard["Onboarding.tsx<br/>(Resume Upload/Review)"]
-        UI_Dash["Dashboard.tsx & SwipeCard.tsx<br/>(Discovery & Squad Score)"]
-        UI_Chat["ChatInterface.tsx<br/>(Socket.io Chat)"]
-        UI_Agree["TeamAgreement.tsx<br/>(Live Digital Contract)"]
-        UI_Spark["IdeaSpark.tsx<br/>(AI Project Forge)"]
+flowchart TD
+    subgraph ClientLayer ["1. Responsive Client Layer (React 18 + TypeScript + Vite)"]
+        UI_Shell["ThemeContext + DashboardSidebar (Desktop Rail + Mobile Hamburger Drawer)"]
+        UI_Auth["Landing + AuthPage (Firebase Google OAuth / JWT)"]
+        UI_Onboard["3-Step Onboarding (LocationSearch 0ms + GenZ Bio + PDF + GitHub)"]
+        UI_Dash["Dashboard (computeSquadScore + SwipeCard Resume Preview) + Ctrl+K Search"]
+        UI_Chat["ChatInterface + MatchDialog (7.5s Confetti + Auto-Hi Socket Chat)"]
+        UI_Collab["HackathonPage + MyCalendar (.ICS) + TeamAnalysis + TeamAgreement + IdeaSpark"]
     end
 
-    subgraph ServerLayer ["2. Server Layer (Node.js + Express 5)"]
-        API_Auth["/api/login, /api/google-login"]
-        API_Onboard["/api/onboarding<br/>(Multer + PDF Engine)"]
-        API_Users["/api/users, /nearby<br/>(Discovery & Geospatial Engine)"]
-        API_Swipe["/api/swipe, /api/matches<br/>(Consent-Based Matching Engine)"]
-        API_Team["/api/team, /api/team/create<br/>(Agreement & Lifecycle Engine)"]
-        API_AI["/api/idea-spark, /api/live-hackathons<br/>(AI Ideation Engine)"]
-        SocketServer["Socket.io Server<br/>(join_room, send_message, contract_updated)"]
+    subgraph ServerLayer ["2. Server Layer (Node.js + Express 5 + Socket.io v4)"]
+        API_Auth["Auth: /api/signup, /api/login, /api/google-login"]
+        API_Onboard["Onboarding: /api/resume/parse, /api/github/analyze, /api/onboarding"]
+        API_Users["Discovery: /api/users, /api/users/nearby, /api/requests, reset-swipes"]
+        API_Swipe["Consent Match: /api/swipe (+ Auto-Hi Greeting), /api/matches"]
+        API_Team["Collaboration: /api/team/*, DELETE /api/team/leave (-20 Karma)"]
+        API_AI["Intelligence & Events: /api/idea-spark, /api/live-hackathons, /api/calendar, /api/events"]
+        SocketServer["Socket.io Server: join_room, send_message, match_found, join_team, contract_updated"]
     end
 
-    subgraph DataLayer ["3. Data Layer (MongoDB Atlas)"]
-        DB_Users[("users Collection<br/>• GeoJSON 2dsphere<br/>• swipedRight / matches")]
-        DB_Messages[("messages Collection<br/>• sender, receiver, content")]
-        DB_Teams[("teams Collection<br/>• members, agreement schema")]
-        DB_Events[("events & calendars<br/>• Hackathon deadlines")]
+    subgraph DataLayer ["3. Persistence Layer (MongoDB Atlas)"]
+        DB_Users[("users Collection: GeoJSON 2dsphere, DevScore, KarmaScore, Resume DataURL")]
+        DB_Messages[("messages Collection: sender, receiver, content, timestamp")]
+        DB_Teams[("teams Collection: members, embedded agreement, signatures")]
+        DB_Events[("events & calendars Collections: deadlines & .ICS sync")]
     end
 
-    subgraph ExternalLayer ["4. AI & Identity Services"]
-        EXT_Gemini["Google Gemini 1.5 Flash API<br/>(Resume Parsing & Project Ideation)"]
-        EXT_Firebase["Firebase Authentication<br/>(Google Identity OAuth)"]
-        EXT_OSM["OpenStreetMap Nominatim<br/>(Geocoding Forwarding)"]
+    subgraph ExternalLayer ["4. External AI, GitHub, Geo & Identity Services"]
+        EXT_Gemini["Google Gemini Flash API (Resume, Idea Forge & Hackathons)"]
+        EXT_GitHub["GitHub REST & Contributions Scraper (githubService.js)"]
+        EXT_Firebase["Firebase Authentication (Google OAuth)"]
+        EXT_OSM["Hybrid 60+ College Index + OpenStreetMap Nominatim"]
     end
+
+    UI_Shell --> UI_Auth
+    UI_Shell --> UI_Onboard
+    UI_Shell --> UI_Dash
+    UI_Shell --> UI_Collab
 
     UI_Auth --> API_Auth
     UI_Onboard --> API_Onboard
     UI_Dash --> API_Users
     UI_Dash --> API_Swipe
     UI_Chat <--> SocketServer
-    UI_Agree --> API_Team
-    UI_Agree <--> SocketServer
-    UI_Spark --> API_AI
+    UI_Collab --> API_Team
+    UI_Collab --> API_AI
+    UI_Collab <--> SocketServer
 
     API_Auth --> DB_Users
     API_Onboard --> EXT_Gemini
+    API_Onboard --> EXT_GitHub
     API_Onboard --> DB_Users
     API_Users --> DB_Users
     API_Swipe --> DB_Users
+    API_Swipe --> DB_Messages
+    API_Swipe --> SocketServer
     API_Team --> DB_Teams
     API_AI --> EXT_Gemini
+    API_AI --> DB_Events
     SocketServer --> DB_Messages
     SocketServer --> DB_Teams
 
