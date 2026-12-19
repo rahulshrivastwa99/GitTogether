@@ -44,7 +44,7 @@ const APPLY_STEPS = [
 const HIGHLIGHTS = [
   { icon: Rocket, label: "High-impact engineering & product teams" },
   { icon: Clock, label: "Fast, transparent application review" },
-  { icon: ShieldCheck, label: "Skill-first hiring powered by QuickRuit" },
+  { icon: ShieldCheck, label: "Skill-first hiring & fair evaluations" },
 ];
 
 interface GitTogetherJob {
@@ -306,25 +306,21 @@ const Careers = () => {
             </div>
           </section>
 
-          {/* Embedded QuickRuit Careers Widget (Separate Section) */}
+          {/* All Open Roles (Seamless Embed) */}
           <section
-            id="quickruit-live-portal"
-            aria-label="QuickRuit Embedded Hiring Portal"
-            className="container mx-auto max-w-5xl mt-16"
+            id="open-roles-board"
+            aria-label="All Open Positions"
+            className="container mx-auto max-w-5xl mt-14"
           >
             <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">
-                  Embedded Hiring Portal
+                  Open Positions
                 </p>
                 <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground mt-1">
-                  Live Roles via QuickRuit Widget
+                  All Open Roles
                 </h2>
               </div>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-100/90 dark:bg-primary/20 text-primary text-xs font-semibold border border-purple-200/70 dark:border-primary/30">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                Powered by QuickRuit
-              </span>
             </div>
 
             <motion.div
@@ -333,15 +329,6 @@ const Careers = () => {
               transition={{ duration: 0.5, delay: 0.25 }}
               className="rounded-3xl bg-white/95 dark:bg-card/95 border border-purple-200/80 dark:border-border shadow-[0_24px_64px_-24px_rgba(124,58,237,0.2)] overflow-hidden"
             >
-              <div className="px-6 py-4 sm:px-8 border-b border-purple-100 dark:border-border bg-gradient-to-r from-purple-50/90 via-white to-indigo-50/60 dark:from-primary/10 dark:via-card dark:to-purple-950/20 flex flex-wrap items-center justify-between gap-3">
-                <p className="text-xs sm:text-sm text-muted-foreground">
-                  External career board embedded seamlessly using QuickRuit&apos;s drop-in widget.
-                </p>
-                <span className="text-[11px] font-mono text-primary/80 bg-purple-100/70 dark:bg-primary/15 px-2.5 py-1 rounded-md">
-                  quickruit-careers-widget
-                </span>
-              </div>
-
               <div className="p-4 sm:p-8 bg-white dark:bg-card">
                 <div
                   id="quickruit-careers-widget"
@@ -363,8 +350,8 @@ const Careers = () => {
                 <span className="text-primary">from start to offer.</span>
               </h2>
               <p className="mt-3 text-sm sm:text-base text-muted-foreground leading-relaxed">
-                Every role runs on QuickRuit so you always know what comes next—fair
-                skill evaluation and zero guesswork.
+                Every application is tracked transparently so you always know what
+                comes next—fair skill evaluation and zero guesswork.
               </p>
             </div>
 
@@ -512,12 +499,12 @@ const Careers = () => {
                 onClick={() => {
                   setSelectedJob(null);
                   document
-                    .getElementById("quickruit-live-portal")
+                    .getElementById("open-roles-board")
                     ?.scrollIntoView({ behavior: "smooth" });
                 }}
                 className="flex-1 py-2.5 px-4 rounded-xl border border-purple-200 dark:border-border bg-purple-50/70 dark:bg-secondary text-foreground text-xs font-bold hover:bg-purple-100/70 dark:hover:bg-secondary/80 transition-colors"
               >
-                Open QuickRuit Portal ↓
+                Browse All Open Roles ↓
               </button>
             </div>
           </div>
