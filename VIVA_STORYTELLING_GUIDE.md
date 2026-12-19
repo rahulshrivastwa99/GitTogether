@@ -95,43 +95,128 @@ Examiner ko poora flow ek student **Aarav** (CS student, React & Node builder) k
 
 ---
 
-## 3. Complete System Architecture Diagram (Board / Slide Par Banane Ke Liye)
+## 3. Complete App Architecture (Full-Stack + Data Flow + Sequence)
+
+### A. End-to-End System Architecture (`Frontend <-> Backend <-> AI / GitHub / DB`)
+
+```mermaid
+flowchart TD
+    subgraph Client ["1. Frontend Client (React 18 + TypeScript + Vite)"]
+        Ctx["State & Theme: AuthContext (JWT + Exp Check) | ThemeContext (Dark/Light LocalStorage)"]
+        Shell["Responsive Navigation: Navbar | DashboardSidebar (Desktop + Mobile Hamburger Drawer)"]
+        V1["Entry & Onboarding: Landing | AuthPage | 3-Step Onboarding (LocationSearch + GenZ Bio)"]
+        V2["Discovery & Chat: Dashboard (computeSquadScore + SwipeCard PDF Preview) | Ctrl+K UserSearch | ChatInterface"]
+        V3["Collaboration & AI: HackathonPage | MyCalendar (.ICS Export) | TeamAnalysis | TeamAgreement | IdeaSpark | Settings"]
+    end
+
+    subgraph Server ["2. Backend Server (Node.js + Express 5 + Socket.io v4)"]
+        MW["Security & Upload Layer: CORS Allowlist | verifyToken (JWT) | bcryptjs (12) | Multer MemoryStorage (5MB)"]
+        AuthAPI["Auth APIs: POST /api/signup | /api/login | /api/google-login"]
+        OnboardAPI["Onboarding & GitHub: POST /api/resume/parse | POST /api/github/analyze | POST /api/onboarding"]
+        MatchAPI["Discovery & Swipe: GET /api/users | /api/users/nearby | /api/requests | POST /api/swipe | reset-swipes"]
+        TeamAPI["Chat & Contract: GET /api/messages | /api/upload-chat-file | /api/team/* | DELETE /api/team/leave (-20 Karma)"]
+        PlanAPI["AI & Calendar: GET /api/live-hackathons | POST /api/calendar | /api/events | POST /api/idea-spark"]
+        Socket["Socket.io Server: Personal Rooms (userId) & Team Rooms (teamId)"]
+    end
+
+    subgraph Services ["3. Backend Intelligence Services"]
+        GemSvc["geminiService.js: pdf-parse + /URI Link Extractor + <10ms Regex + Gemini Flash"]
+        GitSvc["githubService.js: Repos + Stars + 365d Commits + Active Days -> 0-100 Dev Score"]
+        IdeaSvc["aiService.js: Squad-Sized Prompt + JSON Mode Blueprints + Fallback"]
+        HackSvc["findHack.js: Live Hackathon Scanner + Curated India Fallback"]
+    end
+
+    subgraph DataExt ["4. Database & External APIs"]
+        Mongo["MongoDB Atlas: users (2dsphere GeoJSON) | teams (Agreement) | messages | calendars | events"]
+        Ext["External Services: GitHub REST & Graph | Google Gemini Flash | Firebase Auth | Nominatim + 60+ College Index"]
+    end
+
+    Ctx --> Shell
+    Shell --> V1
+    Shell --> V2
+    Shell --> V3
+
+    V1 -->|REST| AuthAPI
+    V1 -->|PDF + URL| OnboardAPI
+    V2 -->|REST| MatchAPI
+    V2 <-->|WebSocket| Socket
+    V3 -->|REST| TeamAPI
+    V3 -->|REST| PlanAPI
+    V3 <-->|WebSocket| Socket
+
+    AuthAPI --> MW
+    OnboardAPI --> MW
+    MatchAPI --> MW
+    TeamAPI --> MW
+
+    OnboardAPI --> GemSvc
+    OnboardAPI --> GitSvc
+    PlanAPI --> IdeaSvc
+    PlanAPI --> HackSvc
+
+    GemSvc --> Ext
+    GitSvc --> Ext
+    IdeaSvc --> Ext
+    HackSvc --> Ext
+
+    AuthAPI --> Mongo
+    OnboardAPI --> Mongo
+    MatchAPI --> Mongo
+    TeamAPI --> Mongo
+    PlanAPI --> Mongo
+    Socket --> Mongo
+```
+
+### B. Complete End-to-End Runtime Flow (`Onboarding -> Match -> Auto-Chat -> Contract -> Launch`)
+
+```mermaid
+sequenceDiagram
+    actor U as Student (Browser / Mobile)
+    participant FE as React UI (Onboarding & Dashboard)
+    participant API as Express 5 API + Services
+    participant IO as Socket.io Server
+    participant DB as MongoDB Atlas
+    participant EXT as Gemini + GitHub API
+
+    U->>FE: Sign in (Google OAuth / Email)
+    FE->>API: POST /api/google-login or /api/login
+    API->>DB: Verify user & issue 24h JWT
+    U->>FE: Step 1 (0ms College + GenZ Bio) & Step 2 (Drop PDF + GitHub)
+    FE->>API: POST /api/resume/parse (Memory PDF Buffer)
+    API->>EXT: pdf-parse + /URI links + Gemini Flash + GitHub Dev Score
+    EXT-->>FE: Auto-filled Skills, Links & 0-100 Dev Score (< 1s)
+    FE->>API: POST /api/onboarding (skipAiParsing: true + GeoJSON [lng, lat])
+    API->>DB: Persist Profile, Base64 Resume PDF & Dev Score
+
+    FE->>API: GET /api/users & /api/users/nearby ($near 2dsphere)
+    DB-->>FE: Return unswiped profiles (computed Squad Score ranking)
+    U->>FE: Preview Resume PDF / Portfolio or Ctrl+K Top Dev Search
+    U->>FE: Swipe Right -> POST /api/swipe
+    API->>DB: Mutual match saved in both matches[] + Auto "Hi!" Message saved
+    API->>IO: Emit match_found + receive_message to both user rooms
+    IO-->>FE: 7.5s Confetti Popup + Live Chat opens with Auto-"Hi!"
+
+    U->>FE: Create Squad -> Team Contract & Sign
+    FE->>IO: Join team_<teamId> & broadcast contract_updated / member_signed
+    API->>DB: Lock Contract at 100% Signed (or -20 Karma if abandoned)
+    U->>FE: Idea Spark + Hackathon Radar -> Save Event -> Export .ICS
+```
+
+### C. Board Par Architecture Explain Karne Ke 4 Crisp Points
+1. **Layered Clean Architecture:** Presentation (`React 18 + Contexts`), Transport (`REST + Socket.io`), Intelligence (`geminiService`, `githubService`, `aiService`, `findHack`), aur Persistence (`MongoDB 2dsphere`) cleanly separated hain.
+2. **Real-Time Room Topology:** Har user login par 2 tarah ke Socket rooms hote hain — personal room (`userId`) DM & `match_found` alerts ke liye, aur shared team room (`team_<teamId>`) live Digital Contract co-editing aur signatures ke liye.
+3. **Hybrid Speed + Resilience:** College search `0ms` local index + Nominatim se chalta hai; Resume parsing `<10ms` regex + `/URI` extractor + Gemini Flash timeout fallback se chalta hai; Resume PDF Base64 Data URL MongoDB mein rehta hai jisse client-side `Blob` preview milta hai bina disk loss ke.
+4. **Cross-Device & Accessible UI:** Centralized `ThemeContext` Dark/Light mode save karta hai aur `DashboardSidebar` desktop collapsible rail aur mobile Hamburger `<Sheet>` drawer dono handle karta hai.
 
 ```
 +-----------------------------------------------------------------------------------+
-|                      FRONTEND (React 18 + TypeScript + Vite)                      |
-|  • Contexts: AuthContext (JWT + Expiry), ThemeContext (Global Dark/Light Storage) |
-|  • Core Views: Landing, AuthPage, Onboarding (3-Step), Dashboard (Swipe Arena),   |
-|                Ctrl+K UserSearch, HackathonPage, MyCalendar, TeamAnalysis,        |
-|                TeamAgreement (Socket Live Co-Edit), IdeaSpark, Settings           |
-|  • UI Stack: Tailwind CSS, shadcn/ui (Radix), Framer Motion, Recharts, Confetti   |
-+-----------------------------------------+-----------------------------------------+
-                                          |  HTTPS REST + Socket.io WebSockets
-+-----------------------------------------v-----------------------------------------+
-|                    BACKEND API (Node.js + Express 5 + Socket.io)                  |
-|  • Security:    CORS allowlist, verifyToken JWT middleware, bcryptjs (12 rounds)  |
-|  • File Layer:  Multer memoryStorage (5MB PDF Base64 + Chat File uploads)         |
-|  • Socket.io:   Personal rooms (userId) + Team rooms (team_<teamId>)              |
-|  • Core APIs:                                                                     |
-|     - Auth:       POST /api/signup, /api/login, /api/google-login                 |
-|     - Onboarding: POST /api/resume/parse, POST /api/github/analyze, /api/onboarding|
-|     - Matching:   GET /api/users, /api/users/nearby, /api/requests,               |
-|                   POST /api/swipe (+ Auto-"Hi!" Socket Greeting), reset-swipes    |
-|     - Chat/Team:  GET /api/messages/:id, /api/upload-chat-file, /api/team/*       |
-|     - Plan & AI:  POST /api/idea-spark, GET /api/live-hackathons,                 |
-|                   POST /api/calendar, GET/POST/DELETE /api/events                 |
-+--------------------+------------------------------------------+-------------------+
-                     |                                          |
-                     v                                          v
-+----------------------------------------+    +-------------------------------------+
-|        DATABASE (MongoDB + Mongoose)   |    |    EXTERNAL AI, GIT & GEO APIs      |
-|  • users (GeoJSON 2dsphere index,      |    |  • GitHub REST + Contributions Graph|
-|    skills[], devScore, githubStats{},  |    |    (Repos, Stars, Commits, 0-100)   |
-|    karmaScore, portfolio, resume Data) |    |  • Google Gemini Flash API          |
-|  • teams (embedded agreement + signs)  |    |    (Resume, Idea Forge, Hackathons) |
-|  • messages, events, calendars         |    |  • OpenStreetMap Nominatim + Local  |
-|                                        |    |  • Firebase Google OAuth            |
-+----------------------------------------+    +-------------------------------------+
+|                      QUICK REFERENCE SUMMARY DIAGRAM (ASCII)                      |
+|  [React SPA: Auth/Theme/Swipe/Ctrl+K/Chat/Balance/Contract/Calendar/IdeaSpark]    |
+|                                   |  REST + Socket.io                             |
+|  [Express 5 + Multer + JWT] --> [Services: Gemini | GitHub DevScore | HackRadar]  |
+|                                   |                                               |
+|  [MongoDB Atlas: users(2dsphere) | teams(Agreement) | messages | calendars]       |
++-----------------------------------------------------------------------------------+
 ```
 
 ---

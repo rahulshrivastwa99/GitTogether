@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
-import { User, Sun, Moon } from "lucide-react";
-import { Link } from "react-router-dom";
+import { User, Sun, Moon, Briefcase } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useTheme } from "@/context/ThemeContext";
 
@@ -11,6 +11,8 @@ interface NavbarProps {
 
 export const Navbar = ({ showProfile = false, rightSlot }: NavbarProps) => {
   const { theme, toggleTheme } = useTheme();
+  const { pathname } = useLocation();
+  const isCareers = pathname === "/careers";
 
   return (
     <motion.nav
@@ -34,6 +36,18 @@ export const Navbar = ({ showProfile = false, rightSlot }: NavbarProps) => {
         </Link>
 
         <div className="flex items-center gap-3">
+          <Link
+            to="/careers"
+            className={`h-9 px-3.5 rounded-full border text-xs font-semibold flex items-center gap-1.5 transition-colors ${
+              isCareers
+                ? "border-primary/40 bg-primary/10 text-primary"
+                : "border-border bg-secondary/70 hover:bg-secondary text-foreground"
+            }`}
+          >
+            <Briefcase className="w-3.5 h-3.5 text-primary" />
+            <span>Careers</span>
+          </Link>
+
           <button
             type="button"
             onClick={toggleTheme}
